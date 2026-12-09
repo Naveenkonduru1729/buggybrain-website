@@ -1,10 +1,10 @@
-name: V1.1 quality checks
+name: BuggyBrain quality checks
 
 on:
   push:
     branches: [v1.1-development, v1.2-development]
   pull_request:
-    branches: [v1.1-development]
+    branches: [v1.1-development, v1.2-development]
 
 permissions:
   contents: read
@@ -40,7 +40,13 @@ jobs:
           }
           if (!js.includes('buggybrain-progress')) throw new Error('Progress key compatibility lost');
           if (!css.includes('@media')) throw new Error('Responsive CSS rules missing');
-          if (config.name !== 'buggybrain-website-v1-1-preview') throw new Error('Preview Worker name is not isolated');
+          if (config.name !== 'buggybrain-website-v1-2-preview') throw new Error('Preview Worker name is not isolated');
           if (!config.assets || config.assets.directory !== './') throw new Error('Static asset directory misconfigured');
-          console.log('Structure, game references, persistence and preview config checks passed.');
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(x => x[1]);
+          if (ids.length !== new Set(ids).size) throw new Error('Duplicate HTML id found');
+          if (!js.includes('buggybrain-journey-v1')) throw new Error('Journey persistence key missing');
+          if (!js.includes('trackMissionRound')) throw new Error('Mission round tracker missing');
+          if (!css.includes('prefers-reduced-motion')) throw new Error('Reduced-motion handling missing');
+          if (!config.observability?.enabled) throw new Error('Preview observability disabled');
+          console.log('Structure, game references, data compatibility, accessibility and preview config checks passed.');
           NODE
