@@ -58,7 +58,7 @@
     }
     save();
     update();
-    trackMissionRound();
+    if (typeof trackMissionRound === "function") trackMissionRound();
   };
 
 
