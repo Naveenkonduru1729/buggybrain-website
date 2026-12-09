@@ -1,0 +1,46 @@
+name: V1.1 quality checks
+
+on:
+  push:
+    branches: [v1.1-development]
+  pull_request:
+    branches: [v1.1-development]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: node --check assets/js/script.js
+      - name: Validate required files and asset references
+        run: |
+          test -f index.html
+          test -f assets/css/styles.css
+          test -f assets/js/script.js
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const html = readFileSync('index.html', 'utf8');
+          const js = readFileSync('assets/js/script.js', 'utf8');
+          const css = readFileSync('assets/css/styles.css', 'utf8');
+          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
+          for (const item of ['assets/css/styles.css', 'assets/js/script.js']) {
+            if (!html.includes(item)) throw new Error('Missing HTML asset reference: ' + item);
+          }
+          for (const game of ['memory', 'reaction', 'numbers', 'pattern', 'words', 'math']) {
+            if (!js.includes(game)) throw new Error('Missing game module: ' + game);
+          }
+          if (!js.includes('buggybrain-progress')) throw new Error('Progress key compatibility lost');
+          if (!css.includes('@media')) throw new Error('Responsive CSS rules missing');
+          if (config.name !== 'buggybrain-website-v1-1-preview') throw new Error('Preview Worker name is not isolated');
+          if (!config.assets || config.assets.directory !== './') throw new Error('Static asset directory misconfigured');
+          console.log('Structure, game references, persistence and preview config checks passed.');
+          NODE

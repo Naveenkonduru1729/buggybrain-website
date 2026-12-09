@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/schema.json",
+  "name": "buggybrain-website-v1-1-preview",
+  "compatibility_date": "2026-12-08",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "404-page"
+  },
+  "preview_urls": true
+}
