@@ -8,9 +8,6 @@
 .game-controls select{padding:10px 12px;border:1px solid #eee5f1;border-radius:11px;background:#fff;color:#5d5870;font:inherit;font-size:12px;font-weight:800}
 .card-yellow .game-art{background:#fff6cf}
 .card-yellow .btn-card{background:#fff8dc;color:#a17a18}
-.founder-credit{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 14px}
-.founder-credit strong{font-size:13px;letter-spacing:.4px}
-.founder-credit span{font-size:9px;font-weight:900;letter-spacing:1.2px;text-transform:uppercase;color:#c6b8e3;border:1px solid #776797;border-radius:20px;padding:4px 8px}
 .math-question{font-size:34px;font-weight:1000;color:#7657e8;margin:18px 0}
 .math-score{font-size:12px;font-weight:900;color:#777187}
 .math-input{width:min(220px,100%);padding:13px;border:2px solid #e6def3;border-radius:11px;font:inherit;text-align:center;font-size:20px;font-weight:900}
