@@ -2,7 +2,7 @@ name: V1.1 quality checks
 
 on:
   push:
-    branches: [v1.1-development]
+    branches: [v1.1-development, v1.2-development]
   pull_request:
     branches: [v1.1-development]
 
