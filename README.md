@@ -1,6 +1,6 @@
 # BuggyBrain.in — V1.2 development
 
-A static, responsive brain-game experience with a local 80-day mission journey.
+A static, responsive brain-game experience with a local 80-day mission journey. No account or cloud sync is included.
 
 ## Repository structure
 
@@ -13,7 +13,7 @@ A static, responsive brain-game experience with a local 80-day mission journey.
 ## V1.2 features
 
 - Keeps all six V1.1 games and the legacy `buggybrain-progress` storage key.
-- Adds an 80-day journey with day phases, daily two-round missions, XP rewards, milestones and achievements.
+- Adds an 80-day calendar journey with eight focus phases, daily two-round missions, XP rewards, milestones and achievements.
 - Adds journey and progress dashboard panels.
 - Adds responsive layout, reduced-motion support and visible keyboard focus styles.
 - Uses a separate V1.2 preview Worker name; it does not alter the production Worker or custom domain.
@@ -24,7 +24,7 @@ Progress is saved in this browser only. It does not sync across devices. Clearin
 
 ## Deployment
 
-The V1.2 branch uses Worker `buggybrain-website-v1-2-preview` and Workers Static Assets at the repository root. It is isolated from the production Worker `buggybrain-website`. Deploy only after a preview-specific test and use a protected Cloudflare credential in CI; never commit tokens.
+The V1.2 branch targets the isolated Worker `buggybrain-website-v1-2-preview` and Workers Static Assets at the repository root. It is isolated from the production Worker `buggybrain-website`. Deploy only after a preview-specific test and use a protected Cloudflare credential in CI; never commit tokens.
 
 ```sh
 npx wrangler deploy --config wrangler.jsonc

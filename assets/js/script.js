@@ -54,7 +54,7 @@
     if (state.dailyCount >= 3 && !state.dailyBonus) {
       state.xp += 30;
       state.dailyBonus = true;
-      toast("Daily quest complete! +30 bonus XP ߎ");
+      toast("Daily quest complete! +30 bonus XP 🎮");
     }
     save();
     update();
@@ -194,7 +194,7 @@
       if (answered) return;
       answered = true;
       const correct = Number(btn.dataset.answer) === q.a;
-      $("numberResult").textContent = correct ? "Correct! ߎ" : `Not quite — the answer is ${q.a}.`;
+      $("numberResult").textContent = correct ? "Correct! 🎮" : `Not quite — the answer is ${q.a}.`;
       if (correct) completeRound(15);
       area.querySelectorAll("[data-answer]").forEach(x => x.disabled = true);
     });
@@ -234,7 +234,7 @@
       }
       pos++;
       if (pos === seq.length) {
-        $("patternResult").textContent = "Perfect pattern! ߌ";
+        $("patternResult").textContent = "Perfect pattern! 🎨";
         completeRound(15 + length * 2);
         area.querySelectorAll("#patternChoices button").forEach(x => x.disabled = true);
       }
@@ -253,7 +253,7 @@
     openModal("Word Shuffle", `<div class="game-content"><p>Unscramble these letters to find the word.</p><div class="word-display">${scrambled}</div><input class="word-input" id="wordInput" maxlength="12" placeholder="Your answer" autocomplete="off"><div><button class="game-button" id="wordCheck">Check answer</button><button class="game-button" id="wordNew">New word</button></div><div class="game-result" id="wordResult"></div></div>`);
     $("wordCheck").onclick = () => {
       const correct = $("wordInput").value.trim().toUpperCase() === word;
-      $("wordResult").textContent = correct ? "You got it! ߎ" : "Not yet — give it another try!";
+      $("wordResult").textContent = correct ? "You got it! 🎮" : "Not yet — give it another try!";
       if (correct) { completeRound(20); $("wordCheck").disabled = true; }
     };
     $("wordNew").onclick = wordGame;
@@ -324,9 +324,9 @@
   };
   const missionText = (day) => {
     const missions = [
-      ["Warm up your mind","Play two different games and notice which one feels easiest."],
-      ["Switch your focus","Play one memory round and one logic round."],
-      ["Look for patterns","Complete two rounds and try a different difficulty."]
+      ["Warm up your mind","Complete any two game rounds at a comfortable pace."],
+      ["Switch your focus","Complete two rounds and try a game you have not played today."],
+      ["Look for patterns","Complete two rounds and experiment with a difficulty that feels right."]
     ];
     return missions[(day - 1) % missions.length];
   };
