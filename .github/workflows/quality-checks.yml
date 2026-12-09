@@ -43,7 +43,12 @@ jobs:
           if (config.assets?.directory !== './') throw new Error('Static asset directory misconfigured');
           if (!config.observability?.enabled) throw new Error('Observability is disabled');
           if (!config.previews || typeof config.previews !== 'object') throw new Error('Wrangler Previews block is missing');
-          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
+          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
           if (ids.length !== new Set(ids).size) throw new Error('Duplicate HTML ID');
+          const idSet = new Set(ids);
+          const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]).filter(Boolean);
+          for (const anchor of anchors) if (!idSet.has(anchor)) throw new Error('Broken internal anchor: #' + anchor);
+          if (!html.includes('© <span id="year">2026</span> BuggyBrain.in. All Rights Reserved. | By Konduru')) throw new Error('Exact V1.2 footer attribution is missing');
+          if (html.includes('founder-credit') || css.includes('.founder-credit') || html.includes('A KONDURU CREATION')) throw new Error('Obsolete footer attribution remains');
           console.log('V1.2 static quality checks passed.');
           NODE
