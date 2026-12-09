@@ -1,34 +1,42 @@
 # BuggyBrain.in — Version 1.1.1
 
-A responsive, static brain-game website. This release tidies the asset layout and fixes Memory Match card generation while preserving the V1.0 browser progress key.
+A responsive static brain-game website. This branch is the V1.1 development preview and is intentionally isolated from the production Worker and custom domain.
 
-## Project structure
+## Project layout
 
-- `index.html` — accessible page structure and game catalogue
+- `index.html` — page structure and game catalogue
 - `assets/css/styles.css` — responsive styles
-- `assets/js/script.js` — game logic, XP, streaks, daily quest and local progress
-- `wrangler.jsonc` — Cloudflare Workers Static Assets configuration
+- `assets/js/script.js` — game logic and browser-local progress
+- `wrangler.jsonc` — isolated Cloudflare Worker preview configuration
+- `.github/workflows/quality-checks.yml` — HTML, JavaScript and configuration checks
 
-## Included games
+## Features
 
-Memory Match, Reaction Rush, Number Sprint, Pattern Peek, Word Shuffle and Quick Math.
+Six games: Memory Match, Reaction Rush, Number Sprint, Pattern Peek, Word Shuffle and Quick Math. Difficulty options are Easy, Medium and Hard. The existing `buggybrain-progress` localStorage key is retained for browser progress compatibility.
 
-Difficulty settings: Easy, Medium and Hard. Progress is stored locally in the visitor's browser under `buggybrain-progress`.
+## Preview deployment
 
-## Development and deployment
+The preview Worker is named `buggybrain-website-v1-1-preview`. It is separate from the production Worker `buggybrain-website` and has no custom-domain or DNS route configured by this repository.
 
-1. Work on `v1.1-development`; keep `main` as the production/V1.0 branch until the preview is approved.
-2. Cloudflare Workers Static Assets serves the repository root, with `index.html` as the entry page.
-3. No build step is required for this plain HTML/CSS/JavaScript project.
-4. Preview the development branch and test all six games, filtering, difficulty, mobile navigation, daily quest and progress after refresh.
-5. Merge to `main` only after approval and a successful deployment check.
+Deploy from the repository root after authenticating Wrangler with an account API token in a protected environment:
 
-## Local preview
+```sh
+npx wrangler deploy --config wrangler.jsonc
+```
 
-Serve the repository root with any static HTTP server. Opening `index.html` directly also works in modern browsers, though an HTTP server is preferable for realistic testing.
+Do not change the production Worker name or custom domain in this preview config.
 
-## Progress and limitations
+## Test checklist
 
-XP, game totals, streak and daily quest progress are stored in localStorage. They do not sync between devices and are not secure or verified leaderboard scores. Clearing browser data may erase progress. There is no account system, backend, database, global leaderboard, payment feature or AI model.
+- Open the preview URL and verify all CSS and JavaScript load.
+- Play and complete each of the six games.
+- Check difficulty selection and category filtering.
+- Check the daily quest, XP, streak and localStorage persistence.
+- Test narrow mobile widths and keyboard modal dismissal.
+- Confirm the preview URL does not serve `buggybrain.in`.
+
+## Limitations
+
+XP, game totals, streak and quest progress are stored in localStorage. They do not synchronize across devices and are not verified leaderboard scores. There is no account system, server database, global leaderboard, payment flow or AI model.
 
 BuggyBrain is for entertainment and mental exercise. Games are not medical tests and do not guarantee improvements in intelligence or cognitive ability.
