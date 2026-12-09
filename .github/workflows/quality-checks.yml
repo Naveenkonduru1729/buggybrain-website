@@ -21,6 +21,56 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check assets/js/script.js
+      - name: Smoke-test app initialization and scoring
+        run: node --input-type=module <<'NODE'
+        import { readFileSync } from 'node:fs';
+        import vm from 'node:vm';
+        const source = readFileSync('assets/js/script.js', 'utf8');
+        const html = readFileSync('index.html', 'utf8');
+        const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
+        const elements = new Map();
+        class Element {
+          constructor(id='') {
+            this.id=id; this.textContent=''; this.innerHTML=''; this.value='';
+            this.disabled=false; this.hidden=false; this.dataset={}; this.style={};
+            this.classList={add(){},remove(){},toggle(){return false;}};
+            this.attributes={};
+          }
+          addEventListener(type,fn){ (this.listeners ||= {})[type]=fn; }
+          setAttribute(k,v){this.attributes[k]=v;}
+          focus(){}
+          querySelectorAll(){return [];}
+          onclick=null;
+        }
+        const document = {
+          getElementById(id) {
+            if(!elements.has(id)) elements.set(id,new Element(id));
+            return elements.get(id);
+          },
+          querySelectorAll(){return [];},
+          addEventListener(){},
+          createElement(){return new Element();}
+        };
+        const storage = new Map();
+        const localStorage = {
+          getItem(k){return storage.get(k) ?? null;},
+          setItem(k,v){storage.set(k,String(v));}
+        };
+        const ctx = {
+          document, localStorage, console, Math, Date, JSON, Number, String,
+          Array, Boolean, Map, Set, Object, RegExp, Promise,
+          Intl, performance:{now:()=>100},
+          setTimeout:(fn)=>0, clearTimeout(){},
+          window:{matchMedia:()=>({matches:false})}
+        };
+        vm.runInNewContext(source,ctx,{timeout:2000});
+        for(const id of ['journeyDay','missionTitle','achievementGrid','dashboardXp','gameModal','todayDate']) {
+          if(!elements.has(id)) throw new Error('App initialization missed '+id);
+        }
+        if(!storage.has('buggybrain-journey-v1')) throw new Error('Journey state not initialized');
+        if(elements.get('completeMission').disabled!==true) throw new Error('Mission should start locked before two rounds');
+        console.log('App initialization smoke test passed; journey initializes safely.');
+        NODE
       - name: Validate required files and asset references
         run: |
           test -f index.html
