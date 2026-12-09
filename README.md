@@ -1,46 +1,34 @@
-# BuggyBrain.in — Version 1.1
+# BuggyBrain.in — Version 1.1.1
 
-A static, responsive brain-game website. V1.1 builds on the existing V1.0 layout and preserves the existing browser progress key (`buggybrain-progress`).
+A responsive, static brain-game website. This release tidies the asset layout and fixes Memory Match card generation while preserving the V1.0 browser progress key.
 
-## Files required at the repository root
+## Project structure
 
-- `index.html` — page structure and six game cards
-- `styles.css` — responsive styling and V1.1 additions
-- `script.js` — game logic, difficulty settings, XP, streaks, daily quest and local progress
-- `README.md` — setup and deployment notes
+- `index.html` — accessible page structure and game catalogue
+- `assets/css/styles.css` — responsive styles
+- `assets/js/script.js` — game logic, XP, streaks, daily quest and local progress
+- `wrangler.jsonc` — Cloudflare Workers Static Assets configuration
 
-## V1.1 updates
+## Included games
 
-- Keeps the V1.0 look, navigation, daily quest, XP, levels, streaks and five original games.
-- Adds **Quick Math** as a sixth mini-game.
-- Adds Easy, Medium and Hard difficulty selection. Difficulty affects memory pair count, pattern length, number sequences, word sets and Quick Math.
-- Keeps the existing `buggybrain-progress` localStorage key so progress saved by V1.0 remains readable in the same browser.
-- Fixes the mobile navigation toggle so it uses the actual navigation element.
-- Adds the requested footer credit: **Konduru** / **Founder**.
-- Adds basic error handling if browser storage is unavailable.
+Memory Match, Reaction Rush, Number Sprint, Pattern Peek, Word Shuffle and Quick Math.
 
-## Deploy safely using a development branch
+Difficulty settings: Easy, Medium and Hard. Progress is stored locally in the visitor's browser under `buggybrain-progress`.
 
-1. In GitHub, open the `buggybrain-website` repository.
-2. Select the `v1.1-development` branch before uploading or editing.
-3. Replace the root files with the four files in this package. Keep the filenames exactly the same.
-4. Commit to `v1.1-development`, not `main`.
-5. Let Cloudflare Pages create a branch preview if branch deployments are enabled.
-6. Test all six games, category filtering, difficulty settings, daily quest, progress after refresh, and mobile layout.
-7. Only merge or copy V1.1 into `main` after you approve the preview.
+## Development and deployment
 
-## Cloudflare Pages settings
+1. Work on `v1.1-development`; keep `main` as the production/V1.0 branch until the preview is approved.
+2. Cloudflare Workers Static Assets serves the repository root, with `index.html` as the entry page.
+3. No build step is required for this plain HTML/CSS/JavaScript project.
+4. Preview the development branch and test all six games, filtering, difficulty, mobile navigation, daily quest and progress after refresh.
+5. Merge to `main` only after approval and a successful deployment check.
 
-For this static site:
-- Framework preset: `None`
-- Build command: leave blank
-- Build output directory: `/` (or `.` if that is what the project currently uses)
-- Root directory: `/` (repository root)
+## Local preview
 
-Do not change the production branch or custom domain just to test this development version.
+Serve the repository root with any static HTTP server. Opening `index.html` directly also works in modern browsers, though an HTTP server is preferable for realistic testing.
 
 ## Progress and limitations
 
-XP, game totals, streak and daily quest progress are stored in the visitor's browser using `localStorage`. They do not sync between devices and are not secure/verified leaderboard scores. Clearing browser data may erase progress. No account system, server, database, global leaderboard, payment feature or AI model is included.
+XP, game totals, streak and daily quest progress are stored in localStorage. They do not sync between devices and are not secure or verified leaderboard scores. Clearing browser data may erase progress. There is no account system, backend, database, global leaderboard, payment feature or AI model.
 
 BuggyBrain is for entertainment and mental exercise. Games are not medical tests and do not guarantee improvements in intelligence or cognitive ability.

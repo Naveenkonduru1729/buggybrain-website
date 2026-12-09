@@ -110,7 +110,7 @@
 
   function memoryGame() {
     const pairs = difficulty() === "easy" ? 3 : difficulty() === "hard" ? 6 : 4;
-    const deck = ["ߍ","ߚ","ߐ","ߎ","ߌ","ߍ","ߦ","ߍ","⭐","ߐ","ߎ","ߌ"].slice(0, pairs);
+    const deck = ["🧩","🌟","🚀","🎯","🍀","🎨"].slice(0, pairs);
     const icons = [...deck, ...deck].sort(() => Math.random() - 0.5);
     openModal("Memory Match", `<div class="game-content"><p>Find all ${pairs} matching pairs. Flip two cards at a time.</p><div class="game-result" id="memoryMoves">Moves: 0</div><div class="memory-grid" id="memoryGrid">${icons.map((_, i) => `<button class="memory-card" data-i="${i}" aria-label="Hidden card">?</button>`).join("")}</div><div class="game-result" id="memoryResult"></div><button class="game-button" id="memoryAgain">Restart</button></div>`);
     let first = null, lock = false, matches = 0, moves = 0, finished = false;
