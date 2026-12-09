@@ -1,10 +1,24 @@
 {
   "$schema": "https://developers.cloudflare.com/workers/wrangler/schema.json",
   "name": "buggybrain-website",
-  "compatibility_date": "2026-12-08",
+  "compatibility_date": "2026-12-09",
   "assets": {
     "directory": "./",
     "not_found_handling": "404-page"
   },
-  "preview_urls": true
+  "preview_urls": true,
+  "previews": {},
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.01
+    }
+  }
 }

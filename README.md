@@ -1,42 +1,48 @@
-# BuggyBrain.in — Version 1.1.1
+# BuggyBrain.in — V1.2
 
-A responsive static brain-game website. This branch is the V1.1 development preview and is intentionally isolated from the production Worker and custom domain.
+A static, responsive brain-game experience with a local 80-day mission journey. No account or cloud sync is included.
 
-## Project layout
+## Repository structure
 
-- `index.html` — page structure and game catalogue
-- `assets/css/styles.css` — responsive styles
-- `assets/js/script.js` — game logic and browser-local progress
-- `wrangler.jsonc` — isolated Cloudflare Worker preview configuration
-- `.github/workflows/quality-checks.yml` — HTML, JavaScript and configuration checks
+- `index.html` — app shell, navigation, dashboard, game library, journey and achievements
+- `assets/css/styles.css` — responsive visual system and accessible motion
+- `assets/js/script.js` — games, scoring, persistence and journey engine
+- `wrangler.jsonc` — Cloudflare Workers Static Assets and branch Preview configuration
+- `_headers` — security and browser caching headers
+- `.github/workflows/quality-checks.yml` — JavaScript syntax, structure and configuration checks
 
-## Features
+## V1.2 features
 
-Six games: Memory Match, Reaction Rush, Number Sprint, Pattern Peek, Word Shuffle and Quick Math. Difficulty options are Easy, Medium and Hard. The existing `buggybrain-progress` localStorage key is retained for browser progress compatibility.
+- Keeps all six V1.1 games and the legacy `buggybrain-progress` storage key.
+- Adds an 80-day calendar journey with eight focus phases, daily two-round missions, XP rewards, milestones and achievements.
+- Adds journey and progress dashboard panels.
+- Adds responsive layout, reduced-motion support and visible keyboard focus styles.
+- Uses Workers Previews for `v1.2-development`. Preview builds are isolated branch previews under the existing Worker; they do not change production traffic or the `buggybrain.in` custom domain.
+- The production Worker name remains `buggybrain-website`, matching the existing domain attachment.
 
-## Preview deployment
+## Progress and privacy
 
-The preview Worker is named `buggybrain-website-v1-1-preview`. It is separate from the production Worker `buggybrain-website` and has no custom-domain or DNS route configured by this repository.
+Progress is saved in this browser only. It does not sync across devices. Clearing browser storage may reset journey progress. Do not treat localStorage XP as verified competition results. This release does not include user accounts, cloud sync, global leaderboards or server-side adaptive difficulty.
 
-Deploy from the repository root after authenticating Wrangler with an account API token in a protected environment:
+## Deployment
 
-```sh
-npx wrangler deploy --config wrangler.jsonc
-```
+Cloudflare Workers Builds is connected to this repository with `main` as the production branch and branch Previews enabled. Pushes to non-production branches run `npx wrangler preview`; pushes to `main` run `npx wrangler deploy`.
 
-Do not change the production Worker name or custom domain in this preview config.
+The Wrangler config must keep the production Worker name `buggybrain-website` so production deployments continue to serve the existing custom domain. The empty `previews` object is required by Wrangler for Workers Previews. Preview deployments remain separate from the production deployment.
 
-## Test checklist
+Do not deploy a preview by changing the custom domain, DNS records, production branch, or Worker traffic percentages.
 
-- Open the preview URL and verify all CSS and JavaScript load.
-- Play and complete each of the six games.
-- Check difficulty selection and category filtering.
-- Check the daily quest, XP, streak and localStorage persistence.
-- Test narrow mobile widths and keyboard modal dismissal.
-- Confirm the preview URL does not serve `buggybrain.in`.
+## QA
 
-## Limitations
+The GitHub Actions workflow checks:
+- JavaScript syntax using Node.js
+- Required HTML, CSS and JavaScript files and their asset references
+- Six game registrations and preservation of legacy progress storage
+- 80-day mission tracker presence
+- Responsive and reduced-motion CSS
+- Wrangler Worker name, static asset directory, observability and preview configuration
+- Duplicate static HTML IDs
 
-XP, game totals, streak and quest progress are stored in localStorage. They do not synchronize across devices and are not verified leaderboard scores. There is no account system, server database, global leaderboard, payment flow or AI model.
+Manual browser QA is still required for game interaction, mobile layout, storage persistence, accessibility and deployed asset delivery.
 
-BuggyBrain is for entertainment and mental exercise. Games are not medical tests and do not guarantee improvements in intelligence or cognitive ability.
+BuggyBrain is for entertainment and mental exercise. Games are not medical tests and do not guarantee cognitive improvement. Encourage breaks and healthy play.

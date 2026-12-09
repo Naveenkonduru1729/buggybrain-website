@@ -5,21 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fff7ed">
   <meta name="description" content="Play colorful brain games, complete daily challenges, earn XP and build your thinking habits with BuggyBrain.">
-  <meta name="version" content="1.1.1">
-  <title>BuggyBrain — Play. Think. Level Up.</title>
+  <meta name="version" content="1.2.0">
+  <title>BuggyBrain — 80 Days of Brain Play</title>
+  <meta name="color-scheme" content="light">
+  <meta property="og:title" content="BuggyBrain — 80 Days of Brain Play">
+  <meta property="og:description" content="A playful daily brain-training journey with mini-games, missions and milestones.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🧠%3C/text%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
-  <div class="top-strip"><span>ߧ Your daily dose of brain play</span><span class="strip-right">Small steps. Sharper habits. ✨</span></div>
+  <div class="top-strip"><span>🧠 Your daily dose of brain play</span><span class="strip-right">Small steps. Sharper habits. ✨</span></div>
   <header class="site-header">
-    <a class="brand" href="#" aria-label="BuggyBrain home"><span class="brand-mark">ߧ</span><span>Buggy<span>Brain</span><small>.in</small></span></a>
+    <a class="brand" href="#" aria-label="BuggyBrain home"><span class="brand-mark">🧠</span><span>Buggy<span>Brain</span><small>.in</small></span></a>
     <nav class="main-nav" id="mainNav" aria-label="Main navigation">
-      <a href="#games">Games</a><a href="#daily">Daily quest</a><a href="#how">How it works</a>
+      
+      <a href="#journey">80-day journey</a><a href="#dashboard">Dashboard</a><a href="#games">Games</a><a href="#achievements">Achievements</a>
     </nav>
-    <div class="header-stats"><span class="streak-pill">ߔ <b id="streak">1</b> day streak</span><span class="xp-pill">⭐ <b id="headerXp">0</b> XP</span></div>
+    <div class="header-stats"><span class="streak-pill">🔥 <b id="streak">1</b> day streak</span><span class="xp-pill">⭐ <b id="headerXp">0</b> XP</span></div>
     <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false">☰</button>
   </header>
 
@@ -27,15 +33,15 @@
     <section class="hero">
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse-dot"></span> THE PLAYGROUND FOR YOUR MIND</div>
-        <h1>Give your brain<br> a <span class="gradient-text">fun workout.</span></h1>
-        <p>Quick games. Tiny challenges. Feel-good progress. Build a playful daily habit, one round at a time.</p>
-        <div class="hero-actions"><a class="btn btn-primary" href="#games">ߎ Play a game <span>→</span></a><a class="text-link" href="#daily">See today's quest ↗</a></div>
-        <div class="hero-proof"><div class="avatar-stack"><i>ߦ</i><i>ߐ</i><i>ߐ</i></div><span><b>6 mini-games</b><br>ready to play today</span></div>
+        <h1>80 days to<br> a <span class="gradient-text">brighter habit.</span></h1>
+        <p>Train memory, focus, logic and flexible thinking with short daily missions. Make steady progress at your own pace.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#games">🎮 Play a game <span>→</span></a><a class="text-link" href="#daily">See today's quest ↗</a></div>
+        <div class="hero-proof"><div class="avatar-stack"><i>🧩</i><i>🚀</i><i>🚀</i></div><span><b>80-day journey</b><br>one mindful round at a time</span></div>
       </div>
       <div class="hero-art" aria-label="Colorful brain illustration">
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="float-card float-card-one">⚡ Quick thinking</div><div class="float-card float-card-two">ߏ New personal best!</div>
-        <div class="brain-bubble"><span>ߧ</span></div>
+        <div class="float-card float-card-one">⚡ Quick thinking</div><div class="float-card float-card-two">🌟 New personal best!</div>
+        <div class="brain-bubble"><span>🧠</span></div>
         <div class="spark spark-one">✦</div><div class="spark spark-two">✧</div><div class="spark spark-three">✦</div>
         <div class="hero-art-caption">PLAY • LEARN • REPEAT</div>
       </div>
@@ -43,15 +49,27 @@
 
     <section class="stats-row" aria-label="Your progress">
       <div class="stat-card"><span class="stat-icon purple">⭐</span><div><strong id="totalXp">0</strong><small>Total XP</small></div></div>
-      <div class="stat-card"><span class="stat-icon orange">ߎ</span><div><strong id="gamesPlayed">0</strong><small>Games played</small></div></div>
-      <div class="stat-card"><span class="stat-icon green">ߏ</span><div><strong id="level">1</strong><small>Your level</small></div></div>
-      <div class="stat-card"><span class="stat-icon pink">ߔ</span><div><strong id="bestStreak">1</strong><small>Day streak</small></div></div>
+      <div class="stat-card"><span class="stat-icon orange">🎮</span><div><strong id="gamesPlayed">0</strong><small>Games played</small></div></div>
+      <div class="stat-card"><span class="stat-icon green">🌟</span><div><strong id="level">1</strong><small>Your level</small></div></div>
+      <div class="stat-card"><span class="stat-icon pink">🔥</span><div><strong id="bestStreak">1</strong><small>Day streak</small></div></div>
+    </section>
+
+    <section class="section journey-section" id="journey">
+      <div class="section-heading"><div><div class="eyebrow">YOUR 80-DAY ADVENTURE</div><h2>Small steps. <span>Visible progress.</span></h2><p class="section-subtitle">A flexible journey: complete today’s mission whenever it suits you.</p></div><span class="quest-date" id="journeyDayLabel">Day 1 of 80</span></div>
+      <div class="journey-panel"><div class="journey-top"><div><strong id="journeyDay">Day 1</strong><span id="journeyPhase">Foundation · Days 1–10</span></div><div class="journey-percent" id="journeyPercent">1%</div></div><div class="journey-track"><span id="journeyProgress"></span></div><div class="journey-bottom"><span id="journeyNext">80 days · one day at a time</span><button id="completeMission" class="btn btn-primary">Complete today’s mission</button></div></div>
+      <div class="mission-grid" id="missionGrid"><article class="mission-card"><span>🎯 TODAY’S MISSION</span><h3 id="missionTitle">Warm up your mind</h3><p id="missionDescription">Complete any two game rounds at a comfortable pace.</p><small id="missionReward">Reward · +25 XP</small></article><article class="mission-card mission-progress"><span>YOUR ROUTINE</span><strong id="missionRounds">0 / 2 rounds</strong><p>Play two rounds to complete today’s mission.</p><div class="progress-track"><span id="missionRoundProgress"></span></div></article></div>
+    </section>
+
+    <section class="section dashboard-section" id="dashboard">
+      <div class="section-heading"><div><div class="eyebrow">YOUR DASHBOARD</div><h2>Your mind, <span>in motion.</span></h2></div></div>
+      <div class="dashboard-grid"><article class="dashboard-card"><span>LEVEL</span><strong id="dashboardLevel">1</strong><small id="levelCaption">Ready to begin</small></article><article class="dashboard-card"><span>XP EARNED</span><strong id="dashboardXp">0</strong><small>From completed games and missions</small></article><article class="dashboard-card"><span>GAMES PLAYED</span><strong id="dashboardGames">0</strong><small>Every round is practice</small></article><article class="dashboard-card"><span>BEST STREAK</span><strong id="dashboardStreak">0</strong><small>Days in a row</small></article></div>
+      <div class="analytics-panel"><div><strong>Journey milestones</strong><p>Track your completed days. Your progress stays on this device.</p></div><div class="milestone-dots" id="milestoneDots"></div></div>
     </section>
 
     <section class="section" id="daily">
       <div class="section-heading"><div><div class="eyebrow">YOUR DAILY QUEST</div><h2>Three tiny wins. <span>Big smile.</span></h2></div><span class="quest-date" id="todayDate"></span></div>
       <div class="quest-panel">
-        <div class="quest-main"><div class="quest-emoji">ߎ</div><div><h3>Today's brain boost</h3><p>Play any 3 rounds and collect a bonus <b>+30 XP</b>.</p><div class="progress-track"><span id="questProgress"></span></div><small id="questLabel">0 of 3 rounds completed</small></div></div>
+        <div class="quest-main"><div class="quest-emoji">🎮</div><div><h3>Today's brain boost</h3><p>Play any 3 rounds and collect a bonus <b>+30 XP</b>.</p><div class="progress-track"><span id="questProgress"></span></div><small id="questLabel">0 of 3 rounds completed</small></div></div>
         <div class="quest-reward"><span>REWARD</span><strong>+30 XP</strong><small>Daily bonus</small></div>
       </div>
     </section>
@@ -66,23 +84,26 @@
         </div>
       </div>
       <div class="game-grid">
-        <article class="game-card card-purple" data-category="memory"><div class="game-art">߃<span class="art-badge">MEMORY</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1–2 min</span><span>⭐ Memory</span></div><h3>Memory Match</h3><p>Flip cards and find every matching pair.</p><button class="btn btn-card" data-game="memory">Play now <span>→</span></button></div></article>
-        <article class="game-card card-orange" data-category="speed"><div class="game-art">⚡<span class="art-badge">SPEED</span></div><div class="game-info"><div class="game-meta"><span>⏱ 30 sec</span><span>⚡ Reaction</span></div><h3>Reaction Rush</h3><p>Wait for green, then tap as fast as you can.</p><button class="btn btn-card" data-game="reaction">Play now <span>→</span></button></div></article>
-        <article class="game-card card-green" data-category="logic"><div class="game-art">ߔ<span class="art-badge">LOGIC</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>ߧ Logic</span></div><h3>Number Sprint</h3><p>Spot the missing number in the sequence.</p><button class="btn btn-card" data-game="numbers">Play now <span>→</span></button></div></article>
-        <article class="game-card card-pink" data-category="memory"><div class="game-art">ߌ<span class="art-badge">PATTERN</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>ߧ Memory</span></div><h3>Pattern Peek</h3><p>Remember the color sequence and repeat it.</p><button class="btn btn-card" data-game="pattern">Play now <span>→</span></button></div></article>
-        <article class="game-card card-blue" data-category="words"><div class="game-art">ߔ<span class="art-badge">WORDS</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>ߔ Vocabulary</span></div><h3>Word Shuffle</h3><p>Unscramble letters to reveal the hidden word.</p><button class="btn btn-card" data-game="words">Play now <span>→</span></button></div></article>
-        <article class="game-card card-yellow" data-category="logic"><div class="game-art">➗<span class="art-badge">QUICK MATH</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>ߧ Arithmetic</span></div><h3>Quick Math</h3><p>Solve as many short calculations as you can.</p><button class="btn btn-card" data-game="math">Play now <span>→</span></button></div></article>
+        <article class="game-card card-purple" data-category="memory" data-skills="Memory · Attention"><div class="game-art">🧩<span class="art-badge">MEMORY</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1–2 min</span><span>⭐ Memory</span></div><h3>Memory Match</h3><p>Flip cards and find every matching pair.</p><button class="btn btn-card" data-game="memory">Play now <span>→</span></button></div></article>
+        <article class="game-card card-orange" data-category="speed" data-skills="Reaction · Focus"><div class="game-art">⚡<span class="art-badge">SPEED</span></div><div class="game-info"><div class="game-meta"><span>⏱ 30 sec</span><span>⚡ Reaction</span></div><h3>Reaction Rush</h3><p>Wait for green, then tap as fast as you can.</p><button class="btn btn-card" data-game="reaction">Play now <span>→</span></button></div></article>
+        <article class="game-card card-green" data-category="logic" data-skills="Reasoning · Problem solving"><div class="game-art">🔥<span class="art-badge">LOGIC</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>🧠 Logic</span></div><h3>Number Sprint</h3><p>Spot the missing number in the sequence.</p><button class="btn btn-card" data-game="numbers">Play now <span>→</span></button></div></article>
+        <article class="game-card card-pink" data-category="memory" data-skills="Pattern · Attention"><div class="game-art">🎨<span class="art-badge">PATTERN</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>🧠 Memory</span></div><h3>Pattern Peek</h3><p>Remember the color sequence and repeat it.</p><button class="btn btn-card" data-game="pattern">Play now <span>→</span></button></div></article>
+        <article class="game-card card-blue" data-category="words" data-skills="Words · Cognitive flexibility"><div class="game-art">🔥<span class="art-badge">WORDS</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>🔥 Vocabulary</span></div><h3>Word Shuffle</h3><p>Unscramble letters to reveal the hidden word.</p><button class="btn btn-card" data-game="words">Play now <span>→</span></button></div></article>
+        <article class="game-card card-yellow" data-category="logic" data-skills="Math · Quick thinking"><div class="game-art">➗<span class="art-badge">QUICK MATH</span></div><div class="game-info"><div class="game-meta"><span>⏱ 1 min</span><span>🧠 Arithmetic</span></div><h3>Quick Math</h3><p>Solve as many short calculations as you can.</p><button class="btn btn-card" data-game="math">Play now <span>→</span></button></div></article>
       </div>
     </section>
 
     <section class="how-section section" id="how"><div class="section-heading"><div><div class="eyebrow">HOW BUGGYBRAIN WORKS</div><h2>Play a little. <span>Progress a lot.</span></h2></div></div><div class="how-grid"><div><b class="how-number n1">01</b><h3>Pick a game</h3><p>Choose a quick challenge that sounds fun.</p></div><div><b class="how-number n2">02</b><h3>Play a round</h3><p>Try your best. Every round is practice.</p></div><div><b class="how-number n3">03</b><h3>Earn XP</h3><p>Collect points and keep your streak going.</p></div></div><p class="disclaimer">BuggyBrain is for entertainment and mental exercise. Games are not a medical test and do not guarantee improvements in intelligence or cognitive ability.</p></section>
+
+    <section class="section achievements-section" id="achievements"><div class="section-heading"><div><div class="eyebrow">COLLECT THE LITTLE WINS</div><h2>Achievements <span>unlocked.</span></h2><p class="section-subtitle">Earn milestones by playing and completing missions.</p></div></div><div class="achievement-grid" id="achievementGrid"></div></section>
+
+    
   </main>
 
   <footer>
-    <a class="brand footer-brand" href="#"><span class="brand-mark">ߧ</span><span>Buggy<span>Brain</span><small>.in</small></span></a>
+    <a class="brand footer-brand" href="#"><span class="brand-mark">🧠</span><span>Buggy<span>Brain</span><small>.in</small></span></a>
     <p>Make room for a little brain play.</p>
-    <div class="founder-credit"><strong>Konduru</strong><span>Founder</span></div>
-    <small>© <span id="year"></span> BuggyBrain. Built for curious minds. · Version 1.1.1</small>
+    <small>© <span id="year">2026</span> BuggyBrain.in. All Rights Reserved. | By Konduru</small>
   </footer>
 
   <div class="modal-backdrop" id="gameModal" aria-hidden="true">
