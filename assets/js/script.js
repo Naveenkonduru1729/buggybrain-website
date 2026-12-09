@@ -18,96 +18,6 @@
   const difficulty = () => $("difficulty")?.value || "medium";
   const difficultyScale = () => ({ easy: 0.8, medium: 1, hard: 1.25 }[difficulty()] || 1);
 
-  // V1.2 journey engine — all progress remains compatible with the V1.1 browser key.
-  const JOURNEY_KEY = "buggybrain-journey-v1";
-  const daySpan = 86400000;
-  const isoDay = (date) => {
-    const d = new Date(date);
-    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).toISOString().slice(0,10);
-  };
-  let journeySaved = {};
-  try { journeySaved = JSON.parse(localStorage.getItem(JOURNEY_KEY) || "{}") || {}; } catch (_) { journeySaved = {}; }
-  const journey = {
-    startDate: journeySaved.startDate || today,
-    completedDays: Array.isArray(journeySaved.completedDays) ? journeySaved.completedDays.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [],
-    missionDate: journeySaved.missionDate || today,
-    missionRounds: journeySaved.missionDate === today ? Number(journeySaved.missionRounds || 0) : 0,
-    missionDone: journeySaved.missionDate === today ? Boolean(journeySaved.missionDone) : false,
-    achievements: Array.isArray(journeySaved.achievements) ? journeySaved.achievements : []
-  };
-  const journeyDayNumber = () => Math.min(80, Math.max(1, Math.floor((Date.parse(today+"T00:00:00Z") - Date.parse(journey.startDate+"T00:00:00Z")) / daySpan) + 1));
-  const phaseFor = (day) => day <= 10 ? "Foundation" : day <= 20 ? "Attention" : day <= 30 ? "Memory" : day <= 40 ? "Reasoning" : day <= 50 ? "Speed" : day <= 60 ? "Flexibility" : day <= 70 ? "Integration" : "Mastery";
-  const persistJourney = () => {
-    try { localStorage.setItem(JOURNEY_KEY, JSON.stringify(journey)); } catch (_) { toast("Journey progress could not be saved on this device."); }
-  };
-  const missionText = (day) => {
-    const missions = [
-      ["Warm up your mind","Play two different games and notice which one feels easiest."],
-      ["Switch your focus","Play one memory round and one logic round."],
-      ["Look for patterns","Complete two rounds and try a different difficulty."]
-    ];
-    return missions[(day - 1) % missions.length];
-  };
-  const earnedBadges = () => {
-    const count = journey.completedDays.length;
-    const earned = [];
-    if (state.games >= 1) earned.push("first-play");
-    if (state.games >= 10) earned.push("ten-rounds");
-    if (count >= 7) earned.push("week-one");
-    if (count >= 20) earned.push("twenty-days");
-    if (count >= 40) earned.push("halfway");
-    if (count >= 80) earned.push("journey-finish");
-    if (state.bestStreak >= 7) earned.push("streak-seven");
-    return earned;
-  };
-  const renderJourney = () => {
-    const day = journeyDayNumber();
-    const [title, description] = missionText(day);
-    const completed = journey.completedDays.length;
-    $("journeyDay").textContent = "Day " + day;
-    $("journeyDayLabel").textContent = "Day " + day + " of 80";
-    $("journeyPhase").textContent = phaseFor(day) + " · " + (day <= 70 ? "Days " + (Math.floor((day-1)/10)*10+1) + "–" + (Math.floor((day-1)/10)*10+10) : "Days " + (day <= 70 ? "71–80" : "71–80"));
-    $("journeyPercent").textContent = Math.round(completed / 80 * 100) + "%";
-    $("journeyProgress").style.width = (completed / 80 * 100) + "%";
-    $("journeyNext").textContent = completed + " of 80 days completed · " + Math.max(0,80-completed) + " to go";
-    $("missionTitle").textContent = title;
-    $("missionDescription").textContent = description;
-    $("missionRounds").textContent = Math.min(2,journey.missionRounds) + " / 2 rounds";
-    $("missionRoundProgress").style.width = Math.min(100,journey.missionRounds/2*100) + "%";
-    $("completeMission").disabled = journey.missionDone || journey.missionRounds < 2;
-    $("completeMission").textContent = journey.missionDone ? "Mission completed ✓" : "Complete today’s mission";
-    $("dashboardLevel").textContent = Math.floor(state.xp/100)+1;
-    $("dashboardXp").textContent = state.xp;
-    $("dashboardGames").textContent = state.games;
-    $("dashboardStreak").textContent = state.bestStreak;
-    $("levelCaption").textContent = (100 - state.xp%100) + " XP to next level";
-    $("milestoneDots").innerHTML = Array.from({length:8},(_,i)=>'<span class="milestone-dot '+(completed >= (i+1)*10 ? "done" : "")+'" title="Milestone '+((i+1)*10)+' days"></span>').join("");
-    const badges = [
-      ["first-play","🎮","First round","Play your first game."],
-      ["ten-rounds","⚡","In the groove","Complete 10 rounds."],
-      ["week-one","🌱","Week one","Complete 7 journey days."],
-      ["twenty-days","🧭","Finding rhythm","Complete 20 journey days."],
-      ["halfway","🏔️","Halfway there","Complete 40 journey days."],
-      ["journey-finish","🏆","80-day finisher","Complete 80 journey days."],
-      ["streak-seven","🔥","Seven-day streak","Build a 7-day best streak."]
-    ];
-    const earned = earnedBadges();
-    $("achievementGrid").innerHTML = badges.map(([id,emoji,name,desc])=>'<article class="achievement-card '+(earned.includes(id)?"":"locked")+'"><span class="medal">'+emoji+'</span><strong>'+name+'</strong><small>'+desc+'</small></article>').join("");
-  };
-  const trackMissionRound = () => {
-    if (journey.missionDate !== today) { journey.missionDate = today; journey.missionRounds = 0; journey.missionDone = false; }
-    journey.missionRounds = Math.min(2,journey.missionRounds+1);
-    persistJourney(); renderJourney();
-  };
-  $("completeMission").addEventListener("click", () => {
-    if (journey.missionDone || journey.missionRounds < 2) return;
-    journey.missionDone = true;
-    if (!journey.completedDays.includes(today)) journey.completedDays.push(today);
-    state.xp += 25;
-    save(); persistJourney(); update(); renderJourney();
-    toast("Mission complete · +25 XP ✨");
-  });
-  renderJourney();
 
   const save = () => {
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, dailyDate: today })); }
@@ -150,6 +60,96 @@
     update();
     trackMissionRound();
   };
+
+  // V1.2 journey engine — all progress remains compatible with the V1.1 browser key.
+  const JOURNEY_KEY = "buggybrain-journey-v1";
+  const daySpan = 86400000;
+  let journeySaved = {};
+  try { journeySaved = JSON.parse(localStorage.getItem(JOURNEY_KEY) || "{}") || {}; } catch (_) { journeySaved = {}; }
+  const journey = {
+    startDate: journeySaved.startDate || today,
+    completedDays: Array.isArray(journeySaved.completedDays) ? journeySaved.completedDays.filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) : [],
+    missionDate: journeySaved.missionDate || today,
+    missionRounds: journeySaved.missionDate === today ? Number(journeySaved.missionRounds || 0) : 0,
+    missionDone: journeySaved.missionDate === today ? Boolean(journeySaved.missionDone) : false,
+    achievements: Array.isArray(journeySaved.achievements) ? journeySaved.achievements : []
+  };
+  const journeyDayNumber = () => Math.min(80, Math.max(1, Math.floor((Date.parse(today+"T00:00:00Z") - Date.parse(journey.startDate+"T00:00:00Z")) / daySpan) + 1));
+  const phaseFor = (day) => day <= 10 ? "Foundation" : day <= 20 ? "Attention" : day <= 30 ? "Memory" : day <= 40 ? "Reasoning" : day <= 50 ? "Speed" : day <= 60 ? "Flexibility" : day <= 70 ? "Integration" : "Mastery";
+  const persistJourney = () => {
+    try { localStorage.setItem(JOURNEY_KEY, JSON.stringify(journey)); } catch (_) { toast("Journey progress could not be saved on this device."); }
+  };
+  const missionText = (day) => {
+    const missions = [
+      ["Warm up your mind","Play two different games and notice which one feels easiest."],
+      ["Switch your focus","Play one memory round and one logic round."],
+      ["Look for patterns","Complete two rounds and try a different difficulty."]
+    ];
+    return missions[(day - 1) % missions.length];
+  };
+  const earnedBadges = () => {
+    const count = journey.completedDays.length;
+    const earned = [];
+    if (state.games >= 1) earned.push("first-play");
+    if (state.games >= 10) earned.push("ten-rounds");
+    if (count >= 7) earned.push("week-one");
+    if (count >= 20) earned.push("twenty-days");
+    if (count >= 40) earned.push("halfway");
+    if (count >= 80) earned.push("journey-finish");
+    if (state.bestStreak >= 7) earned.push("streak-seven");
+    return earned;
+  };
+  const renderJourney = () => {
+    const day = journeyDayNumber();
+    const [title, description] = missionText(day);
+    const completed = journey.completedDays.length;
+    $("journeyDay").textContent = "Day " + day;
+    $("journeyDayLabel").textContent = "Day " + day + " of 80";
+    const phaseStart = day <= 70 ? Math.floor((day-1)/10)*10+1 : 71;
+    const phaseEnd = Math.min(80, phaseStart+9);
+    $("journeyPhase").textContent = phaseFor(day) + " · Days " + phaseStart + "–" + phaseEnd;
+    $("journeyPercent").textContent = Math.round(completed / 80 * 100) + "%";
+    $("journeyProgress").style.width = (completed / 80 * 100) + "%";
+    $("journeyNext").textContent = completed + " of 80 days completed · " + Math.max(0,80-completed) + " to go";
+    $("missionTitle").textContent = title;
+    $("missionDescription").textContent = description;
+    $("missionRounds").textContent = Math.min(2,journey.missionRounds) + " / 2 rounds";
+    $("missionRoundProgress").style.width = Math.min(100,journey.missionRounds/2*100) + "%";
+    $("completeMission").disabled = journey.missionDone || journey.missionRounds < 2;
+    $("completeMission").textContent = journey.missionDone ? "Mission completed ✓" : "Complete today’s mission";
+    $("dashboardLevel").textContent = Math.floor(state.xp/100)+1;
+    $("dashboardXp").textContent = state.xp;
+    $("dashboardGames").textContent = state.games;
+    $("dashboardStreak").textContent = state.bestStreak;
+    $("levelCaption").textContent = (100 - state.xp%100) + " XP to next level";
+    $("milestoneDots").innerHTML = Array.from({length:8},(_,i)=>'<span class="milestone-dot '+(completed >= (i+1)*10 ? "done" : "")+'" title="Milestone '+((i+1)*10)+' days"></span>').join("");
+    const badges = [
+      ["first-play","🎮","First round","Play your first game."],
+      ["ten-rounds","⚡","In the groove","Complete 10 rounds."],
+      ["week-one","🌱","Week one","Complete 7 journey days."],
+      ["twenty-days","🧭","Finding rhythm","Complete 20 journey days."],
+      ["halfway","🏔️","Halfway there","Complete 40 journey days."],
+      ["journey-finish","🏆","80-day finisher","Complete 80 journey days."],
+      ["streak-seven","🔥","Seven-day streak","Build a 7-day best streak."]
+    ];
+    const earned = earnedBadges();
+    $("achievementGrid").innerHTML = badges.map(([id,emoji,name,desc])=>'<article class="achievement-card '+(earned.includes(id)?"":"locked")+'"><span class="medal">'+emoji+'</span><strong>'+name+'</strong><small>'+desc+'</small></article>').join("");
+  };
+  const trackMissionRound = () => {
+    if (journey.missionDate !== today) { journey.missionDate = today; journey.missionRounds = 0; journey.missionDone = false; }
+    journey.missionRounds = Math.min(2,journey.missionRounds+1);
+    persistJourney(); renderJourney();
+  };
+  $("completeMission").addEventListener("click", () => {
+    if (journey.missionDone || journey.missionRounds < 2) return;
+    journey.missionDone = true;
+    if (!journey.completedDays.includes(today)) journey.completedDays.push(today);
+    state.xp += 25;
+    save(); persistJourney(); update(); renderJourney();
+    toast("Mission complete · +25 XP ✨");
+  });
+  renderJourney();
+
 
   $("todayDate").textContent = new Date().toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" });
   $("year").textContent = new Date().getFullYear();
