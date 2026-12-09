@@ -4,7 +4,7 @@ on:
   push:
     branches: [v1.1-development, v1.2-development]
   pull_request:
-    branches: [v1.1-development, v1.2-development]
+    branches: [main, v1.1-development, v1.2-development]
 
 permissions:
   contents: read
@@ -39,10 +39,11 @@ jobs:
           if (!js.includes('buggybrain-journey-v1')) throw new Error('Journey key missing');
           if (!js.includes('trackMissionRound')) throw new Error('Mission round tracker missing');
           if (!css.includes('@media') || !css.includes('prefers-reduced-motion')) throw new Error('Responsive or reduced-motion CSS missing');
-          if (config.name !== 'buggybrain-website-v1-2-preview') throw new Error('Preview Worker name is not isolated');
+          if (config.name !== 'buggybrain-website') throw new Error('Worker name must match the existing production Worker');
           if (config.assets?.directory !== './') throw new Error('Static asset directory misconfigured');
           if (!config.observability?.enabled) throw new Error('Observability is disabled');
-          const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
+          if (!config.previews || typeof config.previews !== 'object') throw new Error('Wrangler Previews block is missing');
+          const ids = [...html.matchAll(/\\bid="([^"]+)"/g)].map(m => m[1]);
           if (ids.length !== new Set(ids).size) throw new Error('Duplicate HTML ID');
           console.log('V1.2 static quality checks passed.');
           NODE
