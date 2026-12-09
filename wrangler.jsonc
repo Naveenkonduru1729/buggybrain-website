@@ -1,0 +1,9 @@
+{
+  "name": "buggybrain-website",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./"
+  },
+  "preview_urls": true,
+  "previews": {}
+}
