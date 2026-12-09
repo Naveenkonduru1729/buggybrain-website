@@ -2,9 +2,9 @@ name: BuggyBrain V1.2 quality checks
 
 on:
   push:
-    branches: [v1.1-development, v1.2-development]
+    branches: [v1.1-development, v1.2-development, feature/founder-profile]
   pull_request:
-    branches: [main, v1.1-development, v1.2-development]
+    branches: [main, v1.1-development, v1.2-development, feature/founder-profile]
 
 permissions:
   contents: read
@@ -50,5 +50,9 @@ jobs:
           for (const anchor of anchors) if (!idSet.has(anchor)) throw new Error('Broken internal anchor: #' + anchor);
           if (!html.includes('© <span id="year">2026</span> BuggyBrain.in. All Rights Reserved. | By Konduru')) throw new Error('Exact V1.2 footer attribution is missing');
           if (html.includes('founder-credit') || css.includes('.founder-credit') || html.includes('A KONDURU CREATION')) throw new Error('Obsolete footer attribution remains');
-          console.log('V1.2 static quality checks passed.');
+          
+          if (!html.includes('id="founder"') || !html.includes('Meet the Mind Behind')) throw new Error('Founder page section missing');
+          if (!html.includes('Naveen Konduru') || !html.includes('80-Day Brain Challenge')) throw new Error('Founder profile content missing');
+          if (!css.includes('.founder-section') || !css.includes('.founder-focus-grid')) throw new Error('Founder responsive styles missing');
+          console.log('V1.2 + founder profile static quality checks passed.');
           NODE
