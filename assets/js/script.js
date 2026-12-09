@@ -302,6 +302,8 @@
     $("mathAnswer").addEventListener("keydown", e => { if (e.key === "Enter") submit(); });
     next();
   }
+
+
   // V1.2 journey engine — all progress remains compatible with the V1.1 browser key.
   const JOURNEY_KEY = "buggybrain-journey-v1";
   const daySpan = 86400000;
