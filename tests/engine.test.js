@@ -21,3 +21,74 @@ test("Mission Letter and Missing Letters are separate letter-completion games",(
 test("reaction tap accepts the signal action and early tap does not",()=>{const e=new GameEngine({gameId:"reaction-tap"});e.next();const early=e.submit("early",100);assert.equal(early.correct,false);assert.equal(early.advance,false);assert.ok(e.current);const success=e.submit("tap",245);assert.equal(success.correct,true);});
 test("question engine avoids recent repeats when the generator has alternatives",()=>{const e=new GameEngine({gameId:"odd-one-out",difficulty:"expert"});const recent=new Set();for(let i=0;i<8;i++){const q=e.next(),key=q.prompt+"|"+q.options.slice().sort().join("|");assert.equal(recent.has(key),false);recent.add(key);e.submit(q.answer);}});
 test("number hunt has one unique correct cell",()=>{for(let i=0;i<30;i++){const q=makeQuestion("number-hunt");const count=q.options.filter(x=>x===q.options[Number(q.answer)]).length;assert.equal(count,1);}});
+
+
+import { SEQUENCE_RECALL_LIBRARY, createSequenceRecallChallenge } from "../assets/js/engine.js";
+
+test("Sequence Recall library contains at least 500 unique challenges across all ten categories",()=>{
+ assert.ok(SEQUENCE_RECALL_LIBRARY.length>=500);
+ assert.equal(new Set(SEQUENCE_RECALL_LIBRARY.map(q=>q.questionId)).size,SEQUENCE_RECALL_LIBRARY.length);
+ const categories=new Set(SEQUENCE_RECALL_LIBRARY.map(q=>q.category));
+ assert.equal(categories.size,10);
+ const signatures=SEQUENCE_RECALL_LIBRARY.map(q=>q.category+"|"+q.sequence.join("|"));
+ assert.equal(new Set(signatures).size,signatures.length);
+ for(const q of SEQUENCE_RECALL_LIBRARY){
+  assert.ok(q.sequenceLength>=3&&q.sequenceLength<=7,q.questionId);
+  assert.deepEqual(q.correctRecallOrder,q.sequence);
+  assert.equal(q.validationData.expected,q.sequence.join(""));
+  assert.ok(q.displayDurationMs>0);
+ }
+});
+
+test("Sequence Recall covers every requested sequence category",()=>{
+ assert.deepEqual([...new Set(SEQUENCE_RECALL_LIBRARY.map(q=>q.category))].sort(),["alphabet","alternating","colour","complex-logical","increasing-decreasing","mixed","numerical","pattern","shape","symbol"].sort());
+});
+
+test("Sequence Recall runs 150 consecutive rounds without repeating a question or sequence",()=>{
+ const engine=new GameEngine({gameId:"sequence-recall",difficulty:"medium"});
+ const ids=new Set(),signatures=new Set();
+ for(let i=0;i<150;i++){
+  const q=engine.next(),signature=q.category+"|"+q.sequence.join("|");
+  assert.equal(ids.has(q.questionId),false,"duplicate id at round "+i);
+  assert.equal(signatures.has(signature),false,"duplicate sequence at round "+i);
+  assert.equal(q.kind,"sequence");
+  assert.equal(q.options.every(token=>typeof token==="string"),true);
+  ids.add(q.questionId);signatures.add(signature);
+  const result=engine.submit(q.sequence.join("|"),1000);
+  assert.equal(result.correct,true);
+  assert.equal(result.advance,true);
+ }
+ assert.equal(engine.total,150);
+ assert.equal(engine.correct,150);
+});
+
+test("Sequence Recall answer validation requires the exact original order",()=>{
+ const engine=new GameEngine({gameId:"sequence-recall"});
+ const q=engine.next(),wrong=[...q.sequence].reverse();
+ if(wrong.join("")===q.answer)wrong.reverse();
+ const failed=engine.submit(wrong.join("|"),1000);
+ assert.equal(failed.correct,false);
+ assert.equal(failed.advance,false);
+ assert.equal(engine.lives,2);
+ assert.equal(engine.current,q);
+ assert.equal(engine.submit(q.sequence.join("|"),1000).correct,true);
+});
+
+test("Sequence Recall difficulty controls length and display duration",()=>{
+ const values=["easy","medium","hard","expert"].map(d=>createSequenceRecallChallenge(100+d.length,d,1));
+ for(let i=1;i<values.length;i++){
+  assert.ok(values[i].sequenceLength>=values[i-1].sequenceLength);
+  assert.ok(values[i].displayDurationMs<values[i-1].displayDurationMs);
+ }
+ const progressed=createSequenceRecallChallenge(22,"easy",10);
+ const baseline=createSequenceRecallChallenge(22,"easy",1);
+ assert.ok(progressed.sequenceLength>baseline.sequenceLength);
+ assert.ok(progressed.displayDurationMs<baseline.displayDurationMs);
+});
+
+test("Sequence Recall dynamic generation continues after the 500-question library is exhausted",()=>{
+ const engine=new GameEngine({gameId:"sequence-recall",difficulty:"easy"});
+ for(let i=0;i<140;i++){const q=engine.next();engine.submit(q.sequence.join("|"));}
+ assert.ok([...engine.seenSequenceIds].some(id=>id.startsWith("sequence-05")));
+ assert.equal(engine.seenSequenceIds.size,140);
+});
