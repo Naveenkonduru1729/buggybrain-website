@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { GAMES } from "../assets/js/games.js";
+import { GameEngine } from "../assets/js/engine.js";
+test("catalog includes twelve unique game modes",()=>{assert.ok(GAMES.length>=12);assert.equal(new Set(GAMES.map(g=>g.id)).size,GAMES.length);});
+test("unknown game is rejected",()=>assert.throws(()=>new GameEngine({gameId:"fake"})));
+test("correct answers increase score and streak",()=>{const e=new GameEngine({gameId:"rapid-calculation"});const q=e.next();const r=e.submit(q.answer,500);assert.equal(r.correct,true);assert.ok(r.score>0);assert.equal(r.streak,1);});
+test("wrong answers reset streak",()=>{const e=new GameEngine({gameId:"rapid-calculation"});e.next();e.submit("incorrect",1000);assert.equal(e.streak,0);});
+test("all games yield prompt, answer and explanation",()=>{for(const g of GAMES){const e=new GameEngine({gameId:g.id});const q=e.next();assert.ok(q.prompt);assert.ok(q.answer!==undefined);assert.ok(q.explanation);}});
+test("scores have no fixed ceiling",()=>{const e=new GameEngine({gameId:"rapid-calculation"});for(let i=0;i<150;i++){const q=e.next();e.submit(q.answer,500);}assert.ok(e.score>1000);});
