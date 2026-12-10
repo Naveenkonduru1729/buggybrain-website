@@ -9,6 +9,7 @@ export const GAMES = [
   {id:"logic-sequence",name:"Logical Sequences",category:"logic",description:"Choose what logically follows.",icon:"🧩"},
   {id:"word-jumble",name:"Word Jumble",category:"words",description:"Rearrange letters to find the word.",icon:"🔤"},
   {id:"missing-letters",name:"Missing Letters",category:"words",description:"Fill gaps in familiar words.",icon:"📚"},
+  {id:"mission-letter",name:"Mission Letter",category:"words",description:"Solve missing-letter, alphabet and letter-position missions.",icon:"🔠"},
   {id:"number-hunt",name:"Number Hunt",category:"focus",description:"Locate target values in a busy field.",icon:"🎯"},
   {id:"reaction-tap",name:"Reaction Tap",category:"speed",description:"Respond only when the signal appears.",icon:"⚡"},
   {id:"pattern-recognition",name:"Pattern Recognition",category:"patterns",description:"Spot repeating visual rules and choose what comes next.",icon:"🔷"}
