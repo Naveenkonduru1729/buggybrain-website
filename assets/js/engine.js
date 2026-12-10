@@ -145,7 +145,7 @@ export class GameEngine{
   if(!GAMES.some(g=>g.id===gameId)&&!["math","memory","numbers","pattern","reaction","words"].includes(gameId))throw new Error("Unknown game");
   this.gameId=gameId;this.difficulty=difficulty;this.timeLimit=timeLimit;this.adaptive=adaptive;this.level=1;this.score=0;this.streak=0;this.bestStreak=0;this.correct=0;this.total=0;this.lives=3;this.recent=[];this.current=null;this.responseTimes=[];this.questionIds=[];
  }
- next(){this.current=makeQuestion(this.gameId,this.difficulty,this.level);return this.current;}
+ next(){let q,signature;for(let attempt=0;attempt<12;attempt++){q=makeQuestion(this.gameId,this.difficulty,this.level);signature=q.prompt+"|"+(q.options||[]).join("|");if(!this.questionIds.includes(signature))break;}this.current=q;this.questionIds.push(signature);if(this.questionIds.length>8)this.questionIds.shift();return this.current;}
  submit(value,responseMs=0){
   if(!this.current)throw new Error("Start a question first");
   const q=this.current;let correct;
