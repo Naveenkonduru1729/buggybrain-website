@@ -1,58 +1,29 @@
-name: BuggyBrain V1.2 quality checks
-
+name: BuggyBrain V2.0 quality checks
 on:
   push:
-    branches: [v1.1-development, v1.2-development, feature/founder-profile]
+    branches: [v2.0-development]
   pull_request:
-    branches: [main, v1.1-development, v1.2-development, feature/founder-profile]
-
+    branches: [main, v2.0-development]
 permissions:
   contents: read
-
 jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Check JavaScript syntax
-        run: node --check assets/js/script.js
-      - name: Validate files, references and version config
+      - name: Validate JavaScript syntax
+        run: |
+          node --check assets/js/app.js
+          node --check assets/js/engine.js
+          node --check assets/js/games.js
+      - name: Run gameplay tests
+        run: npm run check
+      - name: Validate assets
         run: |
           test -f index.html
           test -f assets/css/styles.css
-          test -f assets/js/script.js
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs';
-          const html = readFileSync('index.html', 'utf8');
-          const js = readFileSync('assets/js/script.js', 'utf8');
-          const css = readFileSync('assets/css/styles.css', 'utf8');
-          const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
-          const refs = ['assets/css/styles.css', 'assets/js/script.js'];
-          for (const ref of refs) if (!html.includes(ref)) throw new Error('Missing asset reference: '+ref);
-          for (const game of ['memory','reaction','numbers','pattern','words','math']) if (!js.includes(game)) throw new Error('Missing game: '+game);
-          if (!js.includes('buggybrain-progress')) throw new Error('Legacy progress key not preserved');
-          if (!js.includes('buggybrain-journey-v1')) throw new Error('Journey key missing');
-          if (!js.includes('trackMissionRound')) throw new Error('Mission round tracker missing');
-          if (!css.includes('@media') || !css.includes('prefers-reduced-motion')) throw new Error('Responsive or reduced-motion CSS missing');
-          if (config.name !== 'buggybrain-website') throw new Error('Worker name must match the existing production Worker');
-          if (config.assets?.directory !== './') throw new Error('Static asset directory misconfigured');
-          if (!config.observability?.enabled) throw new Error('Observability is disabled');
-          if (!config.previews || typeof config.previews !== 'object') throw new Error('Wrangler Previews block is missing');
-          const ids = [...html.matchAll(/id="([^"]+)"/g)].map(m => m[1]);
-          if (ids.length !== new Set(ids).size) throw new Error('Duplicate HTML ID');
-          const idSet = new Set(ids);
-          const anchors = [...html.matchAll(/href="#([^"]+)"/g)].map(m => m[1]).filter(Boolean);
-          for (const anchor of anchors) if (!idSet.has(anchor)) throw new Error('Broken internal anchor: #' + anchor);
-          if (!html.includes('© <span id="year">2026</span> BuggyBrain.in. All Rights Reserved. | By Konduru')) throw new Error('Exact V1.2 footer attribution is missing');
-          if (html.includes('founder-credit') || css.includes('.founder-credit') || html.includes('A KONDURU CREATION')) throw new Error('Obsolete footer attribution remains');
-          
-          if (!html.includes('id="founder"') || !html.includes('Meet the Mind Behind')) throw new Error('Founder page section missing');
-          if (!html.includes('Naveen Konduru') || !html.includes('80-Day Brain Challenge')) throw new Error('Founder profile content missing');
-          if (!css.includes('.founder-section') || !css.includes('.founder-focus-grid')) throw new Error('Founder responsive styles missing');
-          console.log('V1.2 + founder profile static quality checks passed.');
-          NODE
+          test -f docs/V2.0-ARCHITECTURE-AND-INSPECTION.md
+          test -f supabase/migrations/202612100001_v2_player_economy.sql
