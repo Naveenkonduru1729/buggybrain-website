@@ -71,7 +71,7 @@ function sequenceQuestion(difficulty,level){
  return {prompt:"What comes next? "+seq.join(", ")+", …",answer:String(answer),explanation:why+" The next value is "+answer+".",hints:["Compare neighbouring terms.","Check multiplication, equal differences or alternating positions.",""+why],answerMode:"numeric"};
 }
 function letterQuestion(id,difficulty,level){
- const rank=rankOf(difficulty),kind=pick(id==="mission-letter"?["word","alphabet","position","pattern"]:["word","word","word","alphabet"]);
+ const rank=rankOf(difficulty),kind=id==="mission-letter"?pick(["word","alphabet","position","pattern"]):"word";
  if(kind==="alphabet"||kind==="pattern"){
   const step=kind==="alphabet"?2+Math.floor(Math.random()*Math.min(rank,3)):1+Math.floor(Math.random()*2);
   const start=Math.floor(Math.random()*(24-step*3)),letters=Array.from({length:3},(_,i)=>String.fromCharCode(65+start+i*step));
@@ -82,7 +82,7 @@ function letterQuestion(id,difficulty,level){
   const word=pick(WORDS)[0],pos=rank===1?1:Math.floor(Math.random()*word.length),answer=String(word.charCodeAt(pos)-64);
   return {prompt:"What is the alphabet position of the letter "+word[pos]+" in "+word+"?",answer,answerMode:"numeric",explanation:word[pos]+" is letter number "+answer+" in the alphabet.",hints:["A is 1, B is 2, and so on.","Find the letter in the alphabet.","The position is "+answer+"." ]};
  }
- const [word,meaning]=pick(WORDS),gap=rank===1?Math.floor(Math.random()*word.length):Math.floor(Math.random()*word.length),masked=word.slice(0,gap)+"_ "+word.slice(gap+1);
+ const candidates=WORDS.filter(([w])=>w.length>=(rank===1?4:rank===2?5:rank===3?6:7)),[word,meaning]=pick(candidates.length?candidates:WORDS),gap=Math.floor(Math.random()*word.length),masked=word.slice(0,gap)+"_ "+word.slice(gap+1);
  const answer=word[gap],options=shuffle([answer,...Array.from({length:3},()=>String.fromCharCode(65+Math.floor(Math.random()*26)))].filter((v,i,a)=>a.indexOf(v)===i));
  return {prompt:"Complete the word: "+masked.replace(" ",""),answer,options,explanation:"The completed word is "+word+": "+meaning+".",hints:["The word has "+word.length+" letters.","The missing position is "+(gap+1)+".","The missing letter is "+answer+"."],kind:"choice"};
 }
@@ -101,7 +101,7 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
    {seq:["100","90","72","46"],answer:"12",why:"Subtract 10, 18, 26, then 34."},
    {seq:["A","C","F","J"],answer:"O",why:"The letter gaps increase by one."}
   ];
-  const p=pick(patterns);return {prompt:"Choose what logically comes next: "+p.seq.join(", ")+", …",options:shuffle([p.answer,p.answer==="32"?"24":p.answer==="25"?"36":p.answer==="27"?"28":p.answer==="120"?"100":p.answer==="26"?"28":p.answer==="12"?"0":"P",p.answer==="32"?"30":p.answer==="25"?"24":p.answer==="27"?"26":p.answer==="120"?"60":p.answer==="26"?"24":p.answer==="12"?"10":"N","42"]),answer:p.answer,explanation:p.why+" The answer is "+p.answer+".",hints:["Look for a consistent rule.","Check multiplication, squares or changing differences.",""+p.why],kind:"choice"};
+  const p=pick(patterns.slice(0,Math.min(patterns.length,rank+Math.floor((level-1)/3))));return {prompt:"Choose what logically comes next: "+p.seq.join(", ")+", …",options:shuffle([p.answer,p.answer==="32"?"24":p.answer==="25"?"36":p.answer==="27"?"28":p.answer==="120"?"100":p.answer==="26"?"28":p.answer==="12"?"0":"P",p.answer==="32"?"30":p.answer==="25"?"24":p.answer==="27"?"26":p.answer==="120"?"60":p.answer==="26"?"24":p.answer==="12"?"10":"N","42"]),answer:p.answer,explanation:p.why+" The answer is "+p.answer+".",hints:["Look for a consistent rule.","Check multiplication, squares or changing differences.",""+p.why],kind:"choice"};
  }
  if(["number-memory","memory"].includes(gameId)){
   const length=clamp(3+rank+Math.floor(level/3),4,14),digits=Array.from({length},()=>Math.floor(Math.random()*10)).join("");
@@ -116,7 +116,7 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
   return {prompt:"Find every matching pair. Tap two hidden cards at a time.",answer:"complete",options:cards,kind:"cards",pairCount,explanation:"Every pair contains two identical symbols.",hints:["Find two cards with the same symbol.","Remember the positions of revealed cards.","Match all "+pairCount+" pairs." ]};
  }
  if(gameId==="odd-one-out"){
-  const s=pick(ODD_SETS),items=shuffle(s.items);return {prompt:"Find the odd one out · "+s.category,options:items,answer:s.answer,explanation:s.why,hints:["Look for the category shared by most options.","Compare what three choices have in common.",""+s.why],kind:"odd"};
+  const pool=ODD_SETS.slice(0,Math.min(ODD_SETS.length,rank*8+Math.floor((level-1)/3)*3)),s=pick(pool),items=shuffle(s.items);return {prompt:"Find the odd one out · "+s.category,options:items,answer:s.answer,explanation:s.why,hints:["Look for the category shared by most options.","Compare what three choices have in common.",""+s.why],kind:"odd"};
  }
  if(["word-jumble","words"].includes(gameId)){
   const [word,meaning]=pick(WORDS);let letters=shuffle(word.split(""));while(letters.join("")===word)letters=shuffle(word.split(""));
