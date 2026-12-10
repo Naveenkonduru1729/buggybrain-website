@@ -26,6 +26,8 @@ jobs:
           test -f index.html
           test -f assets/css/styles.css
           test -f assets/js/script.js
+          test -f robots.txt
+          test -f sitemap.xml
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const html = readFileSync('index.html', 'utf8');
@@ -33,6 +35,10 @@ jobs:
           const css = readFileSync('assets/css/styles.css', 'utf8');
           const config = JSON.parse(readFileSync('wrangler.jsonc', 'utf8'));
           const refs = ['assets/css/styles.css', 'assets/js/script.js'];
+          for (const ref of refs) {
+            const target = ref;
+            if (!target || target.startsWith('/') || target.includes('..')) throw new Error('Unsafe asset reference: '+ref);
+          }
           for (const ref of refs) if (!html.includes(ref)) throw new Error('Missing asset reference: '+ref);
           for (const game of ['memory','reaction','numbers','pattern','words','math']) if (!js.includes(game)) throw new Error('Missing game: '+game);
           if (!js.includes('buggybrain-progress')) throw new Error('Legacy progress key not preserved');
