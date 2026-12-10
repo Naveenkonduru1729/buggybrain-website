@@ -92,3 +92,18 @@ test("Sequence Recall dynamic generation continues after the 500-question librar
  assert.ok([...engine.seenSequenceIds].some(id=>id.startsWith("sequence-05")));
  assert.equal(engine.seenSequenceIds.size,140);
 });
+
+
+test("Sequence Recall completes 100 unique rounds at every manual difficulty",()=>{
+ for(const difficulty of ["easy","medium","hard","expert"]){
+  const engine=new GameEngine({gameId:"sequence-recall",difficulty}),seen=new Set();
+  for(let round=0;round<100;round++){
+   const q=engine.next(),signature=q.category+"|"+q.sequence.join("|");
+   assert.equal(seen.has(signature),false,difficulty+" repeated at round "+round);
+   seen.add(signature);
+   assert.equal(engine.submit(q.sequence.join("|"),900).correct,true);
+  }
+  assert.equal(engine.total,100);
+  assert.equal(engine.correct,100);
+ }
+});
