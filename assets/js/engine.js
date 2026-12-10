@@ -86,6 +86,47 @@ function letterQuestion(id,difficulty,level){
  const answer=word[gap],options=shuffle([answer,...Array.from({length:3},()=>String.fromCharCode(65+Math.floor(Math.random()*26)))].filter((v,i,a)=>a.indexOf(v)===i));
  return {prompt:"Complete the word: "+masked.replace(" ",""),answer,options,explanation:"The completed word is "+word+": "+meaning+".",hints:["The word has "+word.length+" letters.","The missing position is "+(gap+1)+".","The missing letter is "+answer+"."],kind:"choice"};
 }
+
+const SEQUENCE_CATEGORIES=["numerical","alphabet","symbol","colour","shape","mixed","pattern","increasing-decreasing","alternating","complex-logical"];
+const SEQUENCE_PALETTES={
+ symbol:["▲","●","◆","★","■","♥","✚","⬟","☀","☂","♣","♫"],
+ colour:["🔴","🔵","🟢","🟡","🟣","🟠","⚫","⚪"],
+ shape:["△","□","○","◇","⬡","▽","▱","◈","⬟","✧"],
+ mixed:["▲","●","◆","★","■","♥","✚","⬟","☀","☂","♣","♫"]
+};
+const sequenceSeed=(n)=>{let x=(n+1)*0x45d9f3b;return ()=>{x|=0;x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};};
+function buildSequenceRecallChallenge(index,difficulty="easy",level=1){
+ const rank=rankOf(difficulty),random=sequenceSeed(index+rank*100003),baseLength=[3,4,5,7][rank-1],length=clamp(baseLength+Math.floor((level-1)/3),3,12),category=SEQUENCE_CATEGORIES[index%SEQUENCE_CATEGORIES.length],sequence=[];
+ const start=1+Math.floor(random()*25),step=1+Math.floor(random()*(rank+2)),descending=random()<.5;
+ if(category==="numerical"){const first=10+Math.floor(random()*70),delta=(descending?-1:1)*step;for(let i=0;i<length;i++)sequence.push(String(first+delta*i));}
+ else if(category==="alphabet"){const gap=1+Math.floor(random()*Math.min(4,rank+1)),maxStart=Math.max(0,25-gap*(length-1)),first=Math.floor(random()*(maxStart+1));for(let i=0;i<length;i++)sequence.push(String.fromCharCode(65+first+i*gap));}
+ else if(category==="increasing-decreasing"){const first=20+Math.floor(random()*60),delta=descending?-step:step;for(let i=0;i<length;i++)sequence.push(String(first+delta*i));}
+ else if(category==="alternating"){const a=2+Math.floor(random()*20),b=30+Math.floor(random()*30),da=1+Math.floor(random()*3),db=1+Math.floor(random()*4);for(let i=0;i<length;i++)sequence.push(String(i%2===0?a+Math.floor(i/2)*da:b-Math.floor(i/2)*db));}
+ else if(category==="complex-logical"){let a=1+Math.floor(random()*8),b=a+1+Math.floor(random()*5);sequence.push(String(a),String(b));while(sequence.length<length){const next=Number(sequence.at(-1))+Number(sequence.at(-2))+(index%3);sequence.push(String(next));}}
+ else if(category==="mixed"){const palette=SEQUENCE_PALETTES.mixed;for(let i=0;i<length;i++)sequence.push(i%2===0?String(start+Math.floor(i/2)*step):palette[(index+i*3)%palette.length]);}
+ else{const palette=SEQUENCE_PALETTES[category],offset=index%palette.length,stride=1+(Math.floor(index/palette.length)%Math.max(1,palette.length-1));for(let i=0;i<length;i++){const slot=category==="pattern"?Math.floor(i/(1+index%3))%palette.length:(offset+i*stride)%palette.length;sequence.push(palette[slot]);}}
+ const displayDurationMs=Math.max(700,[4200,3200,2300,1500][rank-1]-Math.max(0,level-1)*120);
+ const uniqueSymbols=[...new Set(sequence)],pool=category==="colour"?SEQUENCE_PALETTES.colour:category==="shape"?SEQUENCE_PALETTES.shape:category==="symbol"||category==="mixed"?SEQUENCE_PALETTES.symbol:["1","2","3","4","5","6","7","8","9","0","A","B","C","D"];
+ const distractors=pool.filter(v=>!uniqueSymbols.includes(v));
+ const options=shuffle([...uniqueSymbols,...distractors].slice(0,Math.max(8,uniqueSymbols.length+2)));
+ const correctRecallOrder=[...sequence],answer=sequence.join("");
+ return {questionId:"sequence-"+String(index+1).padStart(4,"0"),category,difficulty,sequence,correctRecallOrder,displayDurationMs,sequenceLength:sequence.length,validationData:{expected:answer,tokenCount:sequence.length,distinctTokenCount:uniqueSymbols.length},prompt:"Memorise this "+category.replaceAll("-"," ")+" sequence: "+sequence.join(" "),answer,options,kind:"sequence",previewMs:displayDurationMs,answerPrompt:"Select the symbols in the original order.",explanation:"The original sequence contained "+sequence.join(" ")+".",hints:["There are "+sequence.length+" items in this sequence.","Focus on the order and group neighbouring items.","Recall the exact sequence from beginning to end."]};
+}
+export const SEQUENCE_RECALL_LIBRARY=Object.freeze(Array.from({length:500},(_,index)=>Object.freeze(buildSequenceRecallChallenge(index,["easy","medium","hard","expert"][Math.floor(index/10)%4]))));
+export function createSequenceRecallChallenge(index,difficulty="easy",level=1){return buildSequenceRecallChallenge(index,difficulty,level);}
+function nextSequenceRecallQuestion(engine){
+ const rank=rankOf(engine.difficulty),pool=SEQUENCE_RECALL_LIBRARY.filter(q=>rankOf(q.difficulty)===rank);
+ const available=pool.filter(q=>!engine.seenSequenceIds.has(q.questionId));
+ let challenge;
+ if(available.length){const selected=available[Math.floor(Math.random()*available.length)];challenge=buildSequenceRecallChallenge(Number(selected.questionId.split("-")[1])-1,engine.difficulty,engine.level);challenge.questionId=selected.questionId;}
+ else{while(true){const index=engine.sequenceDynamicIndex++;challenge=buildSequenceRecallChallenge(index,engine.difficulty,engine.level);if(!engine.seenSequenceIds.has(challenge.questionId))break;}}
+ const signature=challenge.category+"|"+challenge.sequence.join("|");
+ if(engine.seenSequenceSignatures.has(signature))return nextSequenceRecallQuestion(engine);
+ engine.seenSequenceIds.add(challenge.questionId);engine.seenSequenceSignatures.add(signature);
+ challenge.options=shuffle(challenge.options);
+ return challenge;
+}
+
 export function makeQuestion(gameId,difficulty="easy",level=1){
  const rank=rankOf(difficulty),scale=Math.max(1,rank+Math.floor((level-1)/5));
  if(["rapid-calculation","math"].includes(gameId))return mathQuestion(difficulty,level);
@@ -107,10 +148,7 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
   const length=clamp(3+rank+Math.floor(level/3),4,14),digits=Array.from({length},()=>Math.floor(Math.random()*10)).join("");
   return {prompt:"Memorise this number: "+digits,answer:digits,answerPrompt:"Enter the number you memorised.",kind:"memory",previewMs:Math.max(1100,4200-rank*650),explanation:"Recall the digits in exact order: "+digits+".",hints:["The sequence contains "+length+" digits.","Group the digits into pairs or triples.","The first digit is "+digits[0]+"."],answerMode:"numeric"};
  }
- if(gameId==="sequence-recall"){
-  const length=[3,4,5,7][rank-1],symbols=["▲","●","◆","★","■","♥","✚","⬟"],sequence=Array.from({length},()=>pick(symbols));
-  return {prompt:"Memorise this symbol sequence: "+sequence.join(" "),answer:sequence.join(""),sequence,options:shuffle([...new Set(symbols)]),kind:"sequence",previewMs:[3500,2700,1900,1200][rank-1],answerPrompt:"Select the symbols in the original order.",explanation:"The original sequence contained "+sequence.join(" ")+".",hints:["There are "+length+" symbols.","Remember the first and final symbols.","Recall the order, not just the symbols."]};
- }
+ if(gameId==="sequence-recall")return buildSequenceRecallChallenge(Math.floor(Math.random()*1000000),difficulty,level);
  if(gameId==="card-memory"){
   const pairCount=[3,4,5,6][rank-1],symbols=["🍀","⭐","🌙","🔥","🎈","🎵","🍎","⚽","🧩","🚀","🌻","🎲"],chosen=shuffle(symbols).slice(0,pairCount),cards=shuffle([...chosen,...chosen]);
   return {prompt:"Find every matching pair. Tap two hidden cards at a time.",answer:"complete",options:cards,kind:"cards",pairCount,explanation:"Every pair contains two identical symbols.",hints:["Find two cards with the same symbol.","Remember the positions of revealed cards.","Match all "+pairCount+" pairs." ]};
@@ -143,9 +181,9 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
 export class GameEngine{
  constructor({gameId,difficulty="easy",timeLimit=60,adaptive=false}={}){
   if(!GAMES.some(g=>g.id===gameId)&&!["math","memory","numbers","pattern","reaction","words"].includes(gameId))throw new Error("Unknown game");
-  this.gameId=gameId;this.difficulty=difficulty;this.timeLimit=timeLimit;this.adaptive=adaptive;this.level=1;this.score=0;this.streak=0;this.bestStreak=0;this.correct=0;this.total=0;this.lives=3;this.recent=[];this.current=null;this.responseTimes=[];this.questionIds=[];
+  this.gameId=gameId;this.difficulty=difficulty;this.timeLimit=timeLimit;this.adaptive=adaptive;this.level=1;this.score=0;this.streak=0;this.bestStreak=0;this.correct=0;this.total=0;this.lives=3;this.recent=[];this.current=null;this.responseTimes=[];this.questionIds=[];this.seenSequenceIds=new Set();this.seenSequenceSignatures=new Set();this.sequenceDynamicIndex=500;
  }
- next(){let q,signature;for(let attempt=0;attempt<12;attempt++){q=makeQuestion(this.gameId,this.difficulty,this.level);signature=q.prompt+"|"+(q.options||[]).slice().sort().join("|");if(!this.questionIds.includes(signature))break;}this.current=q;this.questionIds.push(signature);if(this.questionIds.length>8)this.questionIds.shift();return this.current;}
+ next(){if(this.gameId==="sequence-recall"){this.current=nextSequenceRecallQuestion(this);return this.current;}let q,signature;for(let attempt=0;attempt<12;attempt++){q=makeQuestion(this.gameId,this.difficulty,this.level);signature=q.prompt+"|"+(q.options||[]).slice().sort().join("|");if(!this.questionIds.includes(signature))break;}this.current=q;this.questionIds.push(signature);if(this.questionIds.length>8)this.questionIds.shift();return this.current;}
  submit(value,responseMs=0){
   if(!this.current)throw new Error("Start a question first");
   const q=this.current;let correct;
