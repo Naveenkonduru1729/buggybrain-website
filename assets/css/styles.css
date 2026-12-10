@@ -7,3 +7,44 @@
 @media(prefers-reduced-motion:no-preference){.game-card,.btn,.answer-option{transition:transform .18s ease,border-color .18s ease}.orb-ring{animation:pulse 5s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06);opacity:.65}}}
 
 .round-clock{font-variant-numeric:tabular-nums}.round-summary{text-align:center;padding:28px}.round-summary .stat-grid{margin:10px 0 25px}.memory-card{font-size:24px;min-height:74px}.reaction-button{min-width:190px;min-height:64px;font-size:16px}.reaction-ready{background:linear-gradient(110deg,#16a36d,#2bd38b)!important;color:#062b1b!important}
+
+
+/* V2 gameplay controls and interaction states */
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.menu-wrap{position:relative}
+.menu-toggle{font-size:20px;font-weight:800}
+.menu-panel{position:absolute;right:0;top:48px;z-index:30;width:min(270px,calc(100vw - 28px));padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--surface);box-shadow:var(--shadow);display:grid;gap:3px}
+.menu-panel[hidden]{display:none}
+.menu-panel a,.menu-panel button{display:block;width:100%;padding:12px 13px;text-align:left;border:0;border-radius:9px;background:transparent;color:var(--text);font-size:13px}
+.menu-panel a:hover,.menu-panel button:hover,.menu-panel a:focus-visible,.menu-panel button:focus-visible{background:var(--surface2);outline:2px solid var(--accent);outline-offset:-2px}
+.setting-group{display:grid;gap:10px;min-width:0}
+.setting-group.full{grid-column:1/-1}
+.setting-label{font-size:13px;color:var(--muted);font-weight:700}
+.segmented{display:flex;flex-wrap:wrap;gap:6px;padding:5px;border:1px solid var(--line);background:var(--bg);border-radius:13px}
+.segmented[hidden]{display:none}
+.segmented button{flex:1 1 auto;min-width:62px;padding:10px 12px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+.segmented button.selected{background:linear-gradient(110deg,#7559d7,#287fba);color:white;border-color:#8d7aff;box-shadow:0 4px 15px #6546c833}
+.adaptive-status{display:block;padding:12px;border-radius:10px;background:#168c7530;color:var(--cyan);font-size:12px;font-weight:700}
+.adaptive-status[hidden]{display:none}
+.timer-segmented button{min-width:72px}
+.answer-option:focus-visible,.btn:focus-visible,.icon-btn:focus-visible,#answer-input:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.answer-option:disabled{opacity:.8;cursor:default}
+.memory-card{min-height:84px;font-size:28px}
+.memory-card.matched{background:#168c7530;border-color:#2bd38b;color:var(--text)}
+.symbol-option{font-size:26px;min-height:66px}
+.reaction-button{display:block;margin:20px auto;min-width:min(100%,260px);min-height:88px;font-size:18px;letter-spacing:.4px;background:#9a4053;color:#fff;border:0}
+.reaction-button.reaction-ready{background:#16a36d!important;color:#062b1b!important;box-shadow:0 0 0 5px #2bd38b25,0 0 35px #2bd38b55}
+.reaction-result{min-height:48px;line-height:1.8;color:var(--muted);font-size:13px}
+#answer-input{font-size:16px}
+@media(max-width:600px){
+ .top-nav{justify-content:space-between}
+ .nav-actions{gap:8px}
+ .setup-grid{gap:16px}
+ .segmented{gap:4px}
+ .segmented button{padding:10px 7px;min-width:0;font-size:11px}
+ .timer-segmented{flex-wrap:nowrap;overflow-x:auto}
+ .timer-segmented button{flex:0 0 auto;min-width:65px}
+ .game-live-stats{flex-wrap:wrap;justify-content:flex-end}
+ .memory-card{min-height:68px}
+ .reaction-button{min-height:100px;width:100%}
+}
