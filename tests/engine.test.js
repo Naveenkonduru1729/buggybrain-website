@@ -107,3 +107,13 @@ test("Sequence Recall completes 100 unique rounds at every manual difficulty",()
   assert.equal(engine.correct,100);
  }
 });
+
+
+test("Sequence Recall integrates with adaptive difficulty progression",()=>{
+ const engine=new GameEngine({gameId:"sequence-recall",difficulty:"easy",adaptive:true});
+ for(let i=0;i<20;i++){const q=engine.next();engine.submit(q.sequence.join("|"),800);}
+ assert.ok(engine.level>1);
+ const next=engine.next();
+ assert.ok(next.sequenceLength>=4);
+ assert.ok(next.displayDurationMs<4200);
+});
