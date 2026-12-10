@@ -109,7 +109,7 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
  }
  if(gameId==="sequence-recall"){
   const length=[3,4,5,7][rank-1],symbols=["▲","●","◆","★","■","♥","✚","⬟"],sequence=Array.from({length},()=>pick(symbols));
-  return {prompt:"Memorise this symbol sequence: "+sequence.join(" "),answer:sequence.join(""),sequence,options:shuffle([...new Set(symbols)]),kind:"sequence",previewMs=[3500,2700,1900,1200][rank-1],answerPrompt:"Select the symbols in the original order.",explanation:"The original sequence contained "+sequence.join(" ")+".",hints:["There are "+length+" symbols.","Remember the first and final symbols.","Recall the order, not just the symbols."]};
+  return {prompt:"Memorise this symbol sequence: "+sequence.join(" "),answer:sequence.join(""),sequence,options:shuffle([...new Set(symbols)]),kind:"sequence",previewMs:[3500,2700,1900,1200][rank-1],answerPrompt:"Select the symbols in the original order.",explanation:"The original sequence contained "+sequence.join(" ")+".",hints:["There are "+length+" symbols.","Remember the first and final symbols.","Recall the order, not just the symbols."]};
  }
  if(gameId==="card-memory"){
   const pairCount=[3,4,5,6][rank-1],symbols=["🍀","⭐","🌙","🔥","🎈","🎵","🍎","⚽","🧩","🚀","🌻","🎲"],chosen=shuffle(symbols).slice(0,pairCount),cards=shuffle([...chosen,...chosen]);
