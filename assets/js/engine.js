@@ -92,6 +92,7 @@ const SEQUENCE_PALETTES={
  symbol:["▲","●","◆","★","■","♥","✚","⬟","☀","☂","♣","♫"],
  colour:["🔴","🔵","🟢","🟡","🟣","🟠","⚫","⚪"],
  shape:["△","□","○","◇","⬡","▽","▱","◈","⬟","✧"],
+ pattern:["▲","●","◆","★","■","♥","✚","⬟","☀","☂","♣","♫"],
  mixed:["▲","●","◆","★","■","♥","✚","⬟","☀","☂","♣","♫"]
 };
 const sequenceSeed=(n)=>{let x=(n+1)*0x45d9f3b;return ()=>{x|=0;x=(x+0x6D2B79F5)|0;let t=Math.imul(x^(x>>>15),1|x);t^=t+Math.imul(t^(t>>>7),61|t);return ((t^(t>>>14))>>>0)/4294967296;};};
@@ -99,7 +100,7 @@ function buildSequenceRecallChallenge(index,difficulty="easy",level=1){
  const rank=rankOf(difficulty),random=sequenceSeed(index+rank*100003),baseLength=[3,4,5,7][rank-1],length=clamp(baseLength+Math.floor((level-1)/3),3,12),category=SEQUENCE_CATEGORIES[index%SEQUENCE_CATEGORIES.length],sequence=[];
  const start=1+Math.floor(random()*25),step=1+Math.floor(random()*(rank+2)),descending=random()<.5;
  if(category==="numerical"){const first=10+Math.floor(random()*70),delta=(descending?-1:1)*step;for(let i=0;i<length;i++)sequence.push(String(first+delta*i));}
- else if(category==="alphabet"){const gap=1+Math.floor(random()*Math.min(4,rank+1)),maxStart=Math.max(0,25-gap*(length-1)),first=Math.floor(random()*(maxStart+1));for(let i=0;i<length;i++)sequence.push(String.fromCharCode(65+first+i*gap));}
+ else if(category==="alphabet"){const maxGap=Math.max(1,Math.min(4,rank+1,Math.floor(25/Math.max(1,length-1)))),gap=1+Math.floor(random()*maxGap),maxStart=Math.max(0,25-gap*(length-1)),first=Math.floor(random()*(maxStart+1));for(let i=0;i<length;i++)sequence.push(String.fromCharCode(65+first+i*gap));}
  else if(category==="increasing-decreasing"){const first=20+Math.floor(random()*60),delta=descending?-step:step;for(let i=0;i<length;i++)sequence.push(String(first+delta*i));}
  else if(category==="alternating"){const a=2+Math.floor(random()*20),b=30+Math.floor(random()*30),da=1+Math.floor(random()*3),db=1+Math.floor(random()*4);for(let i=0;i<length;i++)sequence.push(String(i%2===0?a+Math.floor(i/2)*da:b-Math.floor(i/2)*db));}
  else if(category==="complex-logical"){let a=1+Math.floor(random()*8),b=a+1+Math.floor(random()*5);sequence.push(String(a),String(b));while(sequence.length<length){const next=Number(sequence.at(-1))+Number(sequence.at(-2))+(index%3);sequence.push(String(next));}}
