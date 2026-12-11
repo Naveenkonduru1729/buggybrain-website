@@ -98,3 +98,32 @@ after insert on public.feedback_submissions
 for each row execute function private.enqueue_feedback_email();
 
 -- A user's request UUID makes retries idempotent. Existing rows are preserved.
+
+create or replace function public.is_feedback_admin()
+returns boolean language sql stable security invoker
+set search_path = pg_catalog, private
+as $$ select private.is_feedback_admin(); $$;
+revoke all on function public.is_feedback_admin() from public, anon;
+grant execute on function public.is_feedback_admin() to authenticated;
+
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
+values ('feedback-attachments','feedback-attachments',false,5242880,array['image/jpeg','image/png','image/webp','application/pdf'])
+on conflict (id) do update set public=false,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp','application/pdf'];
+drop policy if exists feedback_attachment_owner_upload on storage.objects;
+create policy feedback_attachment_owner_upload on storage.objects
+for insert to authenticated with check (
+ bucket_id='feedback-attachments'
+ and (storage.foldername(name))[1]=(select auth.uid()::text)
+);
+drop policy if exists feedback_attachment_owner_read on storage.objects;
+create policy feedback_attachment_owner_read on storage.objects
+for select to authenticated using (
+ bucket_id='feedback-attachments'
+ and ((storage.foldername(name))[1]=(select auth.uid()::text) or (select private.is_feedback_admin()))
+);
+drop policy if exists feedback_attachment_owner_delete on storage.objects;
+create policy feedback_attachment_owner_delete on storage.objects
+for delete to authenticated using (
+ bucket_id='feedback-attachments'
+ and (storage.foldername(name))[1]=(select auth.uid()::text)
+);
