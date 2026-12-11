@@ -19,6 +19,8 @@ jobs:
           node --check assets/js/app.js
           node --check assets/js/engine.js
           node --check assets/js/games.js
+          node --check assets/js/challenge-libraries.js
+          node --check assets/js/feedback.js
       - name: Run gameplay tests
         run: npm run check
       - name: Validate assets

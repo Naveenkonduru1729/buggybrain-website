@@ -1,4 +1,5 @@
 import { GAMES } from "./games.js";
+import { LOGICAL_SEQUENCE_LIBRARY, PATTERN_RECOGNITION_LIBRARY, ODD_ONE_OUT_LIBRARY, pickLibraryQuestion } from "./challenge-libraries.js";
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -74,16 +75,17 @@ function letterQuestion(id,difficulty,level){
  const rank=rankOf(difficulty),kind=id==="mission-letter"?pick(["word","alphabet","position","pattern"]):"word";
  if(kind==="alphabet"||kind==="pattern"){
   const step=kind==="alphabet"?2+Math.floor(Math.random()*Math.min(rank,3)):1+Math.floor(Math.random()*2);
-  const start=Math.floor(Math.random()*(24-step*3)),letters=Array.from({length:3},(_,i)=>String.fromCharCode(65+start+i*step));
-  const answer=String.fromCharCode(65+start+3*step);
-  return {prompt:"Complete the letter pattern: "+letters.join(", ")+", _",answer,options:shuffle([answer,String.fromCharCode(65+start+3*step+1),String.fromCharCode(65+start+3*step-1),"Z"].filter((v,i,a)=>a.indexOf(v)===i)),explanation:"Move forward "+step+" letter position(s) each time. The answer is "+answer+".",hints:["Convert each letter to its alphabet position.","Look at the gap between letters.","The next letter is "+answer+"."],kind:"choice"};
+  const start=Math.floor(Math.random()*Math.max(1,26-step*3)),letters=Array.from({length:3},(_,i)=>String.fromCharCode(65+start+i*step));
+  const safeStart=Math.min(start,25-3*step),lettersSafe=Array.from({length:3},(_,i)=>String.fromCharCode(65+safeStart+i*step));
+  const answer=String.fromCharCode(65+safeStart+3*step);
+  return {prompt:"Complete the letter pattern: "+letters.join(", ")+", _",answer,options:shuffle([answer,...Array.from({length:26},(_,i)=>String.fromCharCode(65+i)).filter(v=>v!==answer).slice(0,3)]),explanation:"Move forward "+step+" letter position(s) each time. The answer is "+answer+".",hints:["Convert each letter to its alphabet position.","Look at the gap between letters.","The next letter is "+answer+"."],kind:"choice"};
  }
  if(kind==="position"){
   const word=pick(WORDS)[0],pos=rank===1?1:Math.floor(Math.random()*word.length),answer=String(word.charCodeAt(pos)-64);
   return {prompt:"What is the alphabet position of the letter "+word[pos]+" in "+word+"?",answer,answerMode:"numeric",explanation:word[pos]+" is letter number "+answer+" in the alphabet.",hints:["A is 1, B is 2, and so on.","Find the letter in the alphabet.","The position is "+answer+"." ]};
  }
  const candidates=WORDS.filter(([w])=>w.length>=(rank===1?4:rank===2?5:rank===3?6:7)),[word,meaning]=pick(candidates.length?candidates:WORDS),gap=Math.floor(Math.random()*word.length),masked=word.slice(0,gap)+"_ "+word.slice(gap+1);
- const answer=word[gap],options=shuffle([answer,...Array.from({length:3},()=>String.fromCharCode(65+Math.floor(Math.random()*26)))].filter((v,i,a)=>a.indexOf(v)===i));
+ const answer=word[gap],options=shuffle([answer,...shuffle(Array.from({length:26},(_,i)=>String.fromCharCode(65+i)).filter(v=>v!==answer)).slice(0,3)]);
  return {prompt:"Complete the word: "+masked.replace(" ",""),answer,options,explanation:"The completed word is "+word+": "+meaning+".",hints:["The word has "+word.length+" letters.","The missing position is "+(gap+1)+".","The missing letter is "+answer+"."],kind:"choice"};
 }
 
@@ -128,23 +130,14 @@ function nextSequenceRecallQuestion(engine){
  return challenge;
 }
 
+const LIBRARY_SEEN=new Map();
+function engineSeenForQuestion(id){if(!LIBRARY_SEEN.has(id))LIBRARY_SEEN.set(id,new Set());return LIBRARY_SEEN.get(id);}
 export function makeQuestion(gameId,difficulty="easy",level=1){
  const rank=rankOf(difficulty),scale=Math.max(1,rank+Math.floor((level-1)/5));
  if(["rapid-calculation","math"].includes(gameId))return mathQuestion(difficulty,level);
  if(gameId==="missing-number")return mathQuestion(difficulty,level,true);
  if(["number-sequence","numbers"].includes(gameId))return sequenceQuestion(difficulty,level);
- if(gameId==="logic-sequence"){
-  const patterns=[
-   {seq:["2","4","8","16"],answer:"32",why:"Each number doubles."},
-   {seq:["1","4","9","16"],answer:"25",why:"These are consecutive square numbers."},
-   {seq:["3","6","11","18"],answer:"27",why:"The increments are +3, +5, +7, then +9."},
-   {seq:["1","2","6","24"],answer:"120",why:"Multiply by 2, then 3, then 4, then 5."},
-   {seq:["2","5","10","17"],answer:"26",why:"Add consecutive odd numbers."},
-   {seq:["100","90","72","46"],answer:"12",why:"Subtract 10, 18, 26, then 34."},
-   {seq:["A","C","F","J"],answer:"O",why:"The letter gaps increase by one."}
-  ];
-  const p=pick(patterns.slice(0,Math.min(patterns.length,rank+Math.floor((level-1)/3))));return {prompt:"Choose what logically comes next: "+p.seq.join(", ")+", …",options:shuffle([p.answer,p.answer==="32"?"24":p.answer==="25"?"36":p.answer==="27"?"28":p.answer==="120"?"100":p.answer==="26"?"28":p.answer==="12"?"0":"P",p.answer==="32"?"30":p.answer==="25"?"24":p.answer==="27"?"26":p.answer==="120"?"60":p.answer==="26"?"24":p.answer==="12"?"10":"N","42"]),answer:p.answer,explanation:p.why+" The answer is "+p.answer+".",hints:["Look for a consistent rule.","Check multiplication, squares or changing differences.",""+p.why],kind:"choice"};
- }
+ if(gameId==="logic-sequence")return pickLibraryQuestion(LOGICAL_SEQUENCE_LIBRARY,engineSeenForQuestion("logic-sequence"),0);
  if(["number-memory","memory"].includes(gameId)){
   const length=clamp(3+rank+Math.floor(level/3),4,14),digits=Array.from({length},()=>Math.floor(Math.random()*10)).join("");
   return {prompt:"Memorise this number: "+digits,answer:digits,answerPrompt:"Enter the number you memorised.",kind:"memory",previewMs:Math.max(1100,4200-rank*650),explanation:"Recall the digits in exact order: "+digits+".",hints:["The sequence contains "+length+" digits.","Group the digits into pairs or triples.","The first digit is "+digits[0]+"."],answerMode:"numeric"};
@@ -155,7 +148,7 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
   return {prompt:"Find every matching pair. Tap two hidden cards at a time.",answer:"complete",options:cards,kind:"cards",pairCount,explanation:"Every pair contains two identical symbols.",hints:["Find two cards with the same symbol.","Remember the positions of revealed cards.","Match all "+pairCount+" pairs." ]};
  }
  if(gameId==="odd-one-out"){
-  const pool=ODD_SETS.slice(0,Math.min(ODD_SETS.length,rank*8+Math.floor((level-1)/3)*3)),s=pick(pool),items=shuffle(s.items);return {prompt:"Find the odd one out · "+s.category,options:items,answer:s.answer,explanation:s.why,hints:["Look for the category shared by most options.","Compare what three choices have in common.",""+s.why],kind:"odd"};
+  return pickLibraryQuestion(ODD_ONE_OUT_LIBRARY,engineSeenForQuestion("odd-one-out"),0);
  }
  if(["word-jumble","words"].includes(gameId)){
   const [word,meaning]=pick(WORDS);let letters=shuffle(word.split(""));while(letters.join("")===word)letters=shuffle(word.split(""));
@@ -168,23 +161,15 @@ export function makeQuestion(gameId,difficulty="easy",level=1){
   return {prompt:"Find the number "+target+" in the grid.",options:cells,answer:String(at),kind:"grid",explanation:"The target "+target+" is in position "+(at+1)+".",hints:["Scan each row from left to right.","Check every cell carefully.","The target is in cell "+(at+1)+"."]};
  }
  if(gameId==="reaction-tap"||gameId==="reaction")return {prompt:"Wait for the green signal, then tap it.",answer:"tap",kind:"reaction",explanation:"Tap only after the signal changes to green.",hints:["Do not tap while waiting.","Watch for the green signal.","Tap as soon as green appears."]};
- if(gameId==="pattern-recognition"||gameId==="pattern"){
-  const patterns=[
-   {seq:["🔵","🟣","🔵","🟣"],answer:"🔵",rule:"The colours alternate blue, purple."},
-   {seq:["▲","▲","●","▲","▲"],answer:"●",rule:"Two triangles are followed by one circle."},
-   {seq:["⭐","🌙","☀️","⭐","🌙"],answer:"☀️",rule:"The three-symbol cycle repeats."},
-   {seq:["🟢","🟡","🟡","🟢","🟡","🟡"],answer:"🟢",rule:"A green symbol is followed by two yellow symbols."}
-  ];
-  const p=pick(patterns);return {prompt:"Which symbol completes the pattern? "+p.seq.join(" ")+" …",options:shuffle([p.answer,"🔴","◆","🟠"]),answer:p.answer,explanation:p.rule+" The next symbol is "+p.answer+".",hints:["Look for a repeating group.","Check whether the pattern repeats every two or three symbols.",""+p.rule],kind:"choice"};
- }
+ if(gameId==="pattern-recognition"||gameId==="pattern")return pickLibraryQuestion(PATTERN_RECOGNITION_LIBRARY,engineSeenForQuestion("pattern-recognition"),0);
  return makeQuestion("rapid-calculation",difficulty,level);
 }
 export class GameEngine{
  constructor({gameId,difficulty="easy",timeLimit=60,adaptive=false}={}){
   if(!GAMES.some(g=>g.id===gameId)&&!["math","memory","numbers","pattern","reaction","words"].includes(gameId))throw new Error("Unknown game");
-  this.gameId=gameId;this.difficulty=difficulty;this.timeLimit=timeLimit;this.adaptive=adaptive;this.level=1;this.score=0;this.streak=0;this.bestStreak=0;this.correct=0;this.total=0;this.lives=3;this.recent=[];this.current=null;this.responseTimes=[];this.questionIds=[];this.seenSequenceIds=new Set();this.seenSequenceSignatures=new Set();this.sequenceDynamicIndex=500;
+  this.gameId=gameId;this.difficulty=difficulty;this.timeLimit=timeLimit;this.adaptive=adaptive;this.level=1;this.score=0;this.streak=0;this.bestStreak=0;this.correct=0;this.total=0;this.lives=3;this.recent=[];this.current=null;this.responseTimes=[];this.questionIds=[];this.seenSequenceIds=new Set();this.seenSequenceSignatures=new Set();this.sequenceDynamicIndex=500;this.librarySeen=engineSeenForQuestion(gameId);this.recentStorageKey="bb-recent-question-signatures-"+gameId;try{if(typeof localStorage!=="undefined"){for(const key of JSON.parse(localStorage.getItem(this.recentStorageKey)||"[]"))this.questionIds.push(key);}}catch{}
  }
- next(){if(this.gameId==="sequence-recall"){this.current=nextSequenceRecallQuestion(this);return this.current;}let q,signature;for(let attempt=0;attempt<12;attempt++){q=makeQuestion(this.gameId,this.difficulty,this.level);signature=q.prompt+"|"+(q.options||[]).slice().sort().join("|");if(!this.questionIds.includes(signature))break;}this.current=q;this.questionIds.push(signature);if(this.questionIds.length>8)this.questionIds.shift();return this.current;}
+ next(){if(this.gameId==="sequence-recall"){this.current=nextSequenceRecallQuestion(this);return this.current;}let q,signature;for(let attempt=0;attempt<12;attempt++){q=makeQuestion(this.gameId,this.difficulty,this.level);signature=q.prompt+"|"+(q.options||[]).slice().sort().join("|");if(!this.questionIds.includes(signature))break;}this.current=q;this.questionIds.push(signature);if(this.questionIds.length>30)this.questionIds.shift();try{if(typeof localStorage!=="undefined")localStorage.setItem(this.recentStorageKey,JSON.stringify(this.questionIds.slice(-30)));}catch{}return this.current;}
  submit(value,responseMs=0){
   if(!this.current)throw new Error("Start a question first");
   const q=this.current;let correct;
