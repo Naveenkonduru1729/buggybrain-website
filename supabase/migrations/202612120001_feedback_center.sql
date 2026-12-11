@@ -20,6 +20,7 @@ create table if not exists public.feedback_submissions (
   subject text not null check (char_length(subject) between 5 and 120),
   description text not null check (char_length(description) between 20 and 5000),
   related_game text check (related_game is null or char_length(related_game) <= 100),
+  contact_email text check (contact_email is null or char_length(contact_email) <= 254),
   attachment_path text check (attachment_path is null or char_length(attachment_path) <= 500),
   status text not null default 'Submitted' check (status in ('Submitted','Under Review','Planned','In Progress','Completed','Declined')),
   admin_notes text,
@@ -34,8 +35,8 @@ create index if not exists feedback_submissions_status_created_idx on public.fee
 create index if not exists feedback_submissions_category_idx on public.feedback_submissions(category);
 alter table public.feedback_submissions enable row level security;
 revoke all on public.feedback_submissions from anon, authenticated;
-grant insert (user_id, category, subject, description, related_game, attachment_path, idempotency_key) on public.feedback_submissions to authenticated;
-grant select (id, user_id, category, subject, description, related_game, attachment_path, status, public_response, created_at, updated_at) on public.feedback_submissions to authenticated;
+grant insert (user_id, category, subject, description, related_game, contact_email, attachment_path, idempotency_key) on public.feedback_submissions to authenticated;
+grant select (id, user_id, category, subject, description, related_game, contact_email, attachment_path, status, public_response, created_at, updated_at) on public.feedback_submissions to authenticated;
 create policy "feedback owners read own" on public.feedback_submissions for select to authenticated using (user_id = (select auth.uid()));
 create policy "feedback owners submit own" on public.feedback_submissions for insert to authenticated with check (user_id = (select auth.uid()));
 create policy "feedback admins read all" on public.feedback_submissions for select to authenticated using (public.is_feedback_admin());
