@@ -127,3 +127,26 @@ for delete to authenticated using (
  bucket_id='feedback-attachments'
  and (storage.foldername(name))[1]=(select auth.uid()::text)
 );
+
+create or replace function private.limit_feedback_submissions()
+returns trigger language plpgsql security definer
+set search_path = pg_catalog, public, private
+as $$
+declare recent_count integer;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(new.user_id::text, 0));
+  select count(*) into recent_count
+    from public.feedback_submissions
+   where user_id=new.user_id and created_at > now()-interval '10 minutes';
+  if recent_count >= 3 then
+    raise exception 'Feedback limit reached. Please wait before submitting again.'
+      using errcode='P0001';
+  end if;
+  return new;
+end;
+$$;
+revoke all on function private.limit_feedback_submissions() from public, anon, authenticated;
+drop trigger if exists feedback_submission_rate_limit on public.feedback_submissions;
+create trigger feedback_submission_rate_limit
+before insert on public.feedback_submissions
+for each row execute function private.limit_feedback_submissions();
