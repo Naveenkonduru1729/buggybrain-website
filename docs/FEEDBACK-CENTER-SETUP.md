@@ -4,7 +4,7 @@ This feature reuses the existing `feedback_submissions`, `feedback_replies` and 
 
 ## Before enabling
 
-1. Review and apply `supabase/migrations/202612120001_feedback_center.sql` to the existing Supabase project.
+1. Review and apply `supabase/migrations/20261212000100_feedback_center_hardening.sql` to the existing Supabase project.
 2. Create/sign in to the founder's BuggyBrain Auth account using `founder@buggybrain.in`.
 3. If the founder account did not exist when the migration ran, execute this once in the Supabase SQL editor:
    ```sql
