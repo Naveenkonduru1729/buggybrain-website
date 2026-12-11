@@ -150,3 +150,11 @@ drop trigger if exists feedback_submission_rate_limit on public.feedback_submiss
 create trigger feedback_submission_rate_limit
 before insert on public.feedback_submissions
 for each row execute function private.limit_feedback_submissions();
+
+-- Explicit Data API grants are required in addition to RLS policies.
+grant select on public.feedback_submissions to authenticated;
+grant insert(user_id,category,subject,description,related_game,attachment_path,contact_email,client_request_id)
+  on public.feedback_submissions to authenticated;
+grant select,insert on public.feedback_replies to authenticated;
+grant select,update on public.feedback_notifications to authenticated;
+grant select on public.game_sessions,public.game_results,public.game_answer_events to authenticated;
