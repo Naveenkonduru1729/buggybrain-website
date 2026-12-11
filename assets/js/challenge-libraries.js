@@ -4,6 +4,7 @@ const palettes=[
  ["🔴","🔵","🟢","🟡","🟣","🟠","⚫","⚪"],
  ["△","▽","□","◇","○","⬡","◯","▱","◈","✧"]
 ];
+const nthPrime=(n)=>{let count=0,candidate=1;while(count<n){candidate++;let prime=true;for(let d=2;d*d<=candidate;d++)if(candidate%d===0){prime=false;break;}if(prime)count++;}return candidate;};
 const logicalRules=[
  {name:"arithmetic",make:(n,s)=>({terms:[n,n+s,n+2*s,n+3*s],answer:n+4*s,rule:"Add "+s+" each time."})},
  {name:"geometric",make:(n,s)=>{const f=2+(s%3);return {terms:[n,n*f,n*f*f,n*f*f*f],answer:n*f*f*f*f,rule:"Multiply by "+f+" each time."};}},
@@ -12,7 +13,7 @@ const logicalRules=[
  {name:"cubes",make:(n,s)=>({terms:[n**3,(n+1)**3,(n+2)**3,(n+3)**3],answer:(n+4)**3,rule:"These are consecutive cube numbers."})},
  {name:"triangular",make:(n,s)=>({terms:[n*(n+1)/2,(n+1)*(n+2)/2,(n+2)*(n+3)/2,(n+3)*(n+4)/2],answer:(n+4)*(n+5)/2,rule:"These are triangular numbers."})},
  {name:"alternating",make:(n,s)=>({terms:[n,n+s,n+2,n+2*s,n+4,n+3*s],answer:n+6,rule:"Two interleaved sequences: one increases by 2, the other by "+s+"."})},
- {name:"prime-gaps",make:(n,s)=>{const ps=[2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97];const k=(n-1)%18;return {terms:ps.slice(k,k+4),answer:ps[k+4],rule:"The terms are consecutive prime numbers."};}},
+ {name:"prime-gaps",make:(n,s)=>{const k=Math.max(1,n);return {terms:[0,1,2,3].map(j=>nthPrime(k+j)),answer:nthPrime(k+4),rule:"The terms are consecutive prime numbers."};}},
  {name:"mixed",make:(n,s)=>({terms:[n,n+s,n+s+2,n+2*s+2],answer:n+2*s+6,rule:"Add "+s+", then 2, then "+s+", then 4."})},
  {name:"descending",make:(n,s)=>({terms:[n+4*s,n+3*s,n+2*s,n+s],answer:n,rule:"Subtract "+s+" each time."})}
 ];
