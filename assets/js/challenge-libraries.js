@@ -55,9 +55,9 @@ export const PATTERN_RECOGNITION_LIBRARY=Object.freeze(patternPool);
 export const ODD_ONE_OUT_LIBRARY=Object.freeze(oddPool);
 export function pickLibraryQuestion(library,seen,indexRef){
  const available=library.filter(q=>!seen.has(q.id));
+ if(!available.length)seen.clear();
  const pool=available.length?available:library;
  const q=pool[Math.floor(Math.random()*pool.length)];
  seen.add(q.id);
- if(seen.size>library.length)seen.clear();
  return {...q,options:q.options?[...q.options]:undefined};
 }
