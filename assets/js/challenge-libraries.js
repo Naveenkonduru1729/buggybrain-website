@@ -18,7 +18,7 @@ const logicalRules=[
  {name:"descending",make:(n,s)=>({terms:[n+4*s,n+3*s,n+2*s,n+s],answer:n,rule:"Subtract "+s+" each time."})}
 ];
 const logicalPool=Array.from({length:500},(_,i)=>{
- const rule=logicalRules[i%logicalRules.length],n=2+Math.floor(i/10),step=1+(Math.floor(i/10)%7),p=rule.make(n,step);
+ const rule=logicalRules[i%logicalRules.length],n=2+Math.floor(i/10)+(i%logicalRules.length)*50,step=1+(Math.floor(i/10)%7),p=rule.make(n,step);
  const seq=p.terms.join(", ");
  return Object.freeze({id:"logic-"+i,prompt:"What comes next? "+seq+", …",answer:String(p.answer),explanation:p.rule+" The next value is "+p.answer+".",hints:["Compare the differences between neighbouring terms.","Check multiplication, powers, paired rules or familiar number families.",p.rule],answerMode:"numeric",kind:"choice"});
 });
