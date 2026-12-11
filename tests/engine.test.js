@@ -117,3 +117,10 @@ test("Sequence Recall integrates with adaptive difficulty progression",()=>{
  assert.ok(next.sequenceLength>=4);
  assert.ok(next.displayDurationMs<4200);
 });
+
+import { LOGICAL_SEQUENCE_LIBRARY, PATTERN_RECOGNITION_LIBRARY, ODD_ONE_OUT_LIBRARY } from "../assets/js/challenge-libraries.js";
+test("logical sequence library contains 500 distinct question structures",()=>{assert.equal(LOGICAL_SEQUENCE_LIBRARY.length,500);assert.equal(new Set(LOGICAL_SEQUENCE_LIBRARY.map(q=>q.prompt)).size,500);for(const q of LOGICAL_SEQUENCE_LIBRARY){assert.ok(q.answer!==undefined);assert.ok(q.explanation);}});
+test("pattern recognition library contains 500 unique prompts and four distinct options",()=>{assert.equal(PATTERN_RECOGNITION_LIBRARY.length,500);assert.equal(new Set(PATTERN_RECOGNITION_LIBRARY.map(q=>q.prompt)).size,500);for(const q of PATTERN_RECOGNITION_LIBRARY){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));}});
+test("odd one out library contains 500 unique prompts and one answer among four options",()=>{assert.equal(ODD_ONE_OUT_LIBRARY.length,500);assert.equal(new Set(ODD_ONE_OUT_LIBRARY.map(q=>q.prompt)).size,500);for(const q of ODD_ONE_OUT_LIBRARY){assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));}});
+test("Missing Letters always returns four unique choices across 100 rounds per difficulty",()=>{for(const difficulty of ["easy","medium","hard","expert"]){for(let i=0;i<100;i++){const q=makeQuestion("missing-letters",difficulty);assert.equal(q.options.length,4);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.answer));}}});
+test("logical sequence, pattern and odd one out rotate through diverse unseen challenges",()=>{for(const [id,library] of [["logic-sequence",LOGICAL_SEQUENCE_LIBRARY],["pattern-recognition",PATTERN_RECOGNITION_LIBRARY],["odd-one-out",ODD_ONE_OUT_LIBRARY]]){const engine=new GameEngine({gameId:id});const seen=new Set();for(let i=0;i<100;i++){const q=engine.next();assert.ok(!seen.has(q.prompt));seen.add(q.prompt);engine.submit(q.answer);}}});
