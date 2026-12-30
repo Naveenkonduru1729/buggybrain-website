@@ -8,3 +8,4 @@ const SYL: [string, string] = ['Official GATE 2027 CS syllabus', 'https://gate20
 export const SOURCES: [string, string][] = [SYL, ['CS50, Harvard: a free course that starts with C', 'https://cs50.harvard.edu/x/']];
 export const DS_SOURCES: [string, string][] = [SYL, ['Open Data Structures, a free textbook', 'https://opendatastructures.org/']];
 export const ALGO_SOURCES: [string, string][] = [SYL, ['Algorithms by Jeff Erickson, a free textbook', 'https://jeffe.cs.illinois.edu/teaching/algorithms/']];
+export const DM_SOURCES: [string, string][] = [SYL, ['Discrete Mathematics: An Open Introduction, a free textbook', 'https://discrete.openmathbooks.org/']];

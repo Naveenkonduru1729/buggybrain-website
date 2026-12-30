@@ -23,10 +23,18 @@ import { DIVIDE } from './lesson-divide';
 import { TRAVERSAL } from './lesson-traversal';
 import { MST } from './lesson-mst';
 import { SHORTESTPATHS } from './lesson-shortestpaths';
+import { LOGIC } from './lesson-logic';
+import { SETS } from './lesson-sets';
+import { ORDERS } from './lesson-orders';
+import { GROUPS } from './lesson-groups';
+import { COLOURING } from './lesson-colouring';
+import { COUNTING } from './lesson-counting';
+import { RECURRENCES } from './lesson-recurrences';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
   LINKEDLISTS, STACKS, QUEUES, TREES, BST, HEAPS, GRAPHS,
+  LOGIC, SETS, ORDERS, GROUPS, COLOURING, COUNTING, RECURRENCES,
   COMPLEXITY, SEARCHING, SORTING, HASHING, GREEDY, DP, DIVIDE, TRAVERSAL, MST, SHORTESTPATHS];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));
