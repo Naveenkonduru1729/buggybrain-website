@@ -1,5 +1,6 @@
 // Student progress. Kept on this device for guests; copied to the student's private rows after sign-in.
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { isTe } from './lang';
 import { auth, currentUser, db, loadSession, onAuth, type User } from './supabase';
 
 export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library';
@@ -27,7 +28,7 @@ export const useProgress = () => useSyncExternalStore(subscribe, () => data, () 
 /** Today's date in India, YYYY-MM-DD. */
 export const istDate = (d = new Date()) => new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
 export const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
-export const longDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const longDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString(isTe() ? 'te-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export function useToday() { const [t, set] = useState<string | null>(null); useEffect(() => { set(istDate()); }, []); return t; }
 export const dayNumber = (iso: string) => Math.floor(Date.parse(iso) / 864e5);
 

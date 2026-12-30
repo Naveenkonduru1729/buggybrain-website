@@ -16,7 +16,7 @@
 }
 @theme inline {
   --color-bg: var(--bg); --color-panel: var(--panel); --color-sunk: var(--sunk); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line);
-  --color-main: var(--main); --color-water: var(--water); --color-tangedu: var(--tangedu); --color-ontangedu: var(--on-tangedu); --color-link: var(--link); --color-ok: var(--ok); --color-okbg: var(--ok-bg); --color-bad: var(--bad); --color-badbg: var(--bad-bg); --color-review: var(--review);
+  --color-main: var(--main); --color-onmain: var(--on-main); --color-water: var(--water); --color-tangedu: var(--tangedu); --color-ontangedu: var(--on-tangedu); --color-link: var(--link); --color-ok: var(--ok); --color-okbg: var(--ok-bg); --color-bad: var(--bad); --color-badbg: var(--bad-bg); --color-review: var(--review);
   --font-sans: "Anek Telugu", "Noto Sans Telugu", system-ui, sans-serif;
   --font-read: "Literata", "Noto Serif Telugu", Georgia, serif;
 }
@@ -60,5 +60,10 @@
   @media (prefers-reduced-motion: reduce) { .readbar { display: none; } }
 }
 @keyframes readbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Telugu needs more height, and the page waits a moment so English does not flash first. */
+html[data-lang=te] body { line-height: 1.8; }
+html[data-lang=te] :is(h1, h2, h3) { line-height: 1.5; letter-spacing: 0; }
+@media (prefers-reduced-motion: no-preference) { html[data-lang=te]:not([data-ready]) :is(main, nav, footer) { visibility: hidden; animation: langshow 0s 1.5s forwards; } }
+@keyframes langshow { to { visibility: visible; } }
 @media print { .noprint { display: none !important; } body { background: #fff; color: #000; font-size: 11pt; } .panel { border: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
