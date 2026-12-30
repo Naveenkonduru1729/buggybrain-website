@@ -15,9 +15,11 @@ export const TABS = [
 ] as const;
 const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Course', 'course'], ['/daily-updates/', 'Updates', 'news'], ['/mock-tests/', 'Tests', 'test']] as const;
 
+/* Matches the phone's top bar to the page. */
+const tint = () => document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
 function flipTheme() {
   const el = document.documentElement; const next = el.dataset.theme === 'dark' ? 'light' : 'dark';
-  el.dataset.theme = next; try { localStorage.setItem('bb.theme', next); } catch { /* ignore */ }
+  el.dataset.theme = next; tint(); try { localStorage.setItem('bb.theme', next); } catch { /* ignore */ }
 }
 const Brand = () => <Link href="/" className="flex items-center gap-2.5 font-bold text-xl leading-none"><img src="/icon.svg" alt="" width={34} height={34} /><span>BuggyBrain</span></Link>;
 
@@ -27,7 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false); const [greet, setGreet] = useState(false);
   const [notes, setNotes] = useState<{ id: string; body: string }[]>([]);
   const menu = useRef<HTMLDialogElement>(null);
-  useEffect(() => { startLang(); startAuth(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
+  useEffect(() => { tint(); startLang(); startAuth(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
   useEffect(() => { if (open) menu.current?.showModal(); else menu.current?.close(); }, [open]);
   const on = (href: string) => href === '/' ? path === '/' : path.startsWith(href.slice(0, -1));
   const course = on('/course/') || on('/learn/');

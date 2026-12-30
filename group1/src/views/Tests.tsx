@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EnglishOnly, Err, Head, Report, Soon } from '@/components/ui';
+import { Waiting } from '@/components/Facts';
 import { DailyQuiz } from '@/components/DailyQuiz';
 import { db } from '@/lib/supabase';
 import { t } from '@/lib/lang';
@@ -13,7 +14,7 @@ export function Tests() {
   const load = useCallback(() => { db.get<T[]>('g1_tests?published=eq.true&order=position').then((l) => { set(l); setErr(''); }).catch((e: Error) => setErr(e.message)); }, []);
   useEffect(load, [load]);
   return <><Head title="Mock Tests" te="మాక్ టెస్టులు">{t('Timed tests marked on our server, with an explanation for every answer. You can start without an account.')}</Head>
-    {err && <Err>{err} <button type="button" className="underline min-h-11" onClick={load}>{t('Try again')}</button></Err>}{!list && !err && <p role="status">{t('Loading tests…')}</p>}
+    {err && <Err>{err} <button type="button" className="underline min-h-11" onClick={load}>{t('Try again')}</button></Err>}{!list && !err && <Waiting>{t('Loading tests…')}</Waiting>}
     <div className="panel rows">{list?.map((x) => { const best = Math.max(-1, ...p.results.filter((r) => r.slug === x.slug).map((r) => r.score)); return <article key={x.slug} className="p-4 grid gap-3 sm:grid-cols-[1fr_auto] items-center"><div><h2 className="text-lg!">{t(x.title)}</h2><p>{t(x.description)}</p><p className="text-soft">{t(x.kind)}, {t('{n} minutes', { n: x.minutes })}, {Number(x.marks_wrong) === 0 ? t('no marks deducted') : t('{n} for each wrong answer', { n: x.marks_wrong })}{best >= 0 && t('. Your best: {n}', { n: best })}</p></div><Link className="btn btn-main" href={`/mock-tests/take/?test=${x.slug}`}>{t('Start test')}</Link></article>; })}</div>
     <section id="quiz" className="mt-12"><h2>{t('Daily quiz')}</h2><p className="text-soft mt-1 mb-5">{t('Five new questions every day. There is more practice at the end of every lesson.')} <Link className="a" href="/course/">{t('Open the course')}</Link></p><DailyQuiz /></section>
     <Soon title="Weekly, monthly and adaptive tests">{t('Previous papers will also be added, with the Commission’s final keys.')}</Soon></>;
@@ -44,7 +45,7 @@ export function TakeTest() {
 
   if (graded && paper) return <ResultView g={graded} title={paper.test.title} earlier={earlier} again={start} />;
   if (!paper) return <><Head title="Before you start">{t('The clock starts when you open the paper. It submits by itself when time runs out.')}</Head><ul className="list-disc pl-5 space-y-1 mb-5"><li>{t('Move between questions in any order.')}</li><li>{t('Mark a question to come back to it.')}</li><li>{t('No marks are deducted for a wrong answer in this test.')}</li><li>{t(user ? 'Your result will be saved to your account.' : 'You are not signed in, so your result stays on this device only.')}</li></ul><EnglishOnly what="Questions are in English for now." />
-    {err && <div className="mb-4"><Err>{err}</Err></div>}<div className="flex flex-wrap gap-3"><button type="button" className="btn btn-main" disabled={busy || !slug} onClick={start}>{t(busy ? 'Opening the paper…' : 'Open the paper')}</button><Link className="btn" href="/mock-tests/">{t('Back to tests')}</Link></div></>;
+    {err && <div className="mb-4"><Err>{err}</Err></div>}<div className="flex flex-wrap gap-3"><button type="button" className="btn btn-main" disabled={busy || !slug} onClick={start}>{t(busy ? 'Opening the paper…' : 'Open the paper')}</button><Link className="btn" href="/mock-tests/">{t('Back to tests')}</Link></div>{busy && <Waiting>{t('Opening the paper…')}</Waiting>}</>;
   const q = paper.questions[at]; const n = paper.questions.length; const answered = Object.keys(ans).length; const go = (i: number) => { setAt(i); setSeen({ ...seen, [paper.questions[i].id]: true }); };
   const look = (id: string) => flag[id] ? 'bg-review text-panel' : id in ans ? 'bg-ok text-panel' : seen[id] ? 'bg-badbg text-bad' : 'bg-sunk text-ink';
   const palette = <><div className="grid grid-cols-6 lg:grid-cols-5 gap-2 p-1 max-h-96 lg:max-h-[60dvh] overflow-y-auto">{paper.questions.map((x, i) => <button key={x.id} type="button" onClick={() => go(i)} aria-current={i === at ? 'step' : undefined} aria-label={`${t('Question {n}', { n: i + 1 })}, ${t(flag[x.id] ? 'marked for review' : x.id in ans ? 'answered' : seen[x.id] ? 'not answered' : 'not opened')}`} className={`h-11 rounded-md font-semibold ${look(x.id)} ${i === at ? 'ring-3 ring-ink ring-offset-2 ring-offset-bg' : ''}`}>{i + 1}</button>)}</div>

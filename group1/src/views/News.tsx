@@ -1,4 +1,5 @@
 'use client';
+import { Waiting } from '@/components/Facts';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { ArticleRow, Chips, EnglishOnly, Err, Head, Quiz, ReadBar, Report, Save, TextSize } from '@/components/ui';
@@ -61,5 +62,5 @@ export function ShippedArticle({ slug }: { slug: string }) { const a = useArticl
 export function LiveArticle() {
   const all = useArticles(); const [slug, set] = useState<string | null>(null); useEffect(() => { set(new URLSearchParams(location.search).get('slug') ?? ''); }, []);
   const a = all.find((x) => x.slug === slug);
-  return a ? <ArticleBody a={a} /> : <><h1>{t('Article')}</h1><div className="mt-4">{slug === null ? <p>{t('Loading the article…')}</p> : <Err>{t('This article is not available. It may still be loading or may have been archived.')} <Link className="a" href="/current-affairs/">{t('Go to Current Affairs')}</Link></Err>}</div></>;
+  return a ? <ArticleBody a={a} /> : <><h1>{t('Article')}</h1><div className="mt-4">{slug === null ? <Waiting>{t('Loading the article…')}</Waiting> : <Err>{t('This article is not available. It may still be loading or may have been archived.')} <Link className="a" href="/current-affairs/">{t('Go to Current Affairs')}</Link></Err>}</div></>;
 }
