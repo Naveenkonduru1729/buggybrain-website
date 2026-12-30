@@ -45,9 +45,9 @@ export function CurrentAffairs() {
     <section className="mt-10"><div className="flex flex-wrap justify-between items-center gap-3 mb-3"><h2>{monthName(month)} revision sheet</h2>{pack.length > 0 && <button type="button" className="btn noprint" onClick={() => window.print()}>Print or save as PDF</button>}</div>
       {pack.length ? <div className="panel rows">{pack.map((a) => <div key={a.slug} className="p-4"><h3>{a.title}</h3><p className="text-soft">{longDate(a.date)}</p><ul className="list-disc pl-5 mt-1">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></div>)}</div> : <p className="text-soft">The sheet fills as articles are approved this month.</p>}</section></>;
 }
+const Sec = ({ t, c }: { t: string; c: string }) => c ? <section><h2 className="mb-1">{t}</h2><p>{c}</p></section> : null;
 export function ArticleBody({ a }: { a: Article }) {
   useEffect(() => { put('read', a.slug); }, [a.slug]);
-  const Sec = ({ t, c }: { t: string; c: string }) => c ? <section><h2 className="mb-1">{t}</h2><p>{c}</p></section> : null;
   return <article className="max-w-[72ch]"><Link className="a" href="/current-affairs/">Current Affairs</Link><div className="h-3" /><h1>{a.title}</h1><p className="text-soft mt-2">{longDate(a.date)}, {a.region}, {a.category}</p><p className="text-lg mt-4">{a.summary}</p>
     <div className="space-y-7 mt-7"><Sec t="What it means" c={a.explanation} /><Sec t="Background" c={a.background} />{a.facts.length > 0 && <section><h2 className="mb-2">Revise these</h2><ul className="rounded-[10px] bg-sunk p-4 pl-9 list-disc">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></section>}<Sec t="In the exam" c={a.exam} /><Sec t="Syllabus link" c={a.syllabus} />
       {a.lesson && <p>Related lesson: <Link className="a" href={`/learn/${a.lesson}/`}>{lessonBySlug(a.lesson)!.title}</Link></p>}{a.mcqs && <section><h2 className="mb-3">Check yourself</h2><Quiz items={a.mcqs} tag="aq" /></section>}
