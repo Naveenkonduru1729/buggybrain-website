@@ -7,3 +7,4 @@ export const num = (id: string, marks: 1 | 2, level: number, stem: string, code:
 const SYL: [string, string] = ['Official GATE 2027 CS syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf'];
 export const SOURCES: [string, string][] = [SYL, ['CS50, Harvard: a free course that starts with C', 'https://cs50.harvard.edu/x/']];
 export const DS_SOURCES: [string, string][] = [SYL, ['Open Data Structures, a free textbook', 'https://opendatastructures.org/']];
+export const ALGO_SOURCES: [string, string][] = [SYL, ['Algorithms by Jeff Erickson, a free textbook', 'https://jeffe.cs.illinois.edu/teaching/algorithms/']];
