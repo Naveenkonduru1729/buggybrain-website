@@ -17,7 +17,7 @@ Telangana Group 1 preparation site. Next.js (static export), TypeScript, Tailwin
 ## Rules
 - Exam answer keys live only in the database. Never commit them.
 - Never add a Supabase service-role key to this project.
-- `wrangler.jsonc` uses the new Worker name `buggybrain-group1`. Do not rename it to an older BuggyBrain Worker.
+- `wrangler.jsonc` uses the Worker name `buggybrain-website`, which must match the project in the Cloudflare dashboard. Do not change it to an older BuggyBrain Worker.
 - Tables for this site start with `g1_`. Other tables belong to the earlier games app.
 
 ## Make someone an admin

@@ -1,7 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // A new Worker name, so the three existing BuggyBrain Workers are never overwritten.
-  "name": "buggybrain-group1",
+  // Must match the Cloudflare project created on 30 December 2026. The older buggybrain-v2-* and v1-2 Workers are separate.
+  "name": "buggybrain-website",
   "compatibility_date": "2026-12-30",
   "assets": { "directory": "./out", "not_found_handling": "404-page" },
   "workers_dev": true
