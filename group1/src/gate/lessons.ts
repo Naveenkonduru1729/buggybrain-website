@@ -43,6 +43,14 @@ import { MEMORY } from './lesson-memory';
 import { CACHE } from './lesson-cache';
 import { IO } from './lesson-io';
 import { PIPELINE } from './lesson-pipeline';
+import { PROCESSES } from './lesson-processes';
+import { THREADS } from './lesson-threads';
+import { SYNC } from './lesson-sync';
+import { DEADLOCK } from './lesson-deadlock';
+import { SCHEDULING } from './lesson-scheduling';
+import { PAGING } from './lesson-paging';
+import { VIRTUAL } from './lesson-virtual';
+import { FILES } from './lesson-files';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -50,6 +58,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   LOGIC, SETS, ORDERS, GROUPS, COLOURING, COUNTING, RECURRENCES,
   COMPLEXITY, SEARCHING, SORTING, HASHING, GREEDY, DP, DIVIDE, TRAVERSAL, MST, SHORTESTPATHS,
   BOOLEAN, MINIMISE, COMBINATIONAL, SEQUENTIAL, NUMBERS, ARITHMETIC,
-  ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE];
+  ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE,
+  PROCESSES, THREADS, SYNC, DEADLOCK, SCHEDULING, PAGING, VIRTUAL, FILES];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

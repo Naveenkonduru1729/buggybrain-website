@@ -45,4 +45,12 @@ export const OUTLINE = [
   { slug: 'cache', title: 'Cache mapping', minutes: 60 },
   { slug: 'io', title: 'Interrupts and DMA', minutes: 45 },
   { slug: 'pipeline', title: 'Pipelining and hazards', minutes: 60 },
+  { slug: 'processes', title: 'System calls and processes', minutes: 50 },
+  { slug: 'threads', title: 'Threads and communication', minutes: 45 },
+  { slug: 'sync', title: 'Synchronisation', minutes: 60 },
+  { slug: 'deadlock', title: 'Deadlock', minutes: 50 },
+  { slug: 'scheduling', title: 'CPU and I/O scheduling', minutes: 60 },
+  { slug: 'paging', title: 'Memory management', minutes: 60 },
+  { slug: 'virtual', title: 'Virtual memory', minutes: 60 },
+  { slug: 'files', title: 'File systems', minutes: 50 },
 ];
