@@ -6,12 +6,12 @@ import { istDate, longDate } from '@/lib/store';
 import { db } from '@/lib/supabase';
 
 type Line = { id: number; title: string; url: string; at: string; source: string; region: string; official: boolean };
-const REGIONS = ['All', 'Telangana', 'National', 'International', 'Economy', 'Sports'] as const;
+const REGIONS = ['All', 'Telangana', 'National', 'International', 'Finance', 'Science', 'Environment', 'Education', 'Sports'] as const;
 const clock = (iso: string) => new Date(iso).toLocaleTimeString(isTe() ? 'te-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' });
 /* Headlines that arrive by themselves. They are the publisher's own words and are kept apart from our checked articles. */
 export function Headlines() {
   const [d, set] = useState<{ checked: string | null; items: Line[] } | null>(null); const [err, setErr] = useState(''); const [region, setRegion] = useState<(typeof REGIONS)[number]>('All'); const [all, setAll] = useState(false);
-  useEffect(() => { const load = () => { if (!document.hidden) db.rpc<{ checked: string | null; items: Line[] }>('g1_latest_headlines', { p_limit: 60 }).then((x) => { set(x); setErr(''); }).catch((e: Error) => setErr(e.message)); }; load(); const id = setInterval(load, 10 * 60000); document.addEventListener('visibilitychange', load); return () => { clearInterval(id); document.removeEventListener('visibilitychange', load); }; }, []);
+  useEffect(() => { const load = () => { if (!document.hidden) db.rpc<{ checked: string | null; items: Line[] }>('g1_latest_headlines', { p_limit: 100 }).then((x) => { set(x); setErr(''); }).catch((e: Error) => setErr(e.message)); }; load(); const id = setInterval(load, 10 * 60000); document.addEventListener('visibilitychange', load); return () => { clearInterval(id); document.removeEventListener('visibilitychange', load); }; }, []);
   const list = (d?.items ?? []).filter((x) => region === 'All' || x.region === region); const show = all ? list : list.slice(0, 8);
   return <section className="mb-12"><h2>{t('Latest headlines')}</h2>
     <p className="text-soft mt-1 mb-4">{t('New headlines arrive every 30 minutes from the publishers below. We have not checked them, so open the link before you note a fact.')}{d?.checked && ` ${t('Last updated {d}, {h}.', { d: longDate(istDate(new Date(d.checked))), h: clock(d.checked) })}`}</p>
