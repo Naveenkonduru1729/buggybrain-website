@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Chips, EnglishOnly, Err, Head, Report, Soon } from '@/components/ui';
+import { Chips, EnglishOnly, Err, Head, Report } from '@/components/ui';
 import { Waiting } from '@/components/Facts';
 import { DailyQuiz } from '@/components/DailyQuiz';
 import { DailyTests, answersHref, testName } from '@/components/Daily';
@@ -25,7 +25,7 @@ export function Tests() {
       {seen.length > 0 && <div className="panel rows mt-4">{seen.map((x) => { const mine = tries(x.slug); const best = Math.max(...mine.map((r) => r.score)); return <article key={x.slug} className="p-4 grid gap-3 sm:grid-cols-[1fr_auto] items-center"><div><h3 className="text-lg!">{testName(x.slug, x.title)}</h3>{!x.slot && <p>{t(x.description)}</p>}<p className="text-soft">{t('{n} minutes', { n: x.minutes })}, {Number(x.marks_wrong) === 0 ? t('no marks deducted') : t('{n} for each wrong answer', { n: x.marks_wrong })}</p><p className={mine.length ? 'font-semibold' : 'text-soft'}>{mine.length ? t(mine.length === 1 ? 'Taken once. Your best: {b} of {m}' : 'Taken {n} times. Your best: {b} of {m}', { n: mine.length, b: best, m: mine[0].max }) : t('Not attempted')}</p></div><div className="flex flex-wrap gap-3"><Link className={mine.length ? 'btn' : 'btn btn-main'} href={`/mock-tests/take/?test=${x.slug}`}>{t(mine.length ? 'Take it again' : 'Start test')}</Link><Link className="btn" href={answersHref(x.slug)}>{t(mine.length ? 'See answers' : 'Answer key')}</Link></div></article>; })}</div>}
       {rows.length > 12 && !more && <button type="button" className="btn mt-4" onClick={() => setMore(true)}>{t('Show all {n}', { n: rows.length })}</button>}</section>
     <section id="quiz" className="mt-12"><h2>{t('Daily quiz')}</h2><p className="text-soft mt-1 mb-5">{t('Five new questions every day. There is more practice at the end of every lesson.')} <Link className="a" href="/course/">{t('Open the course')}</Link></p><DailyQuiz /></section>
-    <Soon title="Previous papers">{t('Previous papers will also be added, with the Commission’s final keys.')}</Soon></>;
+    <section className="mt-12"><h2>{t('Previous papers')}</h2><p className="text-soft mt-1">{t('See what the last three Group 1 papers asked most, and how to practise with them.')}</p><Link className="btn mt-4" href="/group-1/papers/">{t('Open previous papers')}</Link></section></>;
 }
 /* The key of one test, with the student's own choices when they have taken it. */
 export function Answers() {
