@@ -1,10 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArticleRow, Chips, EnglishOnly, Err, Head, Quiz, ReadBar, Report, Save, Soon, TextSize } from '@/components/ui';
+import { ArticleRow, Chips, EnglishOnly, Err, Head, Quiz, ReadBar, Report, Save, TextSize } from '@/components/ui';
 import { CATEGORIES, type Article } from '@/content/news';
 import { lessonBySlug } from '@/content/lessons';
 import { useArticles } from '@/lib/articles';
+import { Headlines } from '@/components/Headlines';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { addDays, longDate, put, useProgress, useToday } from '@/lib/store';
 
@@ -21,8 +22,10 @@ export function DailyUpdates() {
   const [q, setQ] = useState(''); const [cat, setCat] = useState('All categories'); const [show, setShow] = useState<'All' | 'Unread' | 'Saved'>('All'); const [day, setDay] = useState('');
   const list = all.filter((a) => (cat === 'All categories' || a.category === cat) && (!day || a.date === day) && (show === 'All' || (show === 'Unread' ? !p.items.read[a.slug] : !!p.items.bookmark[`news:${a.slug}`])) && (a.title + a.summary + a.category).toLowerCase().includes(q.trim().toLowerCase()));
   const groups = [...new Set(list.map((a) => a.date))];
-  return <><Head title="Daily Updates" te="రోజువారీ సమాచారం">{t('Government, economy, science and exam news. Every item shows its date and source. New items need an editor’s approval before they appear.')}</Head>
-    {today && all[0].date < today && <p className="mb-5 rounded-lg bg-sunk px-4 py-3">{t('Nothing has been published for today yet. The newest item is from {d}.', { d: longDate(all[0].date) })}</p>}
+  return <><Head title="Daily Updates" te="రోజువారీ సమాచారం">{t('Government, economy, science and exam news. Every item shows its date and source.')}</Head>
+    <Headlines />
+    <h2>{t('Explained for the exam')}</h2><p className="text-soft mt-1 mb-5">{t('An editor approves each of these before it appears.')}</p>
+    {today && all[0].date < today && <p className="mb-5 rounded-lg bg-sunk px-4 py-3">{t('No explained article for today yet. The newest is from {d}.', { d: longDate(all[0].date) })}</p>}
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]"><div className="order-2 lg:order-1 min-w-0">
       {day && <p className="mb-3">{t('Showing {d}.', { d: longDate(day) })} <button type="button" className="a min-h-11" onClick={() => setDay('')}>{t('Show all dates')}</button></p>}
       {groups.map((d) => <section key={d} className="mb-6"><h2 className="border-b border-line pb-2 mb-4">{longDate(d)}</h2><div className="rows">{list.filter((a) => a.date === d).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}
@@ -31,7 +34,7 @@ export function DailyUpdates() {
       <select className="field" aria-label={t('Category')} value={cat} onChange={(e) => setCat(e.target.value)}>{['All categories', ...CATEGORIES].map((c) => <option key={c} value={c}>{t(c)}</option>)}</select>
       <Chips label="Show" options={['All', 'Unread', 'Saved'] as const} value={show} set={setShow} />
       <details className="lg:hidden"><summary className="a min-h-11 flex items-center">{t('Pick a date')}</summary><Calendar dates={new Set(all.map((a) => a.date))} day={day} set={setDay} /></details><div className="hidden lg:block"><Calendar dates={new Set(all.map((a) => a.date))} day={day} set={setDay} /></div></div></div>
-    <Soon title="Automatic collection from official feeds">{t('For now an editor adds each item by hand. Automatic collection will feed the same approval queue.')}</Soon></>;
+    </>;
 }
 const TOPICS = ['Everything', 'Telangana', 'National', 'International', 'Economy', 'Science and technology', 'Environment', 'Government schemes', 'Reports and indexes'] as const;
 const PERIODS = ['Daily', 'Weekly', 'Monthly', 'Yearly'] as const;
