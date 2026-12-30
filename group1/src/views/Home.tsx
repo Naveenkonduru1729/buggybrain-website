@@ -41,7 +41,7 @@ export function Home() {
     <section className="mt-14">
       <h2>The exam, paper by paper</h2>
       <p className="text-soft">Prelims shortlists you. The six Mains papers, 150 marks each, decide your rank out of 900.</p>
-      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">{PAPERS.filter((x) => x.slug !== 'general-english').map((x) => { const ls = lessonsIn(x); const d = ls.filter((s) => p.items.lesson[s]).length; return (
+      <div className="mt-4 grid grid-cols-2 @lg:grid-cols-4 @5xl:grid-cols-7 gap-2.5">{PAPERS.filter((x) => x.slug !== 'general-english').map((x) => { const ls = lessonsIn(x); const d = ls.filter((s) => p.items.lesson[s]).length; return (
         <Link key={x.slug} href={`/course/${x.slug}/`} className={`relative overflow-hidden rounded-2xl p-3.5 min-h-36 flex flex-col border hover:border-soft ${x.stage === 'Prelims' ? 'border-dashed border-soft' : 'border-line bg-panel'}`}>
           <span aria-hidden="true" className="absolute inset-x-0 bottom-0 bg-water/55" style={{ height: `${ls.length ? (d / ls.length) * 100 : 0}%` }} />
           <span className="relative font-bold">{x.code}</span><span className="relative text-[.95rem] leading-snug text-soft">{x.title}</span>
