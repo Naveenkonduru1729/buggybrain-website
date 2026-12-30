@@ -1,5 +1,5 @@
 // Strange but true facts, just for fun. Nothing here is for the exam. Order: English, Telugu.
-// [Brackets] mark the part a reader is asked to remember. Keep every line true, short and kind. Add new lines at the end only.
+// [Brackets] mark the surprising part and are not shown. Keep every line true, short and kind.
 export const FUN: [string, string][] = [
   ['Wombat poop is shaped like a [cube].', 'వాంబాట్ అనే జంతువు మలం చతురస్రపు దిమ్మలా, [క్యూబ్] ఆకారంలో ఉంటుంది.'],
   ['An octopus has [three hearts] and blue blood.', 'ఆక్టోపస్‌కు [మూడు గుండెలు] ఉంటాయి. దాని రక్తం నీలం రంగులో ఉంటుంది.'],
