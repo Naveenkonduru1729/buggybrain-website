@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Chips, Head } from '@/components/ui';
 import { LESSONS } from '@/content/lessons';
 import { answersHref, testName } from '@/components/Daily';
+import { Resume } from '@/components/Resume';
 import { Bars, accuracy } from './Tests';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { addDays, istDate, longDate, streak, useProgress, useToday, useUser } from '@/lib/store';
@@ -20,6 +21,7 @@ export function Performance() {
   const bars = buckets.map((b) => { const xs = r.filter((x) => b.hit(istDate(new Date(x.at)))); return { ...b, n: xs.length, v: xs.length ? Math.round(xs.reduce((n, x) => n + (x.score / x.max) * 100, 0) / xs.length) : 0 }; });
   const mistakes = r.flatMap((x) => x.mistakes).filter((m, i, a) => a.findIndex((z) => z.stem === m.stem) === i).slice(0, 20); const secs = sum((x) => x.seconds);
   return <><Head title="My Performance" te="నా ప్రగతి">{user ? t('These numbers come only from your own tests and lessons.') : <>{t('These numbers come only from what you did on this device. Sign in to save future results to an account.')} <Link className="a" href="/account/">{t('Sign in')}</Link></>}</Head>
+    <Resume /><h2 className="mt-10 mb-3">{t('Group 1 tests')}</h2>
     {!r.length ? <div className="panel p-6"><h2>{t('No test results yet')}</h2><p className="mt-1">{t('Take one test and this page will show your accuracy, weak topics and mistakes.')}</p><Link className="btn btn-main mt-4" href="/mock-tests/">{t('Choose a test')}</Link></div> : <>
       <dl className="panel grid grid-cols-2 sm:grid-cols-4">{[['Tests taken', r.length], ['Questions attempted', c + w], ['Average score', `${Math.round(pct.reduce((a, b) => a + b, 0) / r.length)}%`], ['Best score', `${Math.round(Math.max(...pct))}%`], ['Accuracy', accuracy(c, w) === null ? t('None yet') : `${accuracy(c, w)}%`], ['Time in tests', secs < 60 ? t('{n} sec', { n: secs }) : t('{n} min', { n: Math.round(secs / 60) })], ['Change since first test', r.length > 1 ? t('{n} points', { n: `${pct[0] - pct[pct.length - 1] >= 0 ? '+' : ''}${Math.round(pct[0] - pct[pct.length - 1])}` }) : t('Needs 2 tests')], ['Lessons finished', Object.keys(p.items.lesson).length]].map(([k, v]) => <div key={k} className="p-4"><dt className="text-soft">{t(String(k))}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
       <section className="mt-9"><div className="flex flex-wrap justify-between items-center gap-3"><h2>{t('Average score')}</h2><Chips label="Chart period" options={['Weekly', 'Monthly'] as const} value={span} set={setSpan} /></div><ol className="mt-4 flex items-end gap-2 sm:gap-4 h-52">{bars.map((b, i) => <li key={i} className="flex-1 h-full flex flex-col justify-end items-center text-[.95rem]"><span className="font-semibold">{b.n ? `${b.v}%` : ''}</span><span aria-hidden="true" className={`w-full max-w-12 rounded-t ${b.n ? 'bg-link' : 'bg-line'}`} style={{ height: b.n ? `${Math.max(b.v, 2) * .7}%` : '2px' }} /><span className="text-soft mt-1">{b.label}</span>{!b.n && <span className="sr-only">{t('no tests')}</span>}</li>)}</ol></section>

@@ -79,6 +79,8 @@ async function sync() {
   data = { owner: me, items, results: [...server, ...data.results.filter((r) => !known.has(key(r)))].sort((a, b) => b.at.localeCompare(a.at)) };
   save();
 }
+/** Where a student lands after signing in: the page with their saved progress. */
+export const SAVED = '/my-performance/';
 let started = false; let syncedFor = '';
 let arrival: string | null = null;
 /** Why the student landed here from an email link: 'recovery' to choose a new password, 'expired' if the link no longer works. */
@@ -108,7 +110,8 @@ export function startAuth() {
     loaded = true;
     const q = new URLSearchParams(location.search).get('link');
     if ((t === 'recovery' || t === 'expired') && !location.pathname.startsWith('/account')) { location.replace(`/account/?link=${t}`); return; }
-    if (currentUser() && !t) try { const next = sessionStorage.getItem('bb.next'); sessionStorage.removeItem('bb.next'); if (next === '/' && location.pathname.startsWith('/account')) { location.replace('/'); return; } } catch { /* ignore */ }
+    if (currentUser() && !t) try { const next = sessionStorage.getItem('bb.next'); sessionStorage.removeItem('bb.next'); if (next === SAVED && location.pathname.startsWith('/account')) { location.replace(SAVED); return; } } catch { /* ignore */ }
+    if (currentUser() && t === 'signup' && location.pathname.startsWith('/account')) { location.replace(SAVED); return; }
     arrival = t ?? (q === 'recovery' || q === 'expired' ? q : null); check(); emit();
   });
 }

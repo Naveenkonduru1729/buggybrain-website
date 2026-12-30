@@ -8,14 +8,15 @@ import { startLang, t, useLang } from '@/lib/lang';
 import { Welcome } from './Welcome';
 import { LanguageSelect, LanguageTabs } from './Language';
 import { startGate } from '@/gate/store';
+import { Group1Nav, inGroup1 } from './Group1Nav';
 import { Ticker } from './Ticker';
 import { Icon } from './icons';
 
 export const TABS = [
   ['/', 'Home', 'home'], ['/daily-updates/', 'Daily Updates', 'news'], ['/current-affairs/', 'Current Affairs', 'globe'], ['/learn-english/', 'Learn English / Vocabulary', 'word'],
-  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/mock-tests/', 'Mock Tests', 'test'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/account/', 'My Account', 'user'],
+  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/account/', 'My Account', 'user'],
 ] as const;
-const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Course', 'course'], ['/gate-preparation/', 'GATE', 'chip'], ['/mock-tests/', 'Tests', 'test']] as const;
+const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Group 1', 'course'], ['/gate-preparation/', 'GATE', 'chip'], ['/daily-updates/', 'Updates', 'news']] as const;
 
 /* Matches the phone's top bar to the page. */
 const tint = () => document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
@@ -23,7 +24,7 @@ function flipTheme() {
   const el = document.documentElement; const next = el.dataset.theme === 'dark' ? 'light' : 'dark';
   el.dataset.theme = next; tint(); try { localStorage.setItem('bb.theme', next); } catch { /* ignore */ }
 }
-const Brand = () => <Link href="/" className="flex items-center gap-2.5 font-bold text-xl leading-none"><img src="/icon.svg" alt="" width={34} height={34} /><span>BuggyBrain</span></Link>;
+const Brand = () => <Link href="/" className="flex items-center gap-2.5 font-bold text-xl leading-none"><img src="/icon.svg" alt="" width={34} height={34} /><span className="max-[21.5rem]:sr-only">BuggyBrain</span></Link>;
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? '/';
@@ -34,7 +35,7 @@ export function Shell({ children }: { children: ReactNode }) {
   useEffect(() => { tint(); startLang(); startAuth(); startGate(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
   useEffect(() => { if (open) menu.current?.showModal(); else menu.current?.close(); }, [open]);
   const on = (href: string) => href === '/' ? path === '/' : path.startsWith(href.slice(0, -1));
-  const course = on('/course/') || path.startsWith('/learn/');
+  const course = inGroup1(path) || path.startsWith('/learn/');
   const list = (
     <nav aria-label="Main">
       <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${course ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="course" className="size-5 text-link" />{t('Group 1 course')}</Link>
@@ -63,7 +64,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         {!exam && !gate && !path.startsWith('/learn') && <Ticker key={`dates-${lang}`} />}
         {notes.length > 0 && !exam && <div className="noprint bg-sunk px-4 py-2 lg:px-8" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
-        <main id="main" key={`page-${lang}`} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
+        <main id="main" key={`page-${lang}`} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{!exam && inGroup1(path) && <Group1Nav path={path} />}{children}</main>
         <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl" hidden={gate}>{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="wordmark text-ink text-lg">naveenkonduru</span><span className="flex flex-wrap gap-x-6"><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/privacy/">{t('Privacy policy')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/terms/">{t('Terms of use')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></span></div></footer>
       </div>
       {!exam && <nav aria-label="Quick" className="noprint lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">

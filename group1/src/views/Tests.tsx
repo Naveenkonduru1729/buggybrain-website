@@ -17,7 +17,7 @@ export function Tests() {
   useEffect(load, [load]);
   const tries = (slug: string) => p.results.filter((r) => r.slug === slug); const today = istDate();
   const rows = (list ?? []).filter((x) => !(x.slot && x.day === today && !tries(x.slug).length)).filter((x) => show === 'All' || (show === 'Attempted') === tries(x.slug).length > 0); const seen = more ? rows : rows.slice(0, 12);
-  return <><Head title="Mock Tests" te="మాక్ టెస్టులు">{t('Two short tests every day, and longer papers for any time. You can start without an account.')}</Head>
+  return <><Head title="Group 1 mock tests" te="గ్రూప్ 1 మాక్ టెస్టులు">{t('Two short tests every day, and longer papers for any time. You can start without an account.')}</Head>
     <DailyTests />
     <section className="mt-10"><h2 className="mb-3">{t('All tests')}</h2><Chips label="Show" options={SHOW} value={show} set={setShow} />
       {err && <Err>{err} <button type="button" className="underline min-h-11" onClick={load}>{t('Try again')}</button></Err>}{!list && !err && <Waiting>{t('Loading tests…')}</Waiting>}

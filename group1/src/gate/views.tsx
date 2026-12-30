@@ -14,12 +14,12 @@ import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './
 import { READY, SUBJECTS, TOPICS } from './syllabus';
 import { Tracer } from './Tracer';
 import type { Answer, Lesson, Mode } from './types';
-const NAV = [['/gate-preparation/', 'Today'], ['/gate-preparation/learn/', 'Learn'], ['/gate-preparation/practice/', 'Practise']] as const;
+const NAV = [['/gate-preparation/', 'Today'], ['/gate-preparation/learn/', 'Learn'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests']] as const;
 const at = (slug: string) => `/gate-preparation/learn/${slug}/`;
-export function Frame({ children }: { children: ReactNode }) {
+export function Frame({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   const path = usePathname() ?? '';
-  return <div className="gate" lang="en"><nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>
-    {isTe() && <p lang="te" className="text-soft mb-5">గేట్ పరీక్ష ఇంగ్లీష్‌లో ఉంటుంది, కాబట్టి ఈ పాఠాలు ప్రస్తుతం ఇంగ్లీష్‌లో ఉన్నాయి.</p>}{children}</div>;
+  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-2 min-[22rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
+    {!bare && isTe() && <p lang="te" className="text-soft mb-5">గేట్ పరీక్ష ఇంగ్లీష్‌లో ఉంటుంది, కాబట్టి ఈ పాఠాలు ప్రస్తుతం ఇంగ్లీష్‌లో ఉన్నాయి.</p>}{children}</div>;
 }
 function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
   const [i, setI] = useState(0); const [show, setShow] = useState(false); const c = CARDS.find((x) => x.id === ids[i]);
