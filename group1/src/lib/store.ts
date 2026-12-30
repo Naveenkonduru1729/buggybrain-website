@@ -82,6 +82,15 @@ let started = false; let syncedFor = '';
 let arrival: string | null = null;
 /** Why the student landed here from an email link: 'recovery' to choose a new password, 'expired' if the link no longer works. */
 export const useArrival = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => arrival, () => null);
+let myName = '';
+let namedFor = '';
+/** The signed-in student's name. It starts as their Google name and they can change it in My Account. */
+export const setMyName = (n: string) => { myName = n; emit(); };
+export const useMyName = () => useSyncExternalStore(subscribe, () => myName, () => '');
+function loadName() {
+  const id = currentUser()?.id ?? ''; if (id === namedFor) return; namedFor = id; setMyName('');
+  if (id) db.rpc<string>('g1_my_name').then((n) => { if (namedFor === id) setMyName(n ?? ''); }).catch(() => { namedFor = ''; });
+}
 /** Counts this device once a day with a random number. No name, address or page list is sent. */
 function ping() {
   try {
@@ -92,7 +101,7 @@ function ping() {
 }
 export function startAuth() {
   if (started) return; started = true;
-  const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; if (loaded) ping(); };
+  const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; if (loaded) ping(); loadName(); };
   let loaded = false; onAuth(check);
   loadSession().then((t) => {
     loaded = true;

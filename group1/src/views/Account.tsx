@@ -5,7 +5,7 @@ import { Err, Head, PasswordField } from '@/components/ui';
 import { auth, db } from '@/lib/supabase';
 import { t } from '@/lib/lang';
 import { LanguageTabs } from '@/components/Language';
-import { clearDevice, signOut, useArrival, useProgress, useUser } from '@/lib/store';
+import { clearDevice, signOut, useArrival, useProgress, useUser, setMyName, useMyName } from '@/lib/store';
 
 type Methods = { external: Record<string, boolean>; disable_signup: boolean };
 export function Account() { const u = useUser(); return u ? <Profile email={u.email || u.phone || ''} id={u.id} /> : <SignIn />; }
@@ -39,10 +39,11 @@ function Device() {
 function Profile({ email, id }: { email: string; id: string }) {
   const arrival = useArrival();
   const [name, setName] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [pw, setPw] = useState(''); const [word, setWord] = useState(''); const [admin, setAdmin] = useState(false); const dlg = useRef<HTMLDialogElement>(null);
-  useEffect(() => { db.get<{ display_name: string | null }[]>('g1_profiles?select=display_name').then((r) => { if (r[0]) { setName(r[0].display_name ?? ''); } else db.upsert('g1_profiles', { user_id: id }).catch(() => {}); }).catch((e: Error) => setErr(e.message)); db.rpc<boolean>('g1_is_admin').then(setAdmin).catch(() => {}); }, [id]);
+  const saved = useMyName(); useEffect(() => { setName(saved); }, [saved]);
+  useEffect(() => { db.rpc<boolean>('g1_is_admin').then(setAdmin).catch(() => {}); }, [id]);
   const run = async (f: () => Promise<unknown>, ok: string) => { setErr(''); setMsg(''); try { await f(); setMsg(ok); } catch (e) { setErr((e as Error).message); } };
   return <div className="max-w-md"><Head title="My Account" te="నా ఖాతా">{t('Signed in as {x}', { x: email })}</Head>{err && <Err>{err}</Err>}{msg && <p role="status" className="rounded-lg bg-okbg text-ok px-4 py-3">{msg}</p>}{admin && <Link className="btn my-4" href="/admin/">{t('Open the admin dashboard')}</Link>}
-    <form className="space-y-4 mt-4" onSubmit={(e) => { e.preventDefault(); run(() => db.upsert('g1_profiles', { user_id: id, display_name: name }), t('Profile saved.')); }}><label className="block">{t('Name')}<input className="field mt-1" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /></label><button className="btn btn-main">{t('Save profile')}</button></form>
+    <form className="space-y-4 mt-4" onSubmit={(e) => { e.preventDefault(); run(async () => { const n = name.trim(); await db.upsert('g1_profiles', { user_id: id, display_name: n }); setMyName(n); }, t('Profile saved.')); }}><label className="block">{t('Name')}<input className="field mt-1" maxLength={80} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} /><span className="block text-soft text-[.95rem] mt-1">{t('If you use Google, we fill in your Google name. You can change it any time.')}</span></label><button className="btn btn-main">{t('Save profile')}</button></form>
     <section className="mt-10"><h2 className="mb-3">{t('Website language')}</h2><LanguageTabs /></section>
     <form className="mt-10 space-y-3" onSubmit={(e) => { e.preventDefault(); run(() => auth.setPassword(pw), t('Password changed.')).then(() => setPw('')); }}><h2>{t(arrival === 'recovery' ? 'Choose a new password' : 'Change password')}</h2><PasswordField id="new-password" label={t('New password')} isNew hint={t('At least 8 characters')} value={pw} set={setPw} /><button className="btn">{t('Change password')}</button></form>
     <section className="mt-10"><h2>{t('Sign out')}</h2><p className="text-soft mt-1">{t('Signing out also clears progress from this browser. What is saved in your account stays. Tests you took before signing in are only in this browser.')}</p><button type="button" className="btn mt-3" onClick={() => signOut()}>{t('Sign out')}</button></section>

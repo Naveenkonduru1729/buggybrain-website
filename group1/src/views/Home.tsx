@@ -5,7 +5,7 @@ import { Icon } from '@/components/icons';
 import { Facts } from '@/components/Facts';
 import { nameOf, t } from '@/lib/lang';
 import { LESSONS } from '@/content/lessons';
-import { dayNumber, streak, useProgress, useToday } from '@/lib/store';
+import { dayNumber, streak, useMyName, useProgress, useToday } from '@/lib/store';
 
 const DOORS = [
   ['/course/', 'course', 'Study the course', 'Every paper, topic by topic'],
@@ -16,14 +16,14 @@ const DOORS = [
 
 /* One thing to do first, then four ways in. Everything else lives in its own tab. */
 export function Home() {
-  const today = useToday(); const p = useProgress();
+  const today = useToday(); const p = useProgress(); const name = useMyName();
   const done = LESSONS.filter((l) => p.items.lesson[l.slug]).length;
   const next = LESSONS.find((l) => !p.items.lesson[l.slug]);
   const lesson = next ?? LESSONS[(today ? dayNumber(today) : 0) % LESSONS.length];
   const days = today ? streak(p.items.day, today) : 0;
   return <>
     <div className="relative overflow-hidden -mt-6 lg:-mt-9 ml-[calc(50%-50cqw)] w-[100cqw] h-88 lg:h-96"><Scene /><div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-7 lg:pt-10">
-      <h1 className="text-[2.125rem]! sm:text-5xl! max-w-[16ch] sm:max-w-none">{t(done ? 'Welcome back' : 'Prepare for Telangana Group 1')}</h1>
+      <h1 className="text-[2.125rem]! sm:text-5xl! max-w-[16ch] sm:max-w-none">{name ? <span className="line-clamp-2 break-words">{t('Welcome, {n}', { n: name })}</span> : t(done ? 'Welcome back' : 'Prepare for Telangana Group 1')}</h1>
       <p className="mt-2 text-lg sm:text-xl">{done ? (days > 1 ? t('{n} days of study in a row', { n: days }) : t('Your next lesson is ready')) : t('One calm lesson at a time')}</p></div></div>
     <div className="max-w-3xl mx-auto">
       <section aria-label={t('Your next lesson')} className="panel relative -mt-24 p-5 sm:p-7">
