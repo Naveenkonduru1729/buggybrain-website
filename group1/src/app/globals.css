@@ -41,6 +41,10 @@
   .chip[aria-pressed=true], .chip[aria-current=true] { background: var(--main); color: var(--on-main); border-color: var(--main); }
   .field { width: 100%; min-height: 2.75rem; padding: .5rem .9rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--soft) 75%, var(--panel)); background: var(--panel); color: var(--ink); font: inherit; }
   .a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  .welcome { display: none; }
+  html[data-welcome] .welcome { display: block; }
+  html[data-welcome] body { overflow: hidden; }
+  .wordmark { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Telugu", sans-serif; font-weight: 600; letter-spacing: -.022em; }
   .rows > * + * { border-top: 1px solid var(--line); }
   .table { width: 100%; border-collapse: collapse; }
   .table th, .table td { text-align: left; vertical-align: top; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }

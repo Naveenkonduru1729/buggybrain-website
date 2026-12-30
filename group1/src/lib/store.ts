@@ -89,6 +89,7 @@ export function startAuth() {
   loadSession().then((t) => {
     const q = new URLSearchParams(location.search).get('link');
     if ((t === 'recovery' || t === 'expired') && !location.pathname.startsWith('/account')) { location.replace(`/account/?link=${t}`); return; }
+    if (currentUser() && !t) try { const next = sessionStorage.getItem('bb.next'); sessionStorage.removeItem('bb.next'); if (next === '/' && location.pathname.startsWith('/account')) { location.replace('/'); return; } } catch { /* ignore */ }
     arrival = t ?? (q === 'recovery' || q === 'expired' ? q : null); check(); emit();
   });
 }

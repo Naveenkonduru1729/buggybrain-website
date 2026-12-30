@@ -9,7 +9,7 @@ import { clearDevice, signOut, useArrival, useProgress, useUser } from '@/lib/st
 
 type Methods = { external: Record<string, boolean>; disable_signup: boolean };
 export function Account() { const u = useUser(); return u ? <Profile email={u.email || u.phone || ''} id={u.id} /> : <SignIn />; }
-function SignIn() {
+export function SignIn({ welcome = false }: { welcome?: boolean }) {
   const arrival = useArrival();
   const [m, setM] = useState<Methods | null>(null); const [mode, setMode] = useState<'in' | 'up' | 'reset' | 'phone' | 'code'>('in'); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [phone, setPhone] = useState('+91'); const [code, setCode] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => { auth.methods().then(setM).catch((e: Error) => setErr(e.message)); }, []);
@@ -17,18 +17,19 @@ function SignIn() {
     if (mode === 'in') await auth.signIn(email, pw); if (mode === 'up' && !(await auth.signUp(email, pw))) setMsg(t('Check your email and open the link to confirm your account.'));
     if (mode === 'reset') { await auth.recover(email); setMsg(t('If that email has an account, a reset link is on its way.')); } if (mode === 'phone') { await auth.sendOtp(phone.replace(/\s/g, '')); setMode('code'); } if (mode === 'code') await auth.verifyOtp(phone.replace(/\s/g, ''), code);
   } catch (x) { setErr((x as Error).message); } setBusy(false); };
-  const x = m?.external ?? {}; const title = { in: 'Sign in', up: 'Create an account', reset: 'Reset your password', phone: 'Sign in with your phone', code: 'Enter the code' }[mode];
-  return <div className="max-w-md"><Head title={title}>{t('You can use the whole site without an account. An account keeps your progress on every device.')}</Head>
+  const x = m?.external ?? {}; const title = { in: 'Sign in to BuggyBrain', up: 'Create an account', reset: 'Reset your password', phone: 'Sign in with your phone', code: 'Enter the code' }[mode];
+  return <div className="max-w-sm mx-auto"><header className="text-center mb-7"><img src="/icon.svg" alt="" width={64} height={64} className="mx-auto mb-5" /><h1 className="wordmark text-[1.75rem]!">{t(title)}</h1><p className="text-soft mt-2">{t('Keep your progress on every device.')}</p></header>
     <div className="space-y-4">{arrival === 'expired' && !msg && <Err>{t('That email link has expired or was already used. Sign in, or choose Forgot password to get a new link.')}</Err>}{err && <Err>{err}</Err>}{msg && <p role="status" className="rounded-lg bg-okbg text-ok px-4 py-3">{msg}</p>}{!m && !err && <p role="status">{t('Checking sign-in options…')}</p>}
-      {m && (mode === 'in' || mode === 'up') && x.google && <button type="button" className="btn btn-main w-full" onClick={auth.google}>{t('Continue with Google')}</button>}{m && (mode === 'in' || mode === 'up') && x.phone && <button type="button" className="btn w-full" onClick={() => setMode('phone')}>{t('Use a phone number')}</button>}{m && (mode === 'in' || mode === 'up') && x.google && x.email && <p className="flex items-center gap-3 text-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t('or use your email')}</p>}
       {m && (x.email || mode === 'phone' || mode === 'code') && <form onSubmit={run} className="space-y-4">
         {(mode === 'in' || mode === 'up' || mode === 'reset') && <label className="block">{t('Email')}<input className="field mt-1" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>}
         {(mode === 'in' || mode === 'up') && <PasswordField key={mode} id="password" label={t('Password')} isNew={mode === 'up'} hint={mode === 'up' ? t('At least 8 characters') : undefined} value={pw} set={setPw} />}
         {mode === 'phone' && <label className="block">{t('Phone number with country code')}<input className="field mt-1" type="tel" required autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>}{mode === 'code' && <label className="block">Code sent to {phone}<input className="field mt-1" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} /></label>}
-        <button className={`btn w-full ${x.google && (mode === 'in' || mode === 'up') ? '' : 'btn-main'}`} disabled={busy}>{t(busy ? 'Please wait…' : { in: 'Sign in', up: 'Create account', reset: 'Send reset link', phone: 'Send code', code: 'Confirm code' }[mode])}</button></form>}
-      {m && <div className="flex flex-wrap gap-x-5">{mode !== 'in' && <button type="button" className="a min-h-11" onClick={() => setMode('in')}>{t('Sign in instead')}</button>}{mode === 'in' && !m.disable_signup && <button type="button" className="a min-h-11" onClick={() => setMode('up')}>{t('Create an account')}</button>}{mode === 'in' && x.email && <button type="button" className="a min-h-11" onClick={() => setMode('reset')}>{t('Forgot password')}</button>}</div>}
-      {m && (!x.google || !x.phone) && <p className="text-soft">{t('Coming soon')}: {[!x.google && t('Google sign-in'), !x.phone && t('phone code sign-in')].filter(Boolean).join(', ')}</p>}</div>
-    <Device /></div>;
+        <button className="btn btn-main w-full" disabled={busy}>{t(busy ? 'Please wait…' : { in: 'Sign in', up: 'Create account', reset: 'Send reset link', phone: 'Send code', code: 'Confirm code' }[mode])}</button></form>}
+      {m && (mode === 'in' || mode === 'up') && (x.google || x.phone) && <>{x.email && <p className="flex items-center gap-3 text-soft before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t('or')}</p>}
+        {x.google && <button type="button" className="btn w-full" onClick={() => { if (welcome) try { sessionStorage.setItem('bb.next', '/'); } catch { /* ignore */ } auth.google(); }}>{t('Continue with Google')}</button>}{x.phone && <button type="button" className="btn w-full" onClick={() => setMode('phone')}>{t('Use a phone number')}</button>}</>}
+      {m && <div className="flex flex-wrap justify-center gap-x-6">{mode !== 'in' && <button type="button" className="a min-h-11" onClick={() => setMode('in')}>{t('Sign in instead')}</button>}{mode === 'in' && !m.disable_signup && <button type="button" className="a min-h-11" onClick={() => setMode('up')}>{t('Create an account')}</button>}{mode === 'in' && x.email && <button type="button" className="a min-h-11" onClick={() => setMode('reset')}>{t('Forgot password')}</button>}</div>}
+      {m && !welcome && (!x.google || !x.phone) && <p className="text-soft text-center text-sm">{t('Coming soon')}: {[!x.google && t('Google sign-in'), !x.phone && t('phone code sign-in')].filter(Boolean).join(', ')}</p>}</div>
+    {!welcome && <Device />}</div>;
 }
 function Device() {
   const p = useProgress(); const [sure, setSure] = useState(false); const n = Object.values(p.items).reduce((a, x) => a + Object.keys(x).length, 0) + p.results.length;

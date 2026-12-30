@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { startAuth, useUser } from '@/lib/store';
 import { db } from '@/lib/supabase';
 import { startLang, t, useLang } from '@/lib/lang';
+import { Welcome } from './Welcome';
 import { LanguageSelect, LanguageTabs } from './Language';
 import { Icon } from './icons';
 
@@ -23,7 +24,7 @@ const Brand = () => <Link href="/" className="flex items-center gap-2.5 font-bol
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? '/';
   const user = useUser(); const lang = useLang();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(false); const [greet, setGreet] = useState(false);
   const [notes, setNotes] = useState<{ id: string; body: string }[]>([]);
   const menu = useRef<HTMLDialogElement>(null);
   useEffect(() => { startLang(); startAuth(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
@@ -38,8 +39,8 @@ export function Shell({ children }: { children: ReactNode }) {
           className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{t(label)}</Link></li>))}</ul>
     </nav>);
   const exam = path.startsWith('/mock-tests/take');
-  return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
+  return (<>{path === '/' && <Welcome setOpen={setGreet} />}
+    <div inert={greet} className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn">{t('Skip to content')}</a>
       <aside className="noprint hidden lg:flex flex-col gap-5 sticky top-0 h-dvh overflow-y-auto border-r border-line p-4">
         <div className="pt-1 px-1"><Brand /></div>{list}
@@ -57,7 +58,7 @@ export function Shell({ children }: { children: ReactNode }) {
         </header>
         {notes.length > 0 && !exam && <div className="noprint bg-sunk px-4 py-2 lg:px-8" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
         <main id="main" key={lang} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
-        <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl">{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="text-ink text-lg font-semibold tracking-[-.022em] [font-family:-apple-system,BlinkMacSystemFont,'Segoe_UI',Roboto,sans-serif]">naveenkonduru</span><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></div></footer>
+        <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl">{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="wordmark text-ink text-lg">naveenkonduru</span><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></div></footer>
       </div>
       {!exam && <nav aria-label="Quick" className="noprint lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">
         {BOTTOM.map(([href, label, icon]) => { const here = href === '/course/' ? course : on(href); return <Link key={href} href={href} aria-current={here ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 h-15 text-sm ${here ? 'font-semibold border-t-3 border-tangedu' : 'text-soft border-t-3 border-transparent'}`}><Icon n={icon} />{t(label)}</Link>; })}
@@ -66,5 +67,5 @@ export function Shell({ children }: { children: ReactNode }) {
       <dialog ref={menu} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === menu.current) setOpen(false); }} aria-label={t('All tabs')} className="m-0 mt-auto w-full max-w-none max-h-[90dvh] rounded-t-3xl bg-panel text-ink p-4 pb-8 backdrop:bg-black/50">
         <div className="flex justify-between items-center mb-3"><h2>{t('All tabs')}</h2><button type="button" onClick={() => setOpen(false)} aria-label={t('Close')} className="grid place-items-center size-11"><Icon n="close" /></button></div>{open && <><div className="mb-4"><LanguageTabs /></div>{list}</>}
       </dialog>
-    </div>);
+    </div></>);
 }
