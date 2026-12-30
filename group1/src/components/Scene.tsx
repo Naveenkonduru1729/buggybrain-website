@@ -24,5 +24,5 @@ export const Scene = () => (
       <path d="M0 262C110 258 240 262 330 274C240 288 110 292 0 296Z" />
       <path d="M96 268C88 236 112 214 144 216C172 218 186 240 182 268Z" /><path d="M172 270C172 250 190 238 212 242C232 246 240 258 238 271Z" /><path d="M112 220C112 200 130 188 150 192C166 196 170 208 164 220Z" />
     </g>
-    <g fill="none" stroke="var(--shore)" strokeWidth="2.200" strokeLinecap="round">{[[610, 118, 1], [640, 104, .75], [664, 124, .6]].map(([x, y, s]) => <path key={x} transform={`translate(${x} ${y}) scale(${s})`} d="M-13 -4C-8 -9 -3 -7 0 0C3 -7 8 -9 13 -4" />)}</g>
+    <g className="max-sm:hidden" fill="none" stroke="var(--shore)" strokeWidth="2.200" strokeLinecap="round">{[[610, 118, 1], [640, 104, .75], [664, 124, .6]].map(([x, y, s]) => <path key={x} transform={`translate(${x} ${y}) scale(${s})`} d="M-13 -4C-8 -9 -3 -7 0 0C3 -7 8 -9 13 -4" />)}</g>
   </svg>);

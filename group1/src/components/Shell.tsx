@@ -30,9 +30,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const course = on('/course/') || on('/learn/');
   const list = (
     <nav aria-label="Main">
-      <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className="btn btn-main w-full justify-start! mb-3"><Icon n="course" />Group 1 course</Link>
+      <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${course ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="course" className="size-5 text-link" />Group 1 course</Link>
       <ul className="space-y-0.5">{TABS.map(([href, label, icon]) => (
-        <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
+        <li key={href} className={href === '/daily-updates/' || href === '/my-performance/' ? 'mt-3! pt-3 border-t border-line' : ''}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{label}</Link></li>))}</ul>
     </nav>);
   const exam = path.startsWith('/mock-tests/take');

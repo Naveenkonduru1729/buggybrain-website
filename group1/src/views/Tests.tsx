@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Err, Head, Soon } from '@/components/ui';
+import { DailyQuiz } from '@/components/DailyQuiz';
 import { db } from '@/lib/supabase';
 import { addResult, toResult, useProgress, useUser, type Graded } from '@/lib/store';
 
@@ -13,7 +14,7 @@ export function Tests() {
   return <><Head title="Mock Tests" te="మాక్ టెస్టులు">Timed tests marked on our server, with an explanation for every answer. You can start without an account.</Head>
     {err && <Err>{err} <button type="button" className="underline min-h-11" onClick={load}>Try again</button></Err>}{!list && !err && <p role="status">Loading tests…</p>}
     <div className="panel rows">{list?.map((t) => { const best = Math.max(-1, ...p.results.filter((r) => r.slug === t.slug).map((r) => r.score)); return <article key={t.slug} className="p-4 grid gap-3 sm:grid-cols-[1fr_auto] items-center"><div><h2 className="text-lg!">{t.title}</h2><p>{t.description}</p><p className="text-soft">{t.kind}, {t.minutes} minutes, {Number(t.marks_wrong) === 0 ? 'no marks deducted' : `${t.marks_wrong} for each wrong answer`}{best >= 0 && `. Your best: ${best}`}</p></div><Link className="btn btn-main" href={`/mock-tests/take/?test=${t.slug}`}>Start test</Link></article>; })}</div>
-    <section className="mt-8"><h2>Daily quiz and topic practice</h2><p className="mt-1">There is a <Link className="a" href="/#quiz">5-question quiz on Home</Link> every day, and practice questions at the end of <Link className="a" href="/course/">every lesson</Link>.</p></section>
+    <section id="quiz" className="mt-12"><h2>Daily quiz</h2><p className="text-soft mt-1 mb-5">Five new questions every day. There is more practice at the end of <Link className="a" href="/course/">every lesson</Link>.</p><DailyQuiz /></section>
     <Soon title="Weekly, monthly and adaptive tests">Previous papers will also be added, with the Commission’s final keys.</Soon></>;
 }
 type Paper = { test: { slug: string; title: string; minutes: number; marks_correct: number; marks_wrong: number }; attempt: string | null; seconds_left: number; questions: { id: string; subject: string; stem: string; options: string[] }[] };
