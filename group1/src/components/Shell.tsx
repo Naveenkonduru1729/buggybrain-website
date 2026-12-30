@@ -59,9 +59,9 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/account/" aria-label={user ? t('My Account') : t('Sign in')} className="grid place-items-center size-11"><Icon n="user" /></Link>
           </div>
         </header>
-        {!exam && !path.startsWith('/learn') && <Ticker key={lang} />}
+        {!exam && !path.startsWith('/learn') && <Ticker key={`dates-${lang}`} />}
         {notes.length > 0 && !exam && <div className="noprint bg-sunk px-4 py-2 lg:px-8" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
-        <main id="main" key={lang} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
+        <main id="main" key={`page-${lang}`} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
         <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl">{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="wordmark text-ink text-lg">naveenkonduru</span><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></div></footer>
       </div>
       {!exam && <nav aria-label="Quick" className="noprint lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">
