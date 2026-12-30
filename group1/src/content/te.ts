@@ -166,4 +166,6 @@ export const TE: Record<string, string> = {
   'See the source of these counts': 'ఈ లెక్కల మూలం చూడండి',
   'See what the last three Group 1 papers asked most, and how to practise with them.': 'గత మూడు గ్రూప్ 1 పేపర్లలో ఎక్కువగా ఏం అడిగారో, వాటితో ఎలా సాధన చేయాలో చూడండి.',
   'Open previous papers': 'పాత పేపర్లు తెరవండి',
+  'GATE Preparation': 'గేట్ ప్రిపరేషన్',
+  'Prepare for GATE': 'గేట్‌కు సిద్ధం అవ్వండి', 'Computer Science, starting from zero': 'కంప్యూటర్ సైన్స్, మొదటి నుంచి',
 };

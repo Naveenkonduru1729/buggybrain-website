@@ -12,7 +12,7 @@ import { Icon } from './icons';
 
 export const TABS = [
   ['/', 'Home', 'home'], ['/daily-updates/', 'Daily Updates', 'news'], ['/current-affairs/', 'Current Affairs', 'globe'], ['/learn-english/', 'Learn English / Vocabulary', 'word'],
-  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/mock-tests/', 'Mock Tests', 'test'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/account/', 'My Account', 'user'],
+  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/mock-tests/', 'Mock Tests', 'test'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/gate-preparation/', 'GATE Preparation', 'chip'], ['/account/', 'My Account', 'user'],
 ] as const;
 const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Course', 'course'], ['/daily-updates/', 'Updates', 'news'], ['/mock-tests/', 'Tests', 'test']] as const;
 
@@ -41,7 +41,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <li key={href} className={href === '/daily-updates/' || href === '/my-performance/' ? 'mt-3! pt-3 border-t border-line' : ''}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{t(label)}</Link></li>))}</ul>
     </nav>);
-  const exam = path.startsWith('/mock-tests/take');
+  const exam = path.startsWith('/mock-tests/take'); const gate = path.startsWith('/gate-preparation');
   return (<>{path === '/' && <Welcome setOpen={setGreet} />}
     <div inert={greet} className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn">{t('Skip to content')}</a>
@@ -59,10 +59,10 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/account/" aria-label={user ? t('My Account') : t('Sign in')} className="grid place-items-center size-11"><Icon n="user" /></Link>
           </div>
         </header>
-        {!exam && !path.startsWith('/learn') && <Ticker key={`dates-${lang}`} />}
+        {!exam && !gate && !path.startsWith('/learn') && <Ticker key={`dates-${lang}`} />}
         {notes.length > 0 && !exam && <div className="noprint bg-sunk px-4 py-2 lg:px-8" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
         <main id="main" key={`page-${lang}`} className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
-        <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl">{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="wordmark text-ink text-lg">naveenkonduru</span><span className="flex flex-wrap gap-x-6"><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/privacy/">{t('Privacy policy')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/terms/">{t('Terms of use')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></span></div></footer>
+        <footer className="noprint border-t border-line text-soft text-sm px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl" hidden={gate}>{t('BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the official notification.')} <Link className="a" href="/group-1/">{t('Group 1 Information')}</Link></p><div className="mt-5 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-x-6"><span lang="en" className="wordmark text-ink text-lg">naveenkonduru</span><span className="flex flex-wrap gap-x-6"><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/privacy/">{t('Privacy policy')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/terms/">{t('Terms of use')}</Link><Link className="inline-flex items-center min-h-11 text-soft hover:text-ink hover:underline underline-offset-4" href="/feedback/">{t('Feedback and reports')}</Link></span></div></footer>
       </div>
       {!exam && <nav aria-label="Quick" className="noprint lg:hidden fixed bottom-0 inset-x-0 z-20 grid grid-cols-5 border-t border-line bg-panel pb-[env(safe-area-inset-bottom)]">
         {BOTTOM.map(([href, label, icon]) => { const here = href === '/course/' ? course : on(href); return <Link key={href} href={href} aria-current={here ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 h-15 text-sm ${here ? 'font-semibold border-t-3 border-tangedu' : 'text-soft border-t-3 border-transparent'}`}><Icon n={icon} />{t(label)}</Link>; })}

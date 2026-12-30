@@ -1,0 +1,22 @@
+/* Colours for the GATE pages only. :has() keeps them away from every other page. */
+:root:has(.gate) {
+  --bg: #f2f6fa; --panel: #ffffff; --sunk: #e4edf4; --ink: #0d1321; --soft: #45566b; --line: #cfdbe6; --main: #006c85; --on-main: #ffffff; --link: #006c85;
+  --tangedu: #6d3fe0; --on-tangedu: #ffffff; --ok: #14663a; --ok-bg: #dcf3e5; --bad: #a3262a; --bad-bg: #fbe5e5; --review: #6d3fe0;
+}
+:root[data-theme=dark]:has(.gate) {
+  --bg: #0d1321; --panel: #141c2e; --sunk: #1d2840; --ink: #f1f5f9; --soft: #a3b2c6; --line: #2a3853; --main: #00d4ff; --on-main: #070b14; --link: #4fdfff;
+  --tangedu: #a78bfa; --on-tangedu: #070b14; --ok: #5fdc8f; --ok-bg: #12331f; --bad: #ff9d9d; --bad-bg: #40191d; --review: #a78bfa;
+}
+@layer components {
+  .gate pre, .gate code { font-family: ui-monospace, "Cascadia Mono", Consolas, "Roboto Mono", monospace; }
+  .gate pre { font-size: .98rem; line-height: 1.75; overflow-x: auto; background: var(--sunk); border-radius: 12px; padding: .85rem 1rem; }
+  .gate .prose { max-width: 65ch; }
+  .gate .prose > * + *:not(li) { margin-top: .85rem; }
+  .gate .row-on { background: color-mix(in srgb, var(--main) 16%, transparent); box-shadow: inset 3px 0 0 var(--main); }
+  .route { position: relative; padding-left: 2.5rem; }
+  .route::before { content: ""; position: absolute; left: .6875rem; top: 1.6rem; bottom: -1.6rem; width: 2px; background: var(--line); }
+  .route:last-child::before { display: none; }
+  .route > .stop { position: absolute; left: 0; top: .9rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid var(--soft); background: var(--bg); }
+  .route > .stop.on { border-color: var(--main); background: var(--main); box-shadow: 0 0 0 5px color-mix(in srgb, var(--main) 22%, transparent); }
+}
+[data-preview] .no-preview { display: none; }

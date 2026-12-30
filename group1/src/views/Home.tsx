@@ -13,6 +13,7 @@ const DOORS = [
   ['/mock-tests/', 'test', 'Practise tests', 'A morning and an evening test every day'],
   ['/daily-updates/', 'news', 'Read the news', 'Only what matters for the exam'],
   ['/learn-english/', 'word', 'Learn English', 'Short lessons you can answer aloud'],
+  ['/gate-preparation/', 'chip', 'Prepare for GATE', 'Computer Science, starting from zero'],
 ] as const;
 
 /* One thing to do first, then four ways in. Everything else lives in its own tab. */
