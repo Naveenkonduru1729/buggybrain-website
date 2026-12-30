@@ -32,4 +32,10 @@ export const OUTLINE = [
   { slug: 'traversal', title: 'Graph traversal: BFS, DFS and their uses', minutes: 50 },
   { slug: 'mst', title: 'Minimum spanning trees', minutes: 45 },
   { slug: 'shortestpaths', title: 'Shortest paths', minutes: 50 },
+  { slug: 'boolean', title: 'Boolean algebra: sums with 0 and 1', minutes: 45 },
+  { slug: 'minimise', title: 'Making formulas small', minutes: 50 },
+  { slug: 'combinational', title: 'Combinational circuits', minutes: 50 },
+  { slug: 'sequential', title: 'Sequential circuits: gates that remember', minutes: 55 },
+  { slug: 'numbers', title: 'How numbers are written in bits', minutes: 55 },
+  { slug: 'arithmetic', title: 'Computer arithmetic', minutes: 50 },
 ];
