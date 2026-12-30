@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { EnglishOnly, Err, Head, Soon } from '@/components/ui';
+import { EnglishOnly, Err, Head, Report, Soon } from '@/components/ui';
 import { DailyQuiz } from '@/components/DailyQuiz';
 import { db } from '@/lib/supabase';
 import { t } from '@/lib/lang';
@@ -63,6 +63,6 @@ function ResultView({ g, title, earlier, again }: { g: Graded; title: string; ea
     <dl className="panel grid grid-cols-2 sm:grid-cols-5">{[['Correct', g.correct], ['Incorrect', g.incorrect], ['Not attempted', g.unattempted], ['Accuracy', acc === null ? t('None yet') : `${acc}%`], ['Time taken', clock(g.seconds ?? 0)]].map(([k, v]) => <div key={k} className="p-4"><dt className="text-soft">{t(String(k))}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
     <h2 className="mt-8 mb-2">{t('By subject')}</h2><Bars rows={subj.map((s) => { const x = g.items.filter((i) => i.subject === s); return [s, x.filter((i) => i.chosen === i.correct).length, x.length]; })} />
     <div className="flex flex-wrap gap-3 mt-6"><button type="button" className="btn btn-main" onClick={again}>{t('Take it again')}</button><Link className="btn" href="/my-performance/">{t('My performance')}</Link></div>
-    <h2 className="mt-10 mb-3">{t('Solutions')}</h2><ol className="space-y-7">{g.items.map((i, k) => <li key={i.id}><p className="font-semibold">{k + 1}. {i.stem}</p><p className={i.chosen === null ? 'text-soft' : i.chosen === i.correct ? 'text-ok' : 'text-bad'}>{i.chosen === null ? t('You did not answer this.') : `${t(i.chosen === i.correct ? 'Correct' : 'Your answer')}: ${i.options[i.chosen]}`}</p>{i.chosen !== i.correct && <p className="text-ok font-semibold">{t('Right answer')}: {i.options[i.correct]}</p>}<p className="mt-1">{i.explanation}</p><p className="text-soft text-[.95rem]">{i.topic}, {t(i.difficulty)}. {t('Reference')}: {i.reference}</p></li>)}</ol></>;
+    <h2 className="mt-10 mb-3">{t('Solutions')}</h2><ol className="space-y-7">{g.items.map((i, k) => <li key={i.id}><p className="font-semibold">{k + 1}. {i.stem}</p><p className={i.chosen === null ? 'text-soft' : i.chosen === i.correct ? 'text-ok' : 'text-bad'}>{i.chosen === null ? t('You did not answer this.') : `${t(i.chosen === i.correct ? 'Correct' : 'Your answer')}: ${i.options[i.chosen]}`}</p>{i.chosen !== i.correct && <p className="text-ok font-semibold">{t('Right answer')}: {i.options[i.correct]}</p>}<p className="mt-1">{i.explanation}</p><p className="text-soft text-[.95rem]">{i.topic}, {t(i.difficulty)}. {t('Reference')}: {i.reference}</p><Report about={`Question: ${i.stem}`} /></li>)}</ol></>;
 }
 export const Bars = ({ rows }: { rows: [string, number, number][] }) => <dl className="space-y-3">{rows.map(([s, c, n]) => <div key={s} className="grid grid-cols-[1fr_auto] gap-x-4"><dt>{t(s)}</dt><dd className="tabular-nums text-soft">{t('{a} of {b} correct', { a: c, b: n })}</dd><div aria-hidden="true" className="col-span-2 h-2 rounded-full bg-sunk overflow-hidden"><div className="h-full bg-link" style={{ width: `${(c / n) * 100}%` }} /></div></div>)}</dl>;

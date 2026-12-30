@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArticleRow, Chips, EnglishOnly, Err, Head, Quiz, ReadBar, Save, Soon, TextSize } from '@/components/ui';
+import { ArticleRow, Chips, EnglishOnly, Err, Head, Quiz, ReadBar, Report, Save, Soon, TextSize } from '@/components/ui';
 import { CATEGORIES, type Article } from '@/content/news';
 import { lessonBySlug } from '@/content/lessons';
 import { useArticles } from '@/lib/articles';
@@ -52,7 +52,7 @@ export function ArticleBody({ a }: { a: Article }) {
   return <article className="max-w-[43rem] mx-auto"><ReadBar /><Link className="a" href="/current-affairs/">{t('Current Affairs')}</Link><div className="h-3" /><h1>{t(a.title)}</h1><p className="text-soft mt-2">{longDate(a.date)}, {t(a.region)}, {t(a.category)}</p><div className="mt-4"><TextSize /></div>
     <div className="reading space-y-[1.8em] mt-6"><p>{t(a.summary)}</p><EnglishOnly what="The details below are in English for now." /><Sec head="What it means" c={a.explanation} /><Sec head="Background" c={a.background} />{a.facts.length > 0 && <section><h2 className="mb-2">{t('Revise these')}</h2><ul className="rounded-2xl bg-sunk p-5 pl-10 list-disc">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></section>}<Sec head="In the exam" c={a.exam} /><Sec head="Syllabus link" c={a.syllabus} />
       {a.lesson && <p>{t('Related lesson')}: <Link className="a" href={`/learn/${a.lesson}/`}>{nameOf(lessonBySlug(a.lesson)!)}</Link></p>}{a.mcqs && <section><h2 className="mb-3">{t('Check yourself')}</h2><div className="font-sans text-base"><Quiz items={a.mcqs} tag="aq" /></div></section>}
-      <section className="border-t border-line pt-4 font-sans text-base"><h2>{t('Source')}</h2><p><a className="a" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>{t(a.official ? ', an official source' : ', a news report. Look for the official document before quoting it.')}</p>{a.checked && <p className="text-soft">{t('Checked on {d}', { d: longDate(a.checked) })}</p>}<Save kind="bookmark" id={`news:${a.slug}`} /></section></div></article>;
+      <section className="border-t border-line pt-4 font-sans text-base"><h2>{t('Source')}</h2><p><a className="a" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>{t(a.official ? ', an official source' : ', a news report. Look for the official document before quoting it.')}</p>{a.checked && <p className="text-soft">{t('Checked on {d}', { d: longDate(a.checked) })}</p>}<div className="flex flex-wrap gap-x-5"><Save kind="bookmark" id={`news:${a.slug}`} /><Report about={`Article: ${a.title}`} /></div></section></div></article>;
 }
 export function ShippedArticle({ slug }: { slug: string }) { const a = useArticles().find((x) => x.slug === slug); return a ? <ArticleBody a={a} /> : null; }
 export function LiveArticle() {

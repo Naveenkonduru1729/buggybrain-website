@@ -15,6 +15,7 @@ export const ReadBar = () => <div className="readbar noprint" aria-hidden="true"
 export const Soon = ({ title, children }: { title: string; children: ReactNode }) => <section className="border border-dashed border-soft/60 rounded-2xl p-4 mt-8"><h2>{t(title)} <span className="ml-1 text-base font-medium text-soft">{t('Coming soon')}</span></h2><p className="text-soft mt-1 max-w-[65ch]">{children}</p></section>;
 /** Shown only in Telugu, where the text below has no Telugu version yet. */
 export const EnglishOnly = ({ what }: { what: string }) => isTe() ? <p className="text-soft text-[.95rem]">{t(what)}</p> : null;
+export const Report = ({ about }: { about: string }) => <Link className="a inline-flex items-center min-h-11 noprint" href={`/feedback/?about=${encodeURIComponent(about.slice(0, 280))}`}>{t('Report a mistake')}</Link>;
 export const Err = ({ children }: { children: ReactNode }) => <p role="alert" className="rounded-lg bg-badbg text-bad px-4 py-3">{children}</p>;
 export function Save({ kind, id, label = 'Save', on = 'Saved' }: { kind: Kind; id: string; label?: string; on?: string }) {
   const has = !!useProgress().items[kind][id];

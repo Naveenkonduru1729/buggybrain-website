@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { Head, Quiz, ReadBar, Save, TextSize } from '@/components/ui';
+import { Head, Quiz, ReadBar, Report, Save, TextSize } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { LESSONS, lessonBySlug } from '@/content/lessons';
 import { PAPERS, lessonsIn, paperBySlug, unitCount } from '@/content/syllabus';
@@ -42,7 +42,7 @@ export function LessonView({ slug }: { slug: string }) {
     {te ? <section lang="te" className="reading"><p>{l.teSummary}</p><p className="font-sans text-soft mt-4 text-[.95rem]">{t('This is a short Telugu summary and has not yet been checked by a Telugu editor. The full lesson is in English.')}</p></section>
       : <div className="reading space-y-[2.2em]">{parts.map(([t, body]) => <section key={t}><h2 className="mb-2">{t}</h2>{body}</section>)}</div>}
     <section className="mt-10"><h2 className="mb-4">{t('Practice questions')}</h2><Quiz items={l.mcqs} tag="lq" /></section>
-    <section className="mt-10"><h2 className="mb-2">{t('Sources')}</h2><List items={l.refs} /><p className="text-soft mt-2 text-[.95rem]">{t('Written with AI help and awaiting review by a subject expert. If you find an error, trust the source.')}</p></section>
+    <section className="mt-10"><h2 className="mb-2">{t('Sources')}</h2><List items={l.refs} /><p className="text-soft mt-2 text-[.95rem]">{t('Written with AI help and awaiting review by a subject expert. If you find an error, trust the source.')}</p><Report about={`Lesson: ${l.title}`} /></section>
     <div className="noprint mt-8 flex flex-wrap gap-3"><button type="button" className={`btn ${done ? '' : 'btn-main'}`} onClick={() => done ? drop('lesson', slug) : put('lesson', slug)}>{t(done ? 'Finished. Mark as not finished' : 'Mark lesson as finished')}</button><Link className="btn" href={`/learn/${next.slug}/`}>{t('Next')}: {nameOf(next)}</Link></div>
   </article>;
 }
