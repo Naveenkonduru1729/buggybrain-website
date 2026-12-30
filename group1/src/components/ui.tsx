@@ -7,8 +7,11 @@ import type { Article } from '@/content/news';
 import type { Mcq } from '@/content/lessons';
 import { Icon } from './icons';
 
-export const Head = ({ title, te, children }: { title: string; te?: string; children?: ReactNode }) => <header className="mb-6"><h1>{title}</h1>{te && <p lang="te" className="text-xl text-soft mt-1">{te}</p>}{children && <div className="text-soft mt-2 max-w-[65ch]">{children}</div>}</header>;
-export const Soon = ({ title, children }: { title: string; children: ReactNode }) => <section className="border border-dashed border-soft rounded-[10px] p-4 mt-8"><h2>{title} <span className="ml-1 text-base font-medium text-soft">Coming soon</span></h2><p className="text-soft mt-1 max-w-[65ch]">{children}</p></section>;
+export const Head = ({ title, te, children }: { title: string; te?: string; children?: ReactNode }) => <header className="mb-8"><h1>{title}</h1>{te && <p lang="te" className="text-xl text-soft mt-1">{te}</p>}{children && <div className="text-soft mt-2 max-w-[65ch]">{children}</div>}</header>;
+const step = (by: number) => { const el = document.documentElement; const n = String(Math.min(4, Math.max(0, Number(el.dataset.read ?? 1) + by))); el.dataset.read = n; try { localStorage.setItem('bb.read', n); } catch { /* ignore */ } };
+export const TextSize = () => <div role="group" aria-label="Text size" className="noprint flex rounded-full border border-line bg-panel"><button type="button" aria-label="Smaller text" onClick={() => step(-1)} className="size-11 text-base">A</button><button type="button" aria-label="Larger text" onClick={() => step(1)} className="size-11 text-2xl leading-none">A</button></div>;
+export const ReadBar = () => <div className="readbar noprint" aria-hidden="true" />;
+export const Soon = ({ title, children }: { title: string; children: ReactNode }) => <section className="border border-dashed border-soft/60 rounded-2xl p-4 mt-8"><h2>{title} <span className="ml-1 text-base font-medium text-soft">Coming soon</span></h2><p className="text-soft mt-1 max-w-[65ch]">{children}</p></section>;
 export const Err = ({ children }: { children: ReactNode }) => <p role="alert" className="rounded-lg bg-badbg text-bad px-4 py-3">{children}</p>;
 export function Save({ kind, id, label = 'Save', on = 'Saved' }: { kind: Kind; id: string; label?: string; on?: string }) {
   const has = !!useProgress().items[kind][id];
@@ -34,7 +37,7 @@ export function Quiz({ items, onDone, tag = 'q' }: { items: Mcq[]; onDone?: (rig
   return <div className="space-y-7">{items.map((m, i) => <fieldset key={m.q}>
     <legend className="font-semibold mb-2">{i + 1}. {m.q}</legend>
     <div className="grid gap-2 sm:grid-cols-2">{m.o.map((o, k) => { const shown = i in picked; const good = shown && k === m.a; const bad = shown && picked[i] === k && k !== m.a;
-      return <button key={o} type="button" id={`${tag}-${i}-${k}`} disabled={shown && !good && !bad} aria-pressed={picked[i] === k} onClick={() => pick(i, k)} className={`text-left rounded-lg border px-3.5 py-2.5 min-h-11 flex gap-2.5 ${good ? 'bg-okbg border-ok text-ok font-semibold' : bad ? 'bg-badbg border-bad text-bad' : 'border-line hover:border-soft bg-panel'}`}><span aria-hidden="true">{'ABCD'[k]}</span><span>{o}{good && <span className="sr-only"> (correct answer)</span>}{bad && <span className="sr-only"> (your answer, incorrect)</span>}</span></button>; })}</div>
+      return <button key={o} type="button" id={`${tag}-${i}-${k}`} disabled={shown && !good && !bad} aria-pressed={picked[i] === k} onClick={() => pick(i, k)} className={`text-left rounded-xl border px-3.5 py-2.5 min-h-11 flex gap-2.5 ${good ? 'bg-okbg border-ok text-ok font-semibold' : bad ? 'bg-badbg border-bad text-bad' : 'border-line hover:border-soft bg-panel'}`}><span aria-hidden="true">{'ABCD'[k]}</span><span>{o}{good && <span className="sr-only"> (correct answer)</span>}{bad && <span className="sr-only"> (your answer, incorrect)</span>}</span></button>; })}</div>
     {i in picked && <p className="mt-2 text-soft" role="status"><strong className="text-ink">{picked[i] === m.a ? 'Correct.' : `Not quite. The answer is ${m.o[m.a]}.`}</strong> {m.why}</p>}
   </fieldset>)}{done && <p className="font-semibold" role="status">You got {right} of {items.length}. <button type="button" className="a font-normal min-h-11" onClick={() => setPicked({})}>Try again</button></p>}</div>;
 }

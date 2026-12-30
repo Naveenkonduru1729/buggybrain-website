@@ -1,45 +1,64 @@
 @import "tailwindcss";
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-/* Colours come from the State's own emblems: tangedu (yellow flower) and palapitta (Indian roller blue) on navy. */
+/* A still village tank: lake teal and mist by day, deep blue by night. Tangedu yellow is kept for progress and small marks. */
 :root {
-  --bg: #f3f6fa; --panel: #ffffff; --sunk: #e6ecf4; --ink: #14233b; --soft: #4a5a72; --line: #cdd7e4;
-  --tangedu: #f4b82e; --on-tangedu: #14233b; --link: #17608f; --ok: #146c43; --ok-bg: #dff3e7; --bad: #a92d25; --bad-bg: #fbe5e2; --review: #6f3fa0;
+  --bg: #eff5f4; --panel: #fbfdfd; --sunk: #e1ecea; --ink: #1c3236; --soft: #48605f; --line: #d3e1df;
+  --main: #1f6470; --on-main: #f5fbfa; --water: #a9d3d3;
+  --tangedu: #e9b43c; --on-tangedu: #1c3236; --link: #1f6470; --ok: #1c6a47; --ok-bg: #dcf0e5; --bad: #a13a31; --bad-bg: #f8e6e3; --review: #6a4596;
+  --sky-1: #cfe5ec; --sky-2: #f6ecd9; --orb: #f3c25a; --hill-1: #a5c5cb; --hill-2: #7fabb0; --lake-1: #b4d6d8; --shore: #35606a;
 }
 [data-theme=dark] {
-  --bg: #0f1a2c; --panel: #17243a; --sunk: #1f2f49; --ink: #edf2f9; --soft: #aebcd0; --line: #30435f;
-  --tangedu: #f4b82e; --on-tangedu: #14233b; --link: #7cc3ee; --ok: #7fdcaa; --ok-bg: #15392c; --bad: #ffa79f; --bad-bg: #47211f; --review: #c9a3f0;
+  --bg: #121d2b; --panel: #192637; --sunk: #213247; --ink: #dee7ea; --soft: #a6b6c1; --line: #2a3c52;
+  --main: #93cfd1; --on-main: #11202b; --water: #2c5c6c;
+  --tangedu: #e9c06a; --on-tangedu: #1c2a33; --link: #93cfd1; --ok: #8bd6ae; --ok-bg: #183a30; --bad: #f3aba3; --bad-bg: #432526; --review: #c6a9ea;
+  --sky-1: #14223a; --sky-2: #2b4a60; --orb: #f2e6c4; --hill-1: #22394f; --hill-2: #1b2f43; --lake-1: #274659; --shore: #0c1622;
 }
 @theme inline {
   --color-bg: var(--bg); --color-panel: var(--panel); --color-sunk: var(--sunk); --color-ink: var(--ink); --color-soft: var(--soft); --color-line: var(--line);
-  --color-tangedu: var(--tangedu); --color-ontangedu: var(--on-tangedu); --color-link: var(--link); --color-ok: var(--ok); --color-okbg: var(--ok-bg); --color-bad: var(--bad); --color-badbg: var(--bad-bg); --color-review: var(--review);
+  --color-main: var(--main); --color-water: var(--water); --color-tangedu: var(--tangedu); --color-ontangedu: var(--on-tangedu); --color-link: var(--link); --color-ok: var(--ok); --color-okbg: var(--ok-bg); --color-bad: var(--bad); --color-badbg: var(--bad-bg); --color-review: var(--review);
   --font-sans: "Anek Telugu", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-read: "Literata", "Noto Serif Telugu", Georgia, serif;
 }
 @layer base {
   html { color-scheme: light; scroll-padding-top: 5rem; }
   html[data-theme=dark] { color-scheme: dark; }
-  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.6; -webkit-text-size-adjust: 100%; }
-  h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
-  h2 { font-size: 1.375rem; line-height: 1.3; font-weight: 650; }
-  h3 { font-size: 1.0625rem; line-height: 1.4; font-weight: 650; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--font-sans); font-size: 1.0625rem; line-height: 1.65; -webkit-text-size-adjust: 100%; }
+  h1 { font-family: var(--font-read); font-size: clamp(1.75rem, 1.35rem + 1.6vw, 2.5rem); line-height: 1.22; font-weight: 500; letter-spacing: -.01em; text-wrap: balance; }
+  h2 { font-family: var(--font-read); font-size: 1.4375rem; line-height: 1.35; font-weight: 500; }
+  h3 { font-size: 1.0625rem; line-height: 1.4; font-weight: 600; }
   :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; border-radius: 4px; }
   button, [role=button], summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; opacity: .55; }
 }
 @layer components {
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .4rem 1.1rem; border-radius: 8px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .4rem 1.1rem; border-radius: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
   .btn:hover { border-color: var(--soft); }
-  .btn-main { background: var(--tangedu); border-color: var(--tangedu); color: var(--on-tangedu); }
-  .btn-main:hover { filter: brightness(1.06); border-color: var(--tangedu); }
+  .btn-main { background: var(--main); border-color: var(--main); color: var(--on-main); }
+  .btn-main:hover { filter: brightness(1.08); border-color: var(--main); }
   .chip { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .2rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; font-size: .95rem; }
-  .chip[aria-pressed=true], .chip[aria-current=true] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-  .field { width: 100%; min-height: 2.75rem; padding: .5rem .8rem; border-radius: 8px; border: 1px solid var(--soft); background: var(--panel); color: var(--ink); font: inherit; }
+  .chip[aria-pressed=true], .chip[aria-current=true] { background: var(--main); color: var(--on-main); border-color: var(--main); }
+  .field { width: 100%; min-height: 2.75rem; padding: .5rem .9rem; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--soft) 75%, var(--panel)); background: var(--panel); color: var(--ink); font: inherit; }
   .a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .rows > * + * { border-top: 1px solid var(--line); }
   .table { width: 100%; border-collapse: collapse; }
   .table th, .table td { text-align: left; vertical-align: top; padding: .6rem .8rem; border-bottom: 1px solid var(--line); }
   .table th { font-weight: 600; background: var(--sunk); }
 }
+/* Long reading: a book face, roomy lines, and a size the reader can change. */
+@layer components {
+  .reading { font-family: var(--font-read); font-size: calc(1.15rem * var(--read, 1)); line-height: 1.8; }
+  .reading h2 { font-size: 1.22em; }
+  .reading :lang(te) { line-height: 2; }
+  [data-read="0"] { --read: .9; } [data-read="2"] { --read: 1.15; } [data-read="3"] { --read: 1.3; } [data-read="4"] { --read: 1.5; }
+  .readbar { display: none; }
+}
+@supports (animation-timeline: scroll()) {
+  .readbar { display: block; position: sticky; top: 3.5rem; z-index: 10; height: 3px; margin-bottom: -3px; border-radius: 3px; background: var(--tangedu); transform-origin: 0 50%; animation: readbar linear both; animation-timeline: scroll(root); }
+  @media (min-width: 64rem) { .readbar { top: 0; } }
+  @media (prefers-reduced-motion: reduce) { .readbar { display: none; } }
+}
+@keyframes readbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media print { .noprint { display: none !important; } body { background: #fff; color: #000; font-size: 11pt; } .panel { border: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { ArticleRow, Chips, Err, Head, Quiz, Save, Soon } from '@/components/ui';
+import { ArticleRow, Chips, Err, Head, Quiz, ReadBar, Save, Soon, TextSize } from '@/components/ui';
 import { CATEGORIES, type Article } from '@/content/news';
 import { lessonBySlug } from '@/content/lessons';
 import { useArticles } from '@/lib/articles';
@@ -24,7 +24,7 @@ export function DailyUpdates() {
     {today && all[0].date < today && <p className="mb-5 rounded-lg bg-sunk px-4 py-3">Nothing has been published for today yet. The newest item is from {longDate(all[0].date)}.</p>}
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]"><div className="order-2 lg:order-1 min-w-0">
       {day && <p className="mb-3">Showing {longDate(day)}. <button type="button" className="a min-h-11" onClick={() => setDay('')}>Show all dates</button></p>}
-      {groups.map((d) => <section key={d} className="mb-6"><h2 className="border-b-2 border-ink pb-1 mb-4">{longDate(d)}</h2><div className="rows">{list.filter((a) => a.date === d).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}
+      {groups.map((d) => <section key={d} className="mb-6"><h2 className="border-b border-line pb-2 mb-4">{longDate(d)}</h2><div className="rows">{list.filter((a) => a.date === d).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}
       {!list.length && <p className="panel p-5">No updates match. Clear the search or choose another category.</p>}
     </div><div className="order-1 lg:order-2 space-y-4"><input type="search" className="field" placeholder="Search updates" aria-label="Search updates" value={q} onChange={(e) => setQ(e.target.value)} />
       <select className="field" aria-label="Category" value={cat} onChange={(e) => setCat(e.target.value)}>{['All categories', ...CATEGORIES].map((c) => <option key={c}>{c}</option>)}</select>
@@ -41,17 +41,17 @@ export function CurrentAffairs() {
   const groups = [...new Set(list.map(key))]; const month = today?.slice(0, 7) ?? '2026-12'; const pack = all.filter((a) => a.date.startsWith(month));
   return <><Head title="Current Affairs" te="వర్తమాన వ్యవహారాలు">Each article explains the event, its background and where it fits in the Group 1 syllabus.</Head>
     <div className="noprint space-y-3 mb-7"><Chips label="Period" options={PERIODS} value={period} set={setPeriod} /><Chips label="Topic" options={TOPICS} value={topic} set={setTopic} /></div>
-    <div className="noprint">{groups.map((g) => <section key={g} className="mb-7"><h2 className="border-b-2 border-ink pb-1 mb-4">{g}</h2><div className="rows">{list.filter((a) => key(a) === g).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}{!list.length && <p className="panel p-5">No verified articles on this topic yet. Choose another topic.</p>}</div>
+    <div className="noprint">{groups.map((g) => <section key={g} className="mb-7"><h2 className="border-b border-line pb-2 mb-4">{g}</h2><div className="rows">{list.filter((a) => key(a) === g).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}{!list.length && <p className="panel p-5">No verified articles on this topic yet. Choose another topic.</p>}</div>
     <section className="mt-10"><div className="flex flex-wrap justify-between items-center gap-3 mb-3"><h2>{monthName(month)} revision sheet</h2>{pack.length > 0 && <button type="button" className="btn noprint" onClick={() => window.print()}>Print or save as PDF</button>}</div>
       {pack.length ? <div className="panel rows">{pack.map((a) => <div key={a.slug} className="p-4"><h3>{a.title}</h3><p className="text-soft">{longDate(a.date)}</p><ul className="list-disc pl-5 mt-1">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></div>)}</div> : <p className="text-soft">The sheet fills as articles are approved this month.</p>}</section></>;
 }
 const Sec = ({ t, c }: { t: string; c: string }) => c ? <section><h2 className="mb-1">{t}</h2><p>{c}</p></section> : null;
 export function ArticleBody({ a }: { a: Article }) {
   useEffect(() => { put('read', a.slug); }, [a.slug]);
-  return <article className="max-w-[72ch]"><Link className="a" href="/current-affairs/">Current Affairs</Link><div className="h-3" /><h1>{a.title}</h1><p className="text-soft mt-2">{longDate(a.date)}, {a.region}, {a.category}</p><p className="text-lg mt-4">{a.summary}</p>
-    <div className="space-y-7 mt-7"><Sec t="What it means" c={a.explanation} /><Sec t="Background" c={a.background} />{a.facts.length > 0 && <section><h2 className="mb-2">Revise these</h2><ul className="rounded-[10px] bg-sunk p-4 pl-9 list-disc">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></section>}<Sec t="In the exam" c={a.exam} /><Sec t="Syllabus link" c={a.syllabus} />
-      {a.lesson && <p>Related lesson: <Link className="a" href={`/learn/${a.lesson}/`}>{lessonBySlug(a.lesson)!.title}</Link></p>}{a.mcqs && <section><h2 className="mb-3">Check yourself</h2><Quiz items={a.mcqs} tag="aq" /></section>}
-      <section className="border-t border-line pt-4"><h2>Source</h2><p><a className="a" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>{a.official ? ', an official source' : ', a news report. Look for the official document before quoting it.'}</p>{a.checked && <p className="text-soft">Checked on {longDate(a.checked)}</p>}<Save kind="bookmark" id={`news:${a.slug}`} /></section></div></article>;
+  return <article className="max-w-[43rem] mx-auto"><ReadBar /><Link className="a" href="/current-affairs/">Current Affairs</Link><div className="h-3" /><h1>{a.title}</h1><p className="text-soft mt-2">{longDate(a.date)}, {a.region}, {a.category}</p><div className="mt-4"><TextSize /></div>
+    <div className="reading space-y-[1.8em] mt-6"><p>{a.summary}</p><Sec t="What it means" c={a.explanation} /><Sec t="Background" c={a.background} />{a.facts.length > 0 && <section><h2 className="mb-2">Revise these</h2><ul className="rounded-2xl bg-sunk p-5 pl-10 list-disc">{a.facts.map((f) => <li key={f}>{f}</li>)}</ul></section>}<Sec t="In the exam" c={a.exam} /><Sec t="Syllabus link" c={a.syllabus} />
+      {a.lesson && <p>Related lesson: <Link className="a" href={`/learn/${a.lesson}/`}>{lessonBySlug(a.lesson)!.title}</Link></p>}{a.mcqs && <section><h2 className="mb-3">Check yourself</h2><div className="font-sans text-base"><Quiz items={a.mcqs} tag="aq" /></div></section>}
+      <section className="border-t border-line pt-4 font-sans text-base"><h2>Source</h2><p><a className="a" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}</a>{a.official ? ', an official source' : ', a news report. Look for the official document before quoting it.'}</p>{a.checked && <p className="text-soft">Checked on {longDate(a.checked)}</p>}<Save kind="bookmark" id={`news:${a.slug}`} /></section></div></article>;
 }
 export function ShippedArticle({ slug }: { slug: string }) { const a = useArticles().find((x) => x.slug === slug); return a ? <ArticleBody a={a} /> : null; }
 export function LiveArticle() {

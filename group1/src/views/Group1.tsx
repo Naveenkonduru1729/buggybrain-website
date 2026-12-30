@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { Head } from '@/components/ui';
+import { Head, TextSize } from '@/components/ui';
 import { INFO, NOTIFICATION } from '@/content/group1';
 import { longDate } from '@/lib/store';
 const Stamp = () => <dl className="panel p-4 grid grid-cols-2 sm:grid-cols-4 gap-4">{[['Notification', NOTIFICATION.no], ['Recruitment year', NOTIFICATION.year], ['Published', longDate(NOTIFICATION.published)], ['Last checked', longDate(NOTIFICATION.checked)]].map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="font-semibold">{v}</dd></div>)}</dl>;
@@ -11,9 +11,9 @@ export function Group1() {
 }
 export function InfoView({ slug }: { slug: string }) {
   const i = INFO.find((x) => x.slug === slug)!; const at = INFO.indexOf(i); const next = INFO[(at + 1) % INFO.length];
-  return <article className="max-w-[75ch]"><Link className="a" href="/group-1/">Group 1 Information</Link><div className="h-3" /><h1>{i.title}</h1><p className="text-lg mt-3">{i.lead}</p>
+  return <article className="max-w-[46rem] mx-auto"><Link className="a" href="/group-1/">Group 1 Information</Link><div className="h-3" /><h1>{i.title}</h1><div className="mt-3 mb-4"><TextSize /></div><p className="reading">{i.lead}</p>
     {i.table && <div className="overflow-x-auto mt-5 panel"><table className="table"><thead><tr>{i.table.head.map((h) => <th key={h}>{h}</th>)}</tr></thead><tbody>{i.table.rows.map((r) => <tr key={r[0]}>{r.map((c, k) => <td key={k}>{c}</td>)}</tr>)}</tbody></table></div>}
-    {i.points && <ul className="list-disc pl-5 space-y-2 mt-5">{i.points.map((x) => <li key={x}>{x}</li>)}</ul>}{i.note && <p className="mt-5 rounded-lg bg-sunk px-4 py-3">{i.note}</p>}
+    {i.points && <ul className="reading list-disc pl-5 space-y-2 mt-5">{i.points.map((x) => <li key={x}>{x}</li>)}</ul>}{i.note && <p className="mt-5 rounded-lg bg-sunk px-4 py-3">{i.note}</p>}
     {i.links && <p className="flex flex-wrap gap-3 mt-5">{i.links.map(([t, u]) => u.startsWith('/') ? <Link key={u} className="btn" href={u}>{t}</Link> : <a key={u} className="btn" href={u} target="_blank" rel="noreferrer">{t}</a>)}</p>}
     {i.source === 'notification' && <div className="mt-8"><Stamp /><Official /></div>}<p className="mt-8">Next: <Link className="a" href={`/group-1/${next.slug}/`}>{next.title}</Link></p></article>;
 }

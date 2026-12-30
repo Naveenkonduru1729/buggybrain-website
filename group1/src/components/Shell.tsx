@@ -33,17 +33,17 @@ export function Shell({ children }: { children: ReactNode }) {
       <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className="btn btn-main w-full justify-start! mb-3"><Icon n="course" />Group 1 course</Link>
       <ul className="space-y-0.5">{TABS.map(([href, label, icon]) => (
         <li key={href}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
-          className={`flex items-center gap-3 rounded-lg px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{label}</Link></li>))}</ul>
+          className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{label}</Link></li>))}</ul>
     </nav>);
   const exam = path.startsWith('/mock-tests/take');
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn">Skip to content</a>
-      <aside className="noprint hidden lg:flex flex-col gap-5 sticky top-0 h-dvh overflow-y-auto border-r border-line bg-panel p-4">
+      <aside className="noprint hidden lg:flex flex-col gap-5 sticky top-0 h-dvh overflow-y-auto border-r border-line p-4">
         <div className="pt-1 px-1"><Brand /></div>{list}
         <button type="button" onClick={flipTheme} className="mt-auto flex items-center gap-3 px-3 min-h-11 text-soft hover:text-ink"><Icon n="sun" />Light or dark</button>
       </aside>
-      <div className="min-w-0 flex flex-col">
+      <div className="@container min-w-0 flex flex-col">
         <header className="noprint lg:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-panel px-4 h-14">
           <Brand />
           <div className="flex">
@@ -51,7 +51,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Link href="/account/" aria-label={user ? 'My account' : 'Sign in'} className="grid place-items-center size-11"><Icon n="user" /></Link>
           </div>
         </header>
-        {notes.length > 0 && !exam && <div className="noprint bg-tangedu text-ontangedu px-4 py-2 font-medium" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
+        {notes.length > 0 && !exam && <div className="noprint bg-sunk px-4 py-2 lg:px-8" role="status">{notes.map((n) => <p key={n.id}>{n.body}</p>)}</div>}
         <main id="main" className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-9 pb-28 lg:pb-12">{children}</main>
         <footer className="noprint border-t border-line text-soft text-[.95rem] px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6"><p className="max-w-3xl">BuggyBrain is an independent study site. It is not connected with TGPSC or any government. Always confirm dates and rules in the <Link className="a" href="/group-1/">official notification</Link>.</p></footer>
       </div>
@@ -59,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
         {BOTTOM.map(([href, label, icon]) => { const here = href === '/course/' ? course : on(href); return <Link key={href} href={href} aria-current={here ? 'page' : undefined} className={`flex flex-col items-center justify-center gap-0.5 h-15 text-sm ${here ? 'font-semibold border-t-3 border-tangedu' : 'text-soft border-t-3 border-transparent'}`}><Icon n={icon} />{label}</Link>; })}
         <button type="button" onClick={() => setOpen(true)} className="flex flex-col items-center justify-center gap-0.5 h-15 text-sm text-soft"><Icon n="menu" />All tabs</button>
       </nav>}
-      <dialog ref={menu} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === menu.current) setOpen(false); }} aria-label="All tabs" className="m-0 mt-auto w-full max-w-none max-h-[90dvh] rounded-t-2xl bg-panel text-ink p-4 pb-8 backdrop:bg-black/50">
+      <dialog ref={menu} onClose={() => setOpen(false)} onClick={(e) => { if (e.target === menu.current) setOpen(false); }} aria-label="All tabs" className="m-0 mt-auto w-full max-w-none max-h-[90dvh] rounded-t-3xl bg-panel text-ink p-4 pb-8 backdrop:bg-black/50">
         <div className="flex justify-between items-center mb-3"><h2>All tabs</h2><button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid place-items-center size-11"><Icon n="close" /></button></div>{open && list}
       </dialog>
     </div>);
