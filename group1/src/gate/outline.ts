@@ -8,4 +8,11 @@ export const OUTLINE = [
   { slug: 'arrays', title: 'Arrays and strings', minutes: 55 },
   { slug: 'recursion', title: 'Recursion: a function that calls itself', minutes: 55 },
   { slug: 'structures', title: 'Structures and memory', minutes: 50 },
+  { slug: 'linkedlists', title: 'Linked lists: items joined by arrows', minutes: 50 },
+  { slug: 'stacks', title: 'Stacks: last in, first out', minutes: 45 },
+  { slug: 'queues', title: 'Queues: first in, first out', minutes: 40 },
+  { slug: 'trees', title: 'Trees and traversals', minutes: 55 },
+  { slug: 'bst', title: 'Binary search trees', minutes: 50 },
+  { slug: 'heaps', title: 'Binary heaps', minutes: 50 },
+  { slug: 'graphs', title: 'Graphs: points and lines', minutes: 50 },
 ];

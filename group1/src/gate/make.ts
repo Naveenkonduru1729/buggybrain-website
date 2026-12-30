@@ -6,3 +6,4 @@ export const many = (id: string, marks: 1 | 2, level: number, stem: string, code
 export const num = (id: string, marks: 1 | 2, level: number, stem: string, code: string, key: number, steps: string[], trap: string, hints: H = NONE): Q => ({ id, topic: id.split('-')[0], kind: 'NAT', marks, level, stem: stem || PRINTS, ...(code && { code }), key: [key, key], hints, steps, trap });
 const SYL: [string, string] = ['Official GATE 2027 CS syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf'];
 export const SOURCES: [string, string][] = [SYL, ['CS50, Harvard: a free course that starts with C', 'https://cs50.harvard.edu/x/']];
+export const DS_SOURCES: [string, string][] = [SYL, ['Open Data Structures, a free textbook', 'https://opendatastructures.org/']];

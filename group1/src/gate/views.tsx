@@ -56,7 +56,7 @@ export function Practice() {
   const pick = (s: typeof st, kind: typeof k) => { setSt(s); setK(kind); const last = (id: string) => [...g.tries].reverse().find((t) => t.q === id); setIds(QUESTIONS.filter((q) => (kind === 'All' || q.kind === { 'Choose one': 'MCQ', 'Choose many': 'MSQ', Number: 'NAT' }[kind]) && (s === 'All' || (s === 'Saved' ? g.saved.includes(q.id) : s === 'Not tried' ? !last(q.id) : last(q.id)?.ok === false))).map((q) => q.id)); };
   const [topic, setTopic] = useState('All');
   const rows = ids.filter((id) => topic === 'All' || QUESTIONS.find((q) => q.id === id)!.topic === topic).map((id) => QUESTIONS.find((q) => q.id === id)!);
-  return <Frame><header><h1>Practise</h1><p className="text-soft mt-2 prose">{QUESTIONS.length} original questions on C programming, easy to hard. They are written for BuggyBrain and are not from GATE papers.</p></header>
+  return <Frame><header><h1>Practise</h1><p className="text-soft mt-2 prose">{QUESTIONS.length} original questions on the subjects that are ready, easy to hard. They are written for BuggyBrain and are not from GATE papers.</p></header>
     <label className="block mt-5 max-w-72">Topic<select className="field mt-1" value={topic} onChange={(e) => setTopic(e.target.value)}><option value="All">All topics</option>{LESSONS.map((l) => <option key={l.slug} value={l.slug}>{l.short}</option>)}</select></label>
     <div className="mt-4 space-y-3"><Chips label="Which questions" options={STATUS} value={st} set={(v) => pick(v, k)} /><Chips label="Type of question" options={KINDS} value={k} set={(v) => pick(st, v)} /></div>
     <p role="status" className="mt-4 text-soft">{rows.length ? `${rows.length} ${rows.length === 1 ? 'question' : 'questions'}` : 'No questions here. Choose another filter.'}</p><div className="rows">{rows.map((q, i) => <Question key={q.id} q={q} n={i + 1} />)}</div></Frame>;
@@ -93,5 +93,5 @@ export function LessonView({ slug }: { slug: string }) {
         <p className="mt-6">{next ? <>Next: <Link className="a" href={at(next.slug)}>{next.title}</Link></> : 'You have reached the end of the lessons that are ready. The next subject is being written.'}</p><section className="mt-9 border-t border-line pt-5"><h3>Sources</h3><ul className="mt-1">{l.sources.map(([n, u]) => <li key={u}><a className="a inline-flex items-center min-h-11" href={u} target="_blank" rel="noreferrer">{n}</a></li>)}</ul></section></>}
     </div>
     <div className="noprint mt-9 flex justify-between gap-3">{step > 0 ? <button type="button" className="btn" onClick={() => go(step - 1)}>Back to {STEPS[step - 1]}</button> : <span />}{step < 4 && <button type="button" className={`btn ${step === 3 ? '' : 'btn-main'}`} onClick={() => go(step + 1)}>Go to {STEPS[step + 1]}</button>}</div>
-    {!l.checked && <p className="mt-9 text-soft prose">Written with AI. The programs were run to check their answers, but no teacher has read this lesson yet.</p>}</Frame>;
+    {!l.checked && <p className="mt-9 text-soft prose">Written with AI. The programs and sums were checked by computer, but no teacher has read this lesson yet.</p>}</Frame>;
 }
