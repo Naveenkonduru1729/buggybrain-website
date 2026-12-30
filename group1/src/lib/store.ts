@@ -6,7 +6,7 @@ export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library';
 export type Item = { id: string; subject: string; topic: string; difficulty: string; stem: string; options: string[]; reference: string; correct: number; chosen: number | null; explanation: string };
 export type Graded = { total: number; max: number; score: number; correct: number; incorrect: number; unattempted: number; items: Item[]; saved: boolean; seconds?: number };
 export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string }[] };
-type Data = { items: Record<Kind, Record<string, Record<string, unknown>>>; results: Result[] };
+type Data = { items: Record<Kind, Record<string, Record<string, unknown>>>; results: Result[]; owner?: string };
 
 const KEY = 'bb.progress';
 const blank = (): Data => ({ items: { lesson: {}, bookmark: {}, read: {}, word: {}, day: {}, library: {} }, results: [] });
@@ -19,7 +19,7 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } ca
 function boot() {
   if (ready) return;
   ready = true;
-  try { const raw = localStorage.getItem(KEY); const d = raw ? JSON.parse(raw) : null; data = d ? { items: { ...blank().items, ...d.items }, results: d.results ?? [] } : blank(); } catch { data = blank(); }
+  try { const raw = localStorage.getItem(KEY); const d = raw ? JSON.parse(raw) : null; data = d ? { items: { ...blank().items, ...d.items }, results: d.results ?? [], owner: d.owner } : blank(); } catch { data = blank(); }
 }
 const subscribe = (f: () => void) => { boot(); subs.add(f); queueMicrotask(f); return () => { subs.delete(f); }; };
 export const useProgress = () => useSyncExternalStore(subscribe, () => data, () => EMPTY);
@@ -60,6 +60,9 @@ type AttemptRow = { submitted_at: string; result: Graded; g1_tests: { slug: stri
 /** Joins what is on this device with what is saved in the account. Nothing is removed from either side. */
 async function sync() {
   boot();
+  const me = currentUser()!.id;
+  // Progress left behind by a different account on a shared phone must not be copied into this one.
+  if (data.owner && data.owner !== me) data = blank();
   const mine: Row[] = (Object.keys(data.items) as Kind[]).flatMap((kind) => Object.entries(data.items[kind]).map(([ref, d]) => ({ kind, ref, data: d })));
   const saved = await db.get<Row[]>('g1_progress?select=kind,ref,data');
   const have = new Set(saved.map((r) => r.kind + r.ref));
@@ -70,16 +73,23 @@ async function sync() {
   const items = { ...blank().items }; for (const r of [...mine, ...saved]) items[r.kind] = { ...items[r.kind], [r.ref]: r.data };
   const key = (r: Result) => r.slug + Math.round(Date.parse(r.at) / 60000);
   const known = new Set(server.map(key));
-  data = { items, results: [...server, ...data.results.filter((r) => !known.has(key(r)))].sort((a, b) => b.at.localeCompare(a.at)) };
+  if (currentUser()?.id !== me) return;
+  data = { owner: me, items, results: [...server, ...data.results.filter((r) => !known.has(key(r)))].sort((a, b) => b.at.localeCompare(a.at)) };
   save();
 }
 let started = false; let syncedFor = '';
-export let arrival: string | null = null;
+let arrival: string | null = null;
+/** Why the student landed here from an email link: 'recovery' to choose a new password, 'expired' if the link no longer works. */
+export const useArrival = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => arrival, () => null);
 export function startAuth() {
   if (started) return; started = true;
   const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; };
   onAuth(check);
-  loadSession().then((t) => { arrival = t; check(); emit(); });
+  loadSession().then((t) => {
+    const q = new URLSearchParams(location.search).get('link');
+    if ((t === 'recovery' || t === 'expired') && !location.pathname.startsWith('/account')) { location.replace(`/account/?link=${t}`); return; }
+    arrival = t ?? (q === 'recovery' || q === 'expired' ? q : null); check(); emit();
+  });
 }
 export const useUser = (): User | null => useSyncExternalStore((f) => { const off = onAuth(f); subs.add(f); return () => { off(); subs.delete(f); }; }, currentUser, () => null);
 export const signOut = async () => { await auth.signOut(); clearDevice(); };

@@ -3,11 +3,12 @@ import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Err, Head, PasswordField } from '@/components/ui';
 import { auth, db } from '@/lib/supabase';
-import { arrival, clearDevice, signOut, useProgress, useUser } from '@/lib/store';
+import { clearDevice, signOut, useArrival, useProgress, useUser } from '@/lib/store';
 
 type Methods = { external: Record<string, boolean>; disable_signup: boolean };
 export function Account() { const u = useUser(); return u ? <Profile email={u.email || u.phone || ''} id={u.id} /> : <SignIn />; }
 function SignIn() {
+  const arrival = useArrival();
   const [m, setM] = useState<Methods | null>(null); const [mode, setMode] = useState<'in' | 'up' | 'reset' | 'phone' | 'code'>('in'); const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [phone, setPhone] = useState('+91'); const [code, setCode] = useState(''); const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => { auth.methods().then(setM).catch((e: Error) => setErr(e.message)); }, []);
   const run = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); setMsg(''); try {
@@ -16,7 +17,7 @@ function SignIn() {
   } catch (x) { setErr((x as Error).message); } setBusy(false); };
   const x = m?.external ?? {}; const title = { in: 'Sign in', up: 'Create an account', reset: 'Reset your password', phone: 'Sign in with your phone', code: 'Enter the code' }[mode];
   return <div className="max-w-md"><Head title={title}>You can use the whole site without an account. An account keeps your progress on every device.</Head>
-    <div className="space-y-4">{err && <Err>{err}</Err>}{msg && <p role="status" className="rounded-lg bg-okbg text-ok px-4 py-3">{msg}</p>}{!m && !err && <p role="status">Checking sign-in options…</p>}
+    <div className="space-y-4">{arrival === 'expired' && !msg && <Err>That email link has expired or was already used. Sign in, or choose Forgot password to get a new link.</Err>}{err && <Err>{err}</Err>}{msg && <p role="status" className="rounded-lg bg-okbg text-ok px-4 py-3">{msg}</p>}{!m && !err && <p role="status">Checking sign-in options…</p>}
       {m && (mode === 'in' || mode === 'up') && x.google && <button type="button" className="btn w-full" onClick={auth.google}>Continue with Google</button>}{m && (mode === 'in' || mode === 'up') && x.phone && <button type="button" className="btn w-full" onClick={() => setMode('phone')}>Use a phone number</button>}
       {m && (x.email || mode === 'phone' || mode === 'code') && <form onSubmit={run} className="space-y-4">
         {(mode === 'in' || mode === 'up' || mode === 'reset') && <label className="block">Email<input className="field mt-1" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>}
@@ -32,6 +33,7 @@ function Device() {
   return <section className="mt-10 border-t border-line pt-5"><h2>Progress on this device</h2>{n ? <><p className="text-soft mt-1">Lessons, words, bookmarks and test results are stored in this browser.</p>{sure ? <div className="flex flex-wrap gap-3 mt-3"><button type="button" className="btn text-bad" onClick={() => { clearDevice(); setSure(false); }}>Yes, clear it</button><button type="button" className="btn" onClick={() => setSure(false)}>Keep it</button></div> : <button type="button" className="a min-h-11" onClick={() => setSure(true)}>Clear progress from this device</button>}</> : <p className="text-soft mt-1">Nothing is stored yet.</p>}</section>;
 }
 function Profile({ email, id }: { email: string; id: string }) {
+  const arrival = useArrival();
   const [name, setName] = useState(''); const [lang, setLang] = useState('en'); const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [pw, setPw] = useState(''); const [word, setWord] = useState(''); const [admin, setAdmin] = useState(false); const dlg = useRef<HTMLDialogElement>(null);
   useEffect(() => { db.get<{ display_name: string | null; language: string }[]>('g1_profiles?select=display_name,language').then((r) => { if (r[0]) { setName(r[0].display_name ?? ''); setLang(r[0].language); } else db.upsert('g1_profiles', { user_id: id }).catch(() => {}); }).catch((e: Error) => setErr(e.message)); db.rpc<boolean>('g1_is_admin').then(setAdmin).catch(() => {}); }, [id]);
   const run = async (f: () => Promise<unknown>, ok: string) => { setErr(''); setMsg(''); try { await f(); setMsg(ok); } catch (e) { setErr((e as Error).message); } };

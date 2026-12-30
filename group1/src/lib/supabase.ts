@@ -49,21 +49,25 @@ async function token(): Promise<string | undefined> {
   }
   return session?.access_token;
 }
-/** Reads a saved session, or one returned in the address after Google sign-in or a recovery link. Returns 'recovery' for a reset link. */
+/** Reads a saved session, or one returned in the address after Google sign-in or a recovery link. Returns 'recovery' for a reset link, 'expired' for one that no longer works. */
 export async function loadSession(): Promise<string | null> {
   if (loaded) return null;
   loaded = true;
+  try { const raw = localStorage.getItem(STORE); if (raw) session = JSON.parse(raw); } catch { /* ignore */ }
   const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('error') || hash.get('error_code')) { history.replaceState(null, '', location.pathname); tell(); return 'expired'; }
   if (hash.get('access_token') && hash.get('refresh_token')) {
     const access = hash.get('access_token')!;
     history.replaceState(null, '', location.pathname);
     try {
       const user = await call<User>('/auth/v1/user', { token: access });
+      // A link must not quietly swap one signed-in account for another.
+      if (session && session.user.id !== user.id && !window.confirm(`This link is for ${user.email ?? 'another account'}. Sign out of ${session.user.email ?? 'your account'} and continue?`)) { tell(); return null; }
       accept({ access_token: access, refresh_token: hash.get('refresh_token')!, expires_in: Number(hash.get('expires_in') ?? 3600), user });
-    } catch { /* link expired: stay signed out */ }
+    } catch { tell(); return 'expired'; }
     return hash.get('type');
   }
-  try { const raw = localStorage.getItem(STORE); if (raw) { session = JSON.parse(raw); tell(); } } catch { /* ignore */ }
+  if (session) tell();
   return null;
 }
 const back = () => `${location.origin}/account/`;
