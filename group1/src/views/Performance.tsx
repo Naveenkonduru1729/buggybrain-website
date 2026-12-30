@@ -7,7 +7,7 @@ import { answersHref, testName } from '@/components/Daily';
 import { Bars, accuracy } from './Tests';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { addDays, istDate, longDate, streak, useProgress, useToday, useUser } from '@/lib/store';
-const ADVICE: Record<string, string[]> = { 'Indian Polity': ['Polity'], 'Telangana History': ['Telangana history'], 'Telangana Movement': ['Telangana movement'], 'Modern Indian History': ['Modern India'], 'Science and Technology': ['Science & technology'], 'Data Interpretation': ['Data interpretation'], Geography: ['Geography'], Economy: ['Economy'], Environment: ['Environment'] };
+const ADVICE: Record<string, string[]> = { 'Indian Polity': ['Polity'], 'Telangana History': ['Telangana history'], 'Telangana Movement': ['Telangana movement'], 'Modern Indian History': ['Modern India'], 'Science and Technology': ['Science & technology'], 'Data Interpretation': ['Data interpretation'], Geography: ['Geography'], Economy: ['Economy'], Environment: ['Environment'], 'Current Affairs': ['Current affairs'], 'International Relations': ['International relations'], Governance: ['Governance'], 'Telangana Policies': ['Telangana policies'], 'Society and Inclusion': ['Social inclusion'], 'Reasoning and Data': ['Data interpretation'] };
 export function Performance() {
   const p = useProgress(); const user = useUser(); const today = useToday(); const [span, setSpan] = useState<'Weekly' | 'Monthly'>('Weekly'); const r = p.results;
   if (!today) return <Head title="My Performance" te="నా ప్రగతి" />;

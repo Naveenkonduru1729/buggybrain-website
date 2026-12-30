@@ -132,4 +132,5 @@ export const TE: Record<string, string> = {
   "Headlines, books and official documents belong to their publishers. Links open on their own sites, which have their own rules.": "ముఖ్యాంశాలు, పుస్తకాలు, అధికారిక పత్రాలు వాటి ప్రచురణకర్తలకే చెందుతాయి. లింకులు వారి సైట్లలో తెరుచుకుంటాయి. అక్కడ వారి నియమాలు వర్తిస్తాయి.",
   "Changes": "మార్పులు",
   "The site and these terms may change. The date at the top shows the newest version.": "సైట్, ఈ నియమాలు మారవచ్చు. పైన ఉన్న తేదీ తాజా వెర్షన్‌ను చూపుతుంది.",
+  'Current affairs': 'వర్తమాన వ్యవహారాలు', 'International relations': 'అంతర్జాతీయ సంబంధాలు', 'Telangana policies': 'తెలంగాణ విధానాలు', 'Social inclusion': 'సామాజిక సమ్మిళితత్వం',
 };

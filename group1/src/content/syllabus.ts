@@ -9,18 +9,18 @@ export const PAPERS: Paper[] = [
   { slug: 'prelims', code: 'Prelims', title: 'General Studies and Mental Ability', te: 'జనరల్ స్టడీస్', marks: 150, stage: 'Prelims',
     note: '150 objective questions in 2½ hours. Used only to shortlist for Mains.',
     sections: [{ title: 'The 13 topics', units: [
-      u('Current affairs: regional, national and international'),
-      u('International relations and events'),
+      u('Current affairs: regional, national and international', 'current-affairs-method'),
+      u('International relations and events', 'india-and-the-world'),
       u('General science; India’s achievements in science and technology', 'indian-space-programme'),
       u('Environmental issues; disaster management', 'protected-areas-telangana'),
       u('Economic and social development of India', 'inflation-monetary-policy'),
       u('World, Indian and Telangana geography', 'godavari-krishna'),
       u('History and cultural heritage of India', 'revolt-of-1857'),
       u('Indian Constitution and polity', 'preamble', 'fundamental-rights'),
-      u('Governance and public policy in India'),
-      u('Policies of Telangana State'),
+      u('Governance and public policy in India', 'good-governance'),
+      u('Policies of Telangana State', 'telangana-policies'),
       u('Society, culture, heritage, arts and literature of Telangana', 'kakatiyas', 'satavahanas'),
-      u('Social exclusion, rights issues and inclusive policies'),
+      u('Social exclusion, rights issues and inclusive policies', 'social-inclusion'),
       u('Logical reasoning, analytical ability and data interpretation', 'averages-percentages'),
     ] }] },
   { slug: 'general-english', code: 'English', title: 'General English', te: 'జనరల్ ఇంగ్లీష్', marks: 150, stage: 'Mains',
@@ -58,18 +58,18 @@ export const PAPERS: Paper[] = [
   { slug: 'paper-3', code: 'Paper III', title: 'Indian Society, Constitution and Governance', te: 'భారత సమాజం, రాజ్యాంగం, పాలన', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Indian society, structure, issues and social movements', units: [
-        u('Features of Indian society: family, caste, tribe, religion, language'), u('Vulnerable and excluded groups'),
+        u('Features of Indian society: family, caste, tribe, religion, language'), u('Vulnerable and excluded groups', 'social-inclusion'),
         u('Social issues: poverty, unemployment, communalism, displacement, migration'), u('Social issues and movements in Telangana'),
-        u('Social policies and welfare programmes') ] },
+        u('Social policies and welfare programmes', 'telangana-policies', 'social-inclusion') ] },
       { title: 'Constitution of India', units: [
         u('Evolution, philosophy, Preamble, basic structure and amendments', 'preamble'),
         u('Fundamental Rights, Directive Principles and Fundamental Duties', 'fundamental-rights'),
         u('Parliamentary system: executive and legislature, Union and States'), u('Judiciary, judicial review and accountability'),
         u('Federalism, local self-government and inter-state disputes') ] },
       { title: 'Governance', units: [
-        u('Good governance, e-governance, Union institutions and constitutional bodies'), u('State and district administration, local governance and finance'),
+        u('Good governance, e-governance, Union institutions and constitutional bodies', 'good-governance'), u('State and district administration, local governance and finance'),
         u('Development programmes, poverty alleviation and rights'), u('Civil society, public-private partnership and CSR'),
-        u('Ethics, accountability, anti-corruption bodies, RTI and administrative reform') ] } ] },
+        u('Ethics, accountability, anti-corruption bodies, RTI and administrative reform', 'good-governance') ] } ] },
   { slug: 'paper-4', code: 'Paper IV', title: 'Economy and Development', te: 'ఆర్థిక వ్యవస్థ, అభివృద్ధి', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Indian economy and development', units: [
