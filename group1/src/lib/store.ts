@@ -82,11 +82,20 @@ let started = false; let syncedFor = '';
 let arrival: string | null = null;
 /** Why the student landed here from an email link: 'recovery' to choose a new password, 'expired' if the link no longer works. */
 export const useArrival = () => useSyncExternalStore((f) => { subs.add(f); return () => { subs.delete(f); }; }, () => arrival, () => null);
+/** Counts this device once a day with a random number. No name, address or page list is sent. */
+function ping() {
+  try {
+    const mark = `${istDate()}:${currentUser()?.id ?? ''}`; if (localStorage.getItem('bb.ping') === mark) return;
+    let v = localStorage.getItem('bb.visitor'); if (!v) { v = crypto.randomUUID(); localStorage.setItem('bb.visitor', v); }
+    db.rpc('g1_ping', { p_visitor: v }).then(() => localStorage.setItem('bb.ping', mark)).catch(() => {});
+  } catch { /* storage blocked: this visit is not counted */ }
+}
 export function startAuth() {
   if (started) return; started = true;
-  const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; };
-  onAuth(check);
+  const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; if (loaded) ping(); };
+  let loaded = false; onAuth(check);
   loadSession().then((t) => {
+    loaded = true;
     const q = new URLSearchParams(location.search).get('link');
     if ((t === 'recovery' || t === 'expired') && !location.pathname.startsWith('/account')) { location.replace(`/account/?link=${t}`); return; }
     if (currentUser() && !t) try { const next = sessionStorage.getItem('bb.next'); sessionStorage.removeItem('bb.next'); if (next === '/' && location.pathname.startsWith('/account')) { location.replace('/'); return; } } catch { /* ignore */ }
