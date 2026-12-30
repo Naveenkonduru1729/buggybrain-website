@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Chips, Head } from '@/components/ui';
 import { LESSONS } from '@/content/lessons';
+import { answersHref, testName } from '@/components/Daily';
 import { Bars, accuracy } from './Tests';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { addDays, istDate, longDate, streak, useProgress, useToday, useUser } from '@/lib/store';
@@ -27,5 +28,5 @@ export function Performance() {
     <section className="mt-9"><h2>{t('Read next')}</h2><p className="text-soft">{t(weak.length && lessons.length ? 'Chosen from the topics you got wrong.' : 'Lessons you have not finished yet.')}</p><ul>{(weak.length && lessons.length ? lessons : unread).map((l) => <li key={l.slug}><Link className="a inline-flex items-center min-h-11" href={`/learn/${l.slug}/`}>{nameOf(l)}</Link></li>)}</ul></section>
     <section className="mt-9"><h2>{t('Consistency')}</h2><p className="mt-1">{t(streak(p.items.day, today) === 1 ? 'You studied on {n} of the last 30 days. Current streak: {s} day.' : 'You studied on {n} of the last 30 days. Current streak: {s} days.', { n: recent, s: streak(p.items.day, today) })}</p></section>
     {r.length > 0 && <><section className="mt-9"><h2>{t('Mistakes to revise')}</h2>{mistakes.length ? <ul className="rows mt-2">{mistakes.map((m) => <li key={m.stem} className="py-3"><p className="font-semibold">{m.stem}</p><p className="text-ok">{m.answer}</p><p className="text-soft">{m.why}</p></li>)}</ul> : <p className="text-soft mt-1">{t('No wrong answers so far.')}</p>}</section>
-      <section className="mt-9"><h2 className="mb-2">{t('Test history')}</h2><div className="overflow-x-auto"><table className="table"><thead><tr><th>{t('Test')}</th><th>{t('Date')}</th><th>{t('Score')}</th></tr></thead><tbody>{r.slice(0, 30).map((x, i) => <tr key={i}><td>{t(x.title)}</td><td>{longDate(istDate(new Date(x.at)))}</td><td className="tabular-nums whitespace-nowrap">{t('{a} of {b}', { a: x.score, b: x.max })}</td></tr>)}</tbody></table></div></section></>}</>;
+      <section className="mt-9"><h2 className="mb-2">{t('Test history')}</h2><div className="overflow-x-auto"><table className="table"><thead><tr><th>{t('Test')}</th><th>{t('Date')}</th><th>{t('Score')}</th></tr></thead><tbody>{r.slice(0, 30).map((x, i) => <tr key={i}><td><Link className="a inline-flex items-center min-h-11" href={answersHref(x.slug)}>{testName(x.slug, x.title)}</Link></td><td>{longDate(istDate(new Date(x.at)))}</td><td className="tabular-nums whitespace-nowrap">{t('{a} of {b}', { a: x.score, b: x.max })}</td></tr>)}</tbody></table></div></section></>}</>;
 }

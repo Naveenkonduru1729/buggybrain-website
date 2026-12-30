@@ -3,14 +3,14 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import { isTe } from './lang';
 import { auth, currentUser, db, loadSession, onAuth, type User } from './supabase';
 
-export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library';
+export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library' | 'english';
 export type Item = { id: string; subject: string; topic: string; difficulty: string; stem: string; options: string[]; reference: string; correct: number; chosen: number | null; explanation: string };
 export type Graded = { total: number; max: number; score: number; correct: number; incorrect: number; unattempted: number; items: Item[]; saved: boolean; seconds?: number };
-export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string }[] };
+export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string }[]; picks?: Record<string, number | null> };
 type Data = { items: Record<Kind, Record<string, Record<string, unknown>>>; results: Result[]; owner?: string };
 
 const KEY = 'bb.progress';
-const blank = (): Data => ({ items: { lesson: {}, bookmark: {}, read: {}, word: {}, day: {}, library: {} }, results: [] });
+const blank = (): Data => ({ items: { lesson: {}, bookmark: {}, read: {}, word: {}, day: {}, library: {}, english: {} }, results: [] });
 const EMPTY = blank();
 let data: Data = EMPTY;
 let ready = false;
@@ -49,6 +49,7 @@ export function drop(kind: Kind, ref: string) {
 export const toggle = (kind: Kind, ref: string) => { boot(); if (data.items[kind][ref]) drop(kind, ref); else put(kind, ref); };
 export function toResult(g: Graded, slug: string, title: string, at: string, seconds: number): Result {
   return { slug, title, at, seconds, score: Number(g.score), max: Number(g.max), correct: g.correct, incorrect: g.incorrect, unattempted: g.unattempted,
+    picks: Object.fromEntries(g.items.map((i) => [i.id, i.chosen])),
     topics: g.items.map((i) => ({ s: i.subject, t: i.topic, ok: i.chosen === i.correct, done: i.chosen !== null })),
     mistakes: g.items.filter((i) => i.chosen !== null && i.chosen !== i.correct).map((i) => ({ stem: i.stem, answer: i.options[i.correct], why: i.explanation, s: i.subject })) };
 }

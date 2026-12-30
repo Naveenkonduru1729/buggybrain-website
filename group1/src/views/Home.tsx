@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { Scene } from '@/components/Scene';
 import { Icon } from '@/components/icons';
+import { DailyLine } from '@/components/Daily';
 import { Facts } from '@/components/Facts';
 import { nameOf, t } from '@/lib/lang';
 import { LESSONS } from '@/content/lessons';
@@ -9,9 +10,9 @@ import { dayNumber, streak, useMyName, useProgress, useToday } from '@/lib/store
 
 const DOORS = [
   ['/course/', 'course', 'Study the course', 'Every paper, topic by topic'],
-  ['/mock-tests/', 'test', 'Practise tests', 'Mock tests and a daily quiz'],
+  ['/mock-tests/', 'test', 'Practise tests', 'A morning and an evening test every day'],
   ['/daily-updates/', 'news', 'Read the news', 'Only what matters for the exam'],
-  ['/learn-english/', 'word', 'Learn English', 'Words with Telugu meanings'],
+  ['/learn-english/', 'word', 'Learn English', 'Short lessons you can answer aloud'],
 ] as const;
 
 /* One thing to do first, then four ways in. Everything else lives in its own tab. */
@@ -33,6 +34,7 @@ export function Home() {
         <Link className="btn btn-main mt-5 w-full sm:w-auto px-7!" href={`/learn/${lesson.slug}/`}>{t(done ? 'Continue' : 'Start the first lesson')}</Link>
         {done > 0 && <div className="mt-5"><div className="h-1.5 rounded-full bg-sunk overflow-hidden" aria-hidden="true"><div className="h-full rounded-full bg-tangedu" style={{ width: `${(done / LESSONS.length) * 100}%` }} /></div><p className="text-soft mt-2">{t('You have finished {a} of {b} lessons', { a: done, b: LESSONS.length })}</p></div>}
       </section>
+      <DailyLine />
       <Facts />
       <nav className="mt-9 grid gap-x-8 sm:grid-cols-2">{DOORS.map(([href, icon, title, sub]) => (
         <Link key={href} href={href} className="flex items-center gap-4 rounded-xl px-2 sm:px-4 py-3.5 hover:bg-sunk"><Icon n={icon} className="size-6 text-link" /><span><span className="block font-semibold">{t(title)}</span><span className="block text-soft">{t(sub)}</span></span></Link>))}

@@ -69,5 +69,11 @@ html[data-lang=te] body { line-height: 1.8; }
 html[data-lang=te] :is(h1, h2, h3) { line-height: 1.5; letter-spacing: 0; }
 @media (prefers-reduced-motion: no-preference) { html[data-lang=te]:not([data-ready]) :is(main, nav, footer) { visibility: hidden; animation: langshow 0s 1.5s forwards; } }
 @keyframes langshow { to { visibility: visible; } }
+.ticker > span { animation: ticker linear infinite; }
+.ticker > .stop, .ticker:hover > span, .ticker:active > span { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .ticker { overflow-x: auto; } }
+@keyframes nudge { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.nudge { animation: nudge .16s 2; }
 @media print { .noprint { display: none !important; } body { background: #fff; color: #000; font-size: 11pt; } .panel { border: 0; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
