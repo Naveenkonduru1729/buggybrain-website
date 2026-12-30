@@ -53,4 +53,13 @@ export const OUTLINE = [
   { slug: 'paging', title: 'Memory management', minutes: 60 },
   { slug: 'virtual', title: 'Virtual memory', minutes: 60 },
   { slug: 'files', title: 'File systems', minutes: 50 },
+  { slug: 'er', title: 'The ER model', minutes: 45 },
+  { slug: 'relalg', title: 'Relational algebra and tuple calculus', minutes: 60 },
+  { slug: 'sql', title: 'SQL', minutes: 65 },
+  { slug: 'constraints', title: 'Integrity constraints and keys', minutes: 60 },
+  { slug: 'normal', title: 'Normal forms', minutes: 65 },
+  { slug: 'fileorg', title: 'File organisation and indexes', minutes: 50 },
+  { slug: 'btree', title: 'B and B+ trees', minutes: 60 },
+  { slug: 'transactions', title: 'Transactions', minutes: 60 },
+  { slug: 'concurrency', title: 'Concurrency control', minutes: 55 },
 ];

@@ -12,3 +12,4 @@ export const DM_SOURCES: [string, string][] = [SYL, ['Discrete Mathematics: An O
 export const DL_SOURCES: [string, string][] = [SYL, ['All About Circuits: Digital, a free textbook', 'https://www.allaboutcircuits.com/textbook/digital/']];
 export const COA_SOURCES: [string, string][] = [SYL, ['Dive into Systems, a free textbook', 'https://diveintosystems.org/']];
 export const OS_SOURCES: [string, string][] = [SYL, ['Operating Systems: Three Easy Pieces, a free textbook', 'https://pages.cs.wisc.edu/~remzi/OSTEP/']];
+export const DB_SOURCES: [string, string][] = [SYL, ['Database Design, 2nd edition, a free textbook', 'https://opentextbc.ca/dbdesign01/']];

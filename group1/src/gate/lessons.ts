@@ -51,6 +51,15 @@ import { SCHEDULING } from './lesson-scheduling';
 import { PAGING } from './lesson-paging';
 import { VIRTUAL } from './lesson-virtual';
 import { FILES } from './lesson-files';
+import { ER } from './lesson-er';
+import { RELALG } from './lesson-relalg';
+import { SQL } from './lesson-sql';
+import { CONSTRAINTS } from './lesson-constraints';
+import { NORMAL } from './lesson-normal';
+import { FILEORG } from './lesson-fileorg';
+import { BTREE } from './lesson-btree';
+import { TRANSACTIONS } from './lesson-transactions';
+import { CONCURRENCY } from './lesson-concurrency';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -59,6 +68,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   COMPLEXITY, SEARCHING, SORTING, HASHING, GREEDY, DP, DIVIDE, TRAVERSAL, MST, SHORTESTPATHS,
   BOOLEAN, MINIMISE, COMBINATIONAL, SEQUENTIAL, NUMBERS, ARITHMETIC,
   ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE,
-  PROCESSES, THREADS, SYNC, DEADLOCK, SCHEDULING, PAGING, VIRTUAL, FILES];
+  PROCESSES, THREADS, SYNC, DEADLOCK, SCHEDULING, PAGING, VIRTUAL, FILES,
+  ER, RELALG, SQL, CONSTRAINTS, NORMAL, FILEORG, BTREE, TRANSACTIONS, CONCURRENCY];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));
