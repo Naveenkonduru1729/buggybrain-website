@@ -36,12 +36,20 @@ import { COMBINATIONAL } from './lesson-combinational';
 import { SEQUENTIAL } from './lesson-sequential';
 import { NUMBERS } from './lesson-numbers';
 import { ARITHMETIC } from './lesson-arithmetic';
+import { ADDRESSING } from './lesson-addressing';
+import { ALU } from './lesson-alu';
+import { CONTROL } from './lesson-control';
+import { MEMORY } from './lesson-memory';
+import { CACHE } from './lesson-cache';
+import { IO } from './lesson-io';
+import { PIPELINE } from './lesson-pipeline';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
   LINKEDLISTS, STACKS, QUEUES, TREES, BST, HEAPS, GRAPHS,
   LOGIC, SETS, ORDERS, GROUPS, COLOURING, COUNTING, RECURRENCES,
   COMPLEXITY, SEARCHING, SORTING, HASHING, GREEDY, DP, DIVIDE, TRAVERSAL, MST, SHORTESTPATHS,
-  BOOLEAN, MINIMISE, COMBINATIONAL, SEQUENTIAL, NUMBERS, ARITHMETIC];
+  BOOLEAN, MINIMISE, COMBINATIONAL, SEQUENTIAL, NUMBERS, ARITHMETIC,
+  ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

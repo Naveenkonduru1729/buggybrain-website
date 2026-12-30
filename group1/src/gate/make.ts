@@ -10,3 +10,4 @@ export const DS_SOURCES: [string, string][] = [SYL, ['Open Data Structures, a fr
 export const ALGO_SOURCES: [string, string][] = [SYL, ['Algorithms by Jeff Erickson, a free textbook', 'https://jeffe.cs.illinois.edu/teaching/algorithms/']];
 export const DM_SOURCES: [string, string][] = [SYL, ['Discrete Mathematics: An Open Introduction, a free textbook', 'https://discrete.openmathbooks.org/']];
 export const DL_SOURCES: [string, string][] = [SYL, ['All About Circuits: Digital, a free textbook', 'https://www.allaboutcircuits.com/textbook/digital/']];
+export const COA_SOURCES: [string, string][] = [SYL, ['Dive into Systems, a free textbook', 'https://diveintosystems.org/']];

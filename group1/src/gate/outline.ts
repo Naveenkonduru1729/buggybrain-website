@@ -38,4 +38,11 @@ export const OUTLINE = [
   { slug: 'sequential', title: 'Sequential circuits: gates that remember', minutes: 55 },
   { slug: 'numbers', title: 'How numbers are written in bits', minutes: 55 },
   { slug: 'arithmetic', title: 'Computer arithmetic', minutes: 50 },
+  { slug: 'addressing', title: 'Instructions and addressing modes', minutes: 50 },
+  { slug: 'alu', title: 'The ALU: where the work is done', minutes: 45 },
+  { slug: 'control', title: 'The control unit', minutes: 45 },
+  { slug: 'memory', title: 'The memory hierarchy', minutes: 45 },
+  { slug: 'cache', title: 'Cache mapping', minutes: 60 },
+  { slug: 'io', title: 'Interrupts and DMA', minutes: 45 },
+  { slug: 'pipeline', title: 'Pipelining and hazards', minutes: 60 },
 ];
