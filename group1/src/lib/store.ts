@@ -1,0 +1,85 @@
+// Student progress. Kept on this device for guests; copied to the student's private rows after sign-in.
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { auth, currentUser, db, loadSession, onAuth, type User } from './supabase';
+
+export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library';
+export type Item = { id: string; subject: string; topic: string; difficulty: string; stem: string; options: string[]; reference: string; correct: number; chosen: number | null; explanation: string };
+export type Graded = { total: number; max: number; score: number; correct: number; incorrect: number; unattempted: number; items: Item[]; saved: boolean; seconds?: number };
+export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string }[] };
+type Data = { items: Record<Kind, Record<string, Record<string, unknown>>>; results: Result[] };
+
+const KEY = 'bb.progress';
+const blank = (): Data => ({ items: { lesson: {}, bookmark: {}, read: {}, word: {}, day: {}, library: {} }, results: [] });
+const EMPTY = blank();
+let data: Data = EMPTY;
+let ready = false;
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage full or blocked */ } emit(); };
+function boot() {
+  if (ready) return;
+  ready = true;
+  try { const raw = localStorage.getItem(KEY); const d = raw ? JSON.parse(raw) : null; data = d ? { items: { ...blank().items, ...d.items }, results: d.results ?? [] } : blank(); } catch { data = blank(); }
+}
+const subscribe = (f: () => void) => { boot(); subs.add(f); queueMicrotask(f); return () => { subs.delete(f); }; };
+export const useProgress = () => useSyncExternalStore(subscribe, () => data, () => EMPTY);
+
+/** Today's date in India, YYYY-MM-DD. */
+export const istDate = (d = new Date()) => new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
+export const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+export const longDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export function useToday() { const [t, set] = useState<string | null>(null); useEffect(() => { set(istDate()); }, []); return t; }
+export const dayNumber = (iso: string) => Math.floor(Date.parse(iso) / 864e5);
+
+const push = (kind: Kind, ref: string, value: Record<string, unknown>) => { if (currentUser()) db.upsert('g1_progress', { kind, ref, data: value }).catch(() => {}); };
+export function put(kind: Kind, ref: string, value: Record<string, unknown> = {}) {
+  boot();
+  data = { ...data, items: { ...data.items, [kind]: { ...data.items[kind], [ref]: value } } };
+  push(kind, ref, value);
+  if (kind !== 'day' && kind !== 'bookmark' && !data.items.day[istDate()]) put('day', istDate());
+  else save();
+}
+export function drop(kind: Kind, ref: string) {
+  boot();
+  const next = { ...data.items[kind] }; delete next[ref];
+  data = { ...data, items: { ...data.items, [kind]: next } }; save();
+  if (currentUser()) db.remove(`g1_progress?kind=eq.${kind}&ref=eq.${encodeURIComponent(ref)}`).catch(() => {});
+}
+export const toggle = (kind: Kind, ref: string) => { boot(); if (data.items[kind][ref]) drop(kind, ref); else put(kind, ref); };
+export function toResult(g: Graded, slug: string, title: string, at: string, seconds: number): Result {
+  return { slug, title, at, seconds, score: Number(g.score), max: Number(g.max), correct: g.correct, incorrect: g.incorrect, unattempted: g.unattempted,
+    topics: g.items.map((i) => ({ s: i.subject, t: i.topic, ok: i.chosen === i.correct, done: i.chosen !== null })),
+    mistakes: g.items.filter((i) => i.chosen !== null && i.chosen !== i.correct).map((i) => ({ stem: i.stem, answer: i.options[i.correct], why: i.explanation, s: i.subject })) };
+}
+export function addResult(r: Result) { boot(); data = { ...data, results: [r, ...data.results].slice(0, 100) }; if (!data.items.day[istDate()]) put('day', istDate()); else save(); }
+export function clearDevice() { data = blank(); save(); }
+export function streak(days: Record<string, unknown>, today: string) { let n = 0; let d = days[today] ? today : addDays(today, -1); while (days[d]) { n++; d = addDays(d, -1); } return n; }
+
+type Row = { kind: Kind; ref: string; data: Record<string, unknown> };
+type AttemptRow = { submitted_at: string; result: Graded; g1_tests: { slug: string; title: string } };
+/** Joins what is on this device with what is saved in the account. Nothing is removed from either side. */
+async function sync() {
+  boot();
+  const mine: Row[] = (Object.keys(data.items) as Kind[]).flatMap((kind) => Object.entries(data.items[kind]).map(([ref, d]) => ({ kind, ref, data: d })));
+  const saved = await db.get<Row[]>('g1_progress?select=kind,ref,data');
+  const have = new Set(saved.map((r) => r.kind + r.ref));
+  const extra = mine.filter((r) => !have.has(r.kind + r.ref));
+  if (extra.length) await db.upsert('g1_progress', extra);
+  const attempts = await db.get<AttemptRow[]>('g1_attempts?select=submitted_at,result,g1_tests(slug,title)&submitted_at=not.is.null&order=submitted_at.desc&limit=100');
+  const server = attempts.map((a) => toResult(a.result, a.g1_tests.slug, a.g1_tests.title, a.submitted_at, a.result.seconds ?? 0));
+  const items = { ...blank().items }; for (const r of [...mine, ...saved]) items[r.kind] = { ...items[r.kind], [r.ref]: r.data };
+  const key = (r: Result) => r.slug + Math.round(Date.parse(r.at) / 60000);
+  const known = new Set(server.map(key));
+  data = { items, results: [...server, ...data.results.filter((r) => !known.has(key(r)))].sort((a, b) => b.at.localeCompare(a.at)) };
+  save();
+}
+let started = false; let syncedFor = '';
+export let arrival: string | null = null;
+export function startAuth() {
+  if (started) return; started = true;
+  const check = () => { const u = currentUser(); if (u && syncedFor !== u.id) { syncedFor = u.id; sync().catch(() => { syncedFor = ''; }); } if (!u) syncedFor = ''; };
+  onAuth(check);
+  loadSession().then((t) => { arrival = t; check(); emit(); });
+}
+export const useUser = (): User | null => useSyncExternalStore((f) => { const off = onAuth(f); subs.add(f); return () => { off(); subs.delete(f); }; }, currentUser, () => null);
+export const signOut = async () => { await auth.signOut(); clearDevice(); };

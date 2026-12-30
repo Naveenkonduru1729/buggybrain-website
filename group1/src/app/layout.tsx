@@ -1,0 +1,10 @@
+import type { Metadata, Viewport } from 'next';
+import type { ReactNode } from 'react';
+import { Shell } from '@/components/Shell';
+import './globals.css';
+export const metadata: Metadata = { metadataBase: new URL('https://buggybrain.in'), title: { default: 'BuggyBrain: Telangana Group 1 preparation', template: '%s | BuggyBrain' }, description: 'Telangana Group 1 course, current affairs, vocabulary and mock tests in English with Telugu support.', icons: { icon: '/icon.svg' } };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#14233b' };
+const theme = `try{var t=localStorage.getItem('bb.theme');document.documentElement.dataset.theme=t||'dark'}catch(e){}`;
+export default function Layout({ children }: { children: ReactNode }) {
+  return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: theme }} /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600;700&display=swap" /></head><body><Shell>{children}</Shell></body></html>;
+}

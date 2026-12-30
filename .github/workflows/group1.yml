@@ -1,0 +1,47 @@
+name: Group 1 site checks
+on:
+  push:
+    branches: [group1-platform]
+permissions:
+  contents: write
+concurrency:
+  group: group1-site
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: group1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, check and build
+        run: |
+          mkdir -p /tmp/report
+          set -o pipefail
+          status=0
+          step() { echo "== $1"; shift; "$@" 2>&1 | tail -n 200 || status=1; }
+          {
+            if [ -f package-lock.json ]; then step install npm ci; else step install npm install; fi
+            step types npx next typegen
+            step typecheck npm run typecheck
+            step lint npm run lint
+            step build npm run build
+          } > /tmp/report/log.txt
+          cat /tmp/report/log.txt
+          echo "$status" > /tmp/report/status.txt
+      # The finished site and the log go to their own branch, so they can be tested before any deployment.
+      - name: Save the built site
+        run: |
+          cp package-lock.json /tmp/report/ || true
+          cp -r out /tmp/report/site || true
+          cd /tmp/report
+          git init -q -b group1-build
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "Build of ${GITHUB_SHA}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" group1-build
+      - name: Report result
+        run: exit "$(cat /tmp/report/status.txt)"
