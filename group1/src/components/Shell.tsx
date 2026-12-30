@@ -7,14 +7,15 @@ import { db } from '@/lib/supabase';
 import { startLang, t, useLang } from '@/lib/lang';
 import { Welcome } from './Welcome';
 import { LanguageSelect, LanguageTabs } from './Language';
+import { startGate } from '@/gate/store';
 import { Ticker } from './Ticker';
 import { Icon } from './icons';
 
 export const TABS = [
   ['/', 'Home', 'home'], ['/daily-updates/', 'Daily Updates', 'news'], ['/current-affairs/', 'Current Affairs', 'globe'], ['/learn-english/', 'Learn English / Vocabulary', 'word'],
-  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/mock-tests/', 'Mock Tests', 'test'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/gate-preparation/', 'GATE Preparation', 'chip'], ['/account/', 'My Account', 'user'],
+  ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/mock-tests/', 'Mock Tests', 'test'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/account/', 'My Account', 'user'],
 ] as const;
-const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Course', 'course'], ['/daily-updates/', 'Updates', 'news'], ['/mock-tests/', 'Tests', 'test']] as const;
+const BOTTOM = [['/', 'Home', 'home'], ['/course/', 'Course', 'course'], ['/gate-preparation/', 'GATE', 'chip'], ['/mock-tests/', 'Tests', 'test']] as const;
 
 /* Matches the phone's top bar to the page. */
 const tint = () => document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
@@ -30,13 +31,14 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false); const [greet, setGreet] = useState(false);
   const [notes, setNotes] = useState<{ id: string; body: string }[]>([]);
   const menu = useRef<HTMLDialogElement>(null);
-  useEffect(() => { tint(); startLang(); startAuth(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
+  useEffect(() => { tint(); startLang(); startAuth(); startGate(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
   useEffect(() => { if (open) menu.current?.showModal(); else menu.current?.close(); }, [open]);
   const on = (href: string) => href === '/' ? path === '/' : path.startsWith(href.slice(0, -1));
   const course = on('/course/') || path.startsWith('/learn/');
   const list = (
     <nav aria-label="Main">
       <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${course ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="course" className="size-5 text-link" />{t('Group 1 course')}</Link>
+      <Link href="/gate-preparation/" aria-current={on('/gate-preparation/') ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${on('/gate-preparation/') ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="chip" className="size-5 text-link" />{t('GATE Preparation')}</Link>
       <ul className="space-y-0.5">{TABS.map(([href, label, icon]) => (
         <li key={href} className={href === '/daily-updates/' || href === '/my-performance/' ? 'mt-3! pt-3 border-t border-line' : ''}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{t(label)}</Link></li>))}</ul>

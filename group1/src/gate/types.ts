@@ -7,7 +7,7 @@ export type Q = {
 };
 export type Mode = 'Beginner' | 'Standard' | 'Advanced';
 export type Lesson = {
-  slug: string; title: string; subject: string; minutes: number; level: string; goals: string[]; before: string;
+  slug: string; title: string; short: string; names: [string, string]; subject: string; minutes: number; level: string; goals: string[]; before: string;
   wonder: { ask: string; code?: string; o: string[]; a: number; reply: string }; need: string; used: string;
   likeness: string; explain: Record<Mode, string[]>;
   rule: { text: string; reason: string[]; terms: [string, string][] };

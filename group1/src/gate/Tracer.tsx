@@ -1,34 +1,24 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
+import type { Lab } from './labs';
 import { toNumber } from './mark';
-type Box = Record<string, number>;
-/** What each line does. Whole-number division cuts towards zero, as C does since C99. */
-export function trace(a: number, b: number): { line: string; mem: Box; put: string; say: string }[] {
-  const q = Math.trunc(a / b) || 0, r = a % b || 0; const s = (line: string, mem: Box, put: string, say: string) => ({ line, mem, put, say });
-  return [
-    s(`int a = ${a};`, { a }, 'a', `A box called a is made. It holds ${a}.`),
-    s(`int b = ${b};`, { a, b }, 'b', `A second box, b, holds ${b}.`),
-    s('int q = a / b;', { a, b, q }, 'q', `${a} ÷ ${b} is ${Number((a / b).toFixed(2))}. C keeps only the whole part, ${q}.`),
-    s('int r = a % b;', { a, b, q, r }, 'r', `What is left: ${a} - (${q} × ${b}) = ${r}.`),
-    s('int x = a++;', { a: a + 1, b, q, r, x: a }, 'x', `x takes the old value of a, ${a}. Then a grows to ${a + 1}.`),
-    s('int y = ++b;', { a: a + 1, b: b + 1, q, r, x: a, y: b + 1 }, 'y', `b grows to ${b + 1} first. Then y takes the new value, ${b + 1}.`),
-  ];
-}
-export function Tracer() {
-  const id = useId(); const [A, setA] = useState('17'); const [B, setB] = useState('5'); const [at, setAt] = useState(0); const [guess, setGuess] = useState(''); const [reply, setReply] = useState(''); const [play, setPlay] = useState(false);
-  const a = toNumber(A), b = toNumber(B); const whole = (n: number) => Number.isInteger(n) && Math.abs(n) <= 9999;
-  const err = !whole(a) || !whole(b) ? 'Use whole numbers from -9999 to 9999.' : b === 0 ? 'b cannot be 0. Dividing by zero has no answer, and the program would crash.' : '';
-  const steps = err ? [] : trace(a, b); const now = steps[at - 1]; const next = steps[at];
-  const go = () => { if (!next) return; const g = toNumber(guess); setReply(guess.trim() === '' ? '' : g === next.mem[next.put] ? `Your guess was right: ${next.put} is ${g}.` : `You guessed ${guess.trim()}. ${next.put} is ${next.mem[next.put]}.`); setGuess(''); setAt(at + 1); };
+/** Steps through one of the programs in labs.ts. */
+export function Tracer({ lab }: { lab: Lab }) {
+  const id = useId(); const [vals, setVals] = useState(() => lab.inputs.map((x) => String(x[1]))); const [at, setAt] = useState(0); const [guess, setGuess] = useState(''); const [reply, setReply] = useState(''); const [play, setPlay] = useState(false);
+  const v = vals.map(toNumber); const wrong = lab.inputs.find(([, , lo, hi], i) => !Number.isInteger(v[i]) || v[i] < lo || v[i] > hi); const err = wrong ? `Use whole numbers from ${wrong[2]} to ${wrong[3]}${lab.inputs.length > 1 ? ` for ${wrong[0]}` : ''}.` : lab.bad?.(v) ?? '';
+  const steps = err ? [] : lab.run(v); const code = err ? [] : lab.code(v); const now = steps[at - 1]; const next = steps[at]; const n = steps.length;
+  const go = () => { if (!next) return; const g = guess.trim(); const real = next.ask ? String(next.mem[next.ask]) : ''; const same = g.replace(/^'|'$/g, '').toUpperCase() === real.toUpperCase() || toNumber(g) === Number(real); setReply(!g || !next.ask ? '' : same ? `Your guess was right: ${next.ask} is ${real}.` : `You guessed ${g}. ${next.ask} is ${real}.`); setGuess(''); setAt(at + 1); };
   const reset = () => { setAt(0); setGuess(''); setReply(''); setPlay(false); };
-  useEffect(() => { if (!play) return; if (at >= 6) { setPlay(false); return; } const k = setTimeout(() => { setReply(''); setAt(at + 1); }, 1800); return () => clearTimeout(k); }, [play, at]);
-  return <section className="panel p-4 sm:p-5" aria-label="Memory lab"><h3 className="text-lg">Memory lab</h3><p className="text-soft mt-1">Run the program one line at a time and watch the boxes change. Guess before each step.</p>
-    <div className="mt-4 flex flex-wrap gap-4">{([['a', A, setA], ['b', B, setB]] as const).map(([n, v, set]) => <label key={n} className="w-28">Start {n} at<input id={`${id}${n}`} className="field mt-1" inputMode="text" autoComplete="off" value={v} onChange={(e) => { set(e.target.value); reset(); }} /></label>)}</div>
+  useEffect(() => { if (!play) return; if (at >= n) { setPlay(false); return; } const k = setTimeout(() => { setReply(''); setAt(at + 1); }, 1800); return () => clearTimeout(k); }, [play, at, n]);
+  const before = steps[at - 2];
+  return <section className="panel p-4 sm:p-5" aria-label={lab.title}><h3 className="text-lg">{lab.title}</h3><p className="text-soft mt-1">{lab.intro}</p>
+    <div className="mt-4 flex flex-wrap gap-4">{lab.inputs.map(([name], i) => <label key={name} className="w-28">Start {name} at<input id={`${id}${i}`} className="field mt-1" inputMode="text" autoComplete="off" value={vals[i]} onChange={(e) => { setVals(vals.map((x, k) => k === i ? e.target.value : x)); reset(); }} /></label>)}</div>
     {err ? <p role="alert" className="mt-4 rounded-xl bg-badbg text-bad px-4 py-3">{err}</p> : <>
-      <ol className="mt-4 rounded-xl bg-sunk py-2 overflow-x-auto">{steps.map((s, i) => <li key={s.line} aria-current={i === at - 1 ? 'step' : undefined} className={`px-4 py-1 ${i === at - 1 ? 'row-on font-semibold' : i >= at ? 'text-soft' : ''}`}><code>{s.line}</code></li>)}</ol>
-      <dl className="mt-4 grid grid-cols-3 sm:grid-cols-6 gap-2">{['a', 'b', 'q', 'r', 'x', 'y'].map((k) => { const v = now?.mem[k]; const hot = !!now && steps[at - 2]?.mem[k] !== v; return <div key={k} className={`rounded-xl border-2 text-center py-2 ${v === undefined ? 'border-dashed border-line' : hot ? 'border-main bg-sunk' : 'border-line'}`}><dt className="text-soft">{k}</dt><dd className="text-xl font-semibold tabular-nums min-h-8">{v ?? <span className="sr-only">not made yet</span>}</dd></div>; })}</dl>
-      <div role="status" className="mt-4 min-h-14">{reply && <p className="font-semibold">{reply}</p>}<p>{now ? now.say : 'Nothing has run yet. No box exists.'}</p></div>
-      {next && !play && <label className="block mt-3 max-w-72">Guess: what will {next.put} hold?<input className="field mt-1" inputMode="text" autoComplete="off" value={guess} onChange={(e) => setGuess(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} /></label>}
+      <ol className="mt-4 rounded-xl bg-sunk py-2 overflow-x-auto">{code.map((line, i) => <li key={i} aria-current={now?.at === i ? 'step' : undefined} className={`px-4 py-0.5 whitespace-pre ${now?.at === i ? 'row-on font-semibold' : ''}`}><code>{line}</code></li>)}</ol>
+      <dl className="mt-4 grid grid-cols-[repeat(auto-fit,minmax(5.5rem,1fr))] gap-2">{lab.boxes.map((k) => { const x = now?.mem[k]; const hot = !!now && before?.mem[k] !== x; return <div key={k} className={`rounded-xl border-2 text-center py-2 ${x === undefined ? 'border-dashed border-line' : hot ? 'border-main bg-sunk' : 'border-line'}`}><dt className="text-soft">{k}</dt><dd className="text-xl font-semibold tabular-nums min-h-8">{x ?? <span className="sr-only">no value</span>}</dd></div>; })}</dl>
+      {now?.wait && <div className="mt-4"><h4 className="text-soft">{now.wait.length ? 'Calls that are open, newest on top' : 'No call is open'}</h4><ol className="mt-1 max-w-48">{(lab.boxes.length > 1 ? [...now.wait].reverse() : now.wait).map((w) => <li key={w} className="border border-line bg-bg px-3 py-1 first:rounded-t-lg last:rounded-b-lg"><code>{w}</code></li>)}</ol></div>}
+      <div role="status" className="mt-4 min-h-14">{reply && <p className="font-semibold">{reply}</p>}<p>{now ? now.say : 'Nothing has run yet.'}</p></div>
+      {next?.ask && !play && <label className="block mt-3 max-w-72">Guess: what will {next.ask} hold?<input className="field mt-1" inputMode="text" autoComplete="off" value={guess} onChange={(e) => setGuess(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} /></label>}
       <div className="mt-4 flex flex-wrap gap-3"><button type="button" className="btn btn-main" disabled={!next || play} onClick={go}>Next line</button><button type="button" className="btn" disabled={!at || play} onClick={() => { setAt(at - 1); setReply(''); }}>Back</button><button type="button" className="btn" disabled={!next && !play} onClick={() => setPlay(!play)}>{play ? 'Pause' : 'Play'}</button><button type="button" className="btn" disabled={!at} onClick={reset}>Start again</button></div></>}
   </section>;
 }

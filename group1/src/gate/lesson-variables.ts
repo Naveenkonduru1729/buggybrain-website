@@ -1,6 +1,6 @@
 import type { Lesson } from './types';
 export const VARIABLES: Lesson = {
-  slug: 'variables', title: 'Variables and arithmetic in C', subject: 'C programming', minutes: 35, level: 'Starts from zero', checked: false,
+  slug: 'variables', title: 'Variables and arithmetic in C', short: 'Variables and arithmetic', names: ['Boxes with names', 'The one rule to keep'], subject: 'C programming', minutes: 35, level: 'Starts from zero', checked: false,
   goals: ['Say what a variable is and what happens when you store a value.', 'Predict the result of +, -, *, / and % on whole numbers.', 'Trace a short C program line by line on paper.'],
   before: 'Nothing. If you can add and divide numbers, you are ready.',
   wonder: { ask: 'You share 7 sweets equally between 2 children. A C program does the same sum with whole numbers. What does it print?', code: 'int a = 7, b = 2;\nprintf("%d", a / b);', o: ['3.5', '3', '4'], a: 1, reply: 'It prints 3. Both numbers are whole, so C gives a whole answer and drops the rest. This one habit of C is behind many wrong answers in GATE.' },

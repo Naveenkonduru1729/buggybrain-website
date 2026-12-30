@@ -3,7 +3,7 @@ export type Topic = { title: string; lesson?: string };
 export type Subject = { slug: string; title: string; needs: string; topics: Topic[] };
 const T = (s: string): Topic[] => s.split('; ').map((title) => ({ title }));
 export const SUBJECTS: Subject[] = [
-  { slug: 'c', title: 'C programming', needs: 'Nothing. Start here.', topics: [{ title: 'Variables and arithmetic', lesson: 'variables' }, ...T('Decisions; Loops; Functions; Pointers; Arrays and strings; Recursion; Structures and memory')] },
+  { slug: 'c', title: 'C programming', needs: 'Nothing. Start here.', topics: [{ title: 'Variables and arithmetic', lesson: 'variables' }, { title: 'Decisions', lesson: 'decisions' }, { title: 'Loops', lesson: 'loops' }, { title: 'Functions', lesson: 'functions' }, { title: 'Pointers', lesson: 'pointers' }, { title: 'Arrays and strings', lesson: 'arrays' }, { title: 'Recursion', lesson: 'recursion' }, { title: 'Structures and memory', lesson: 'structures' }] },
   { slug: 'ds', title: 'Data structures', needs: 'C programming', topics: T('Linked lists; Stacks; Queues; Trees and traversals; Binary search trees; Binary heaps; Graphs') },
   { slug: 'dm', title: 'Discrete mathematics', needs: 'School maths', topics: T('Propositional and first-order logic; Sets, relations and functions; Partial orders and lattices; Monoids and groups; Graph connectivity, matching and colouring; Counting; Recurrences and generating functions') },
   { slug: 'algo', title: 'Algorithms', needs: 'Data structures', topics: T('Time and space; Searching; Sorting; Hashing; Greedy; Dynamic programming; Divide and conquer; Graph traversal; Minimum spanning trees; Shortest paths') },

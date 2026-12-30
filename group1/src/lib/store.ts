@@ -113,4 +113,7 @@ export function startAuth() {
   });
 }
 export const useUser = (): User | null => useSyncExternalStore((f) => { const off = onAuth(f); subs.add(f); return () => { off(); subs.delete(f); }; }, currentUser, () => null);
-export const signOut = async () => { await auth.signOut(); clearDevice(); };
+const before: (() => Promise<void>)[] = [];
+/** Lets another part of the site finish saving before the student leaves. */
+export const onSignOut = (f: () => Promise<void>) => { before.push(f); };
+export const signOut = async () => { for (const f of before) await f().catch(() => {}); await auth.signOut(); clearDevice(); try { localStorage.removeItem('bb.gate'); } catch { /* private window */ } };

@@ -1,0 +1,8 @@
+import type { Q } from './types';
+type H = [string, string, string, string]; const NONE: H = ['', '', '', '']; const PRINTS = 'What does this program print?';
+/** Short ways to write a question. Test questions leave the hints out. */
+export const one = (id: string, marks: 1 | 2, level: number, stem: string, code: string, o: string[], key: string, steps: string[], trap: string, hints: H = NONE, why?: string[]): Q => ({ id, topic: id.split('-')[0], kind: 'MCQ', marks, level, stem: stem || PRINTS, ...(code && { code }), o, key, hints, steps, trap, ...(why && { why }) });
+export const many = (id: string, marks: 1 | 2, level: number, stem: string, code: string, o: string[], key: string, steps: string[], trap: string, hints: H = NONE, why?: string[]): Q => ({ ...one(id, marks, level, stem, code, o, '', steps, trap, hints, why), kind: 'MSQ', key: [...key] });
+export const num = (id: string, marks: 1 | 2, level: number, stem: string, code: string, key: number, steps: string[], trap: string, hints: H = NONE): Q => ({ id, topic: id.split('-')[0], kind: 'NAT', marks, level, stem: stem || PRINTS, ...(code && { code }), key: [key, key], hints, steps, trap });
+const SYL: [string, string] = ['Official GATE 2027 CS syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CS_GATE2027_Syllabus.pdf'];
+export const SOURCES: [string, string][] = [SYL, ['CS50, Harvard: a free course that starts with C', 'https://cs50.harvard.edu/x/']];
