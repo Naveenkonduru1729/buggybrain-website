@@ -24,3 +24,6 @@ Telangana Group 1 preparation site. Next.js (static export), TypeScript, Tailwin
 After they create an account, run in the Supabase SQL editor:
 
     insert into public.g1_admins (user_id) select id from auth.users where email = 'their@email';
+
+## Publishing
+Every push to `group1-platform` is built and published by the Cloudflare project `buggybrain-website`.
