@@ -38,3 +38,10 @@ export function Quiz({ items, onDone, tag = 'q' }: { items: Mcq[]; onDone?: (rig
     {i in picked && <p className="mt-2 text-soft" role="status"><strong className="text-ink">{picked[i] === m.a ? 'Correct.' : `Not quite. The answer is ${m.o[m.a]}.`}</strong> {m.why}</p>}
   </fieldset>)}{done && <p className="font-semibold" role="status">You got {right} of {items.length}. <button type="button" className="a font-normal min-h-11" onClick={() => setPicked({})}>Try again</button></p>}</div>;
 }
+export function PasswordField({ id, label, hint, isNew = false, value, set }: { id: string; label: string; hint?: string; isNew?: boolean; value: string; set: (v: string) => void }) {
+  const [show, setShow] = useState(false);
+  return <div><label htmlFor={id}>{label}</label>
+    <div className="relative mt-1"><input id={id} className="field pr-13!" type={show ? 'text' : 'password'} required minLength={isNew ? 8 : undefined} autoComplete={isNew ? 'new-password' : 'current-password'} autoCapitalize="none" autoCorrect="off" spellCheck={false} aria-describedby={hint ? `${id}-hint` : undefined} value={value} onChange={(e) => set(e.target.value)} />
+      <button type="button" onClick={() => setShow(!show)} aria-pressed={show} aria-controls={id} aria-label={show ? 'Hide password' : 'Show password'} title={show ? 'Hide password' : 'Show password'} className="absolute right-0 inset-y-0 grid place-items-center w-12 text-soft hover:text-ink"><Icon n={show ? 'eyeOff' : 'eye'} /></button></div>
+    {hint && <span id={`${id}-hint`} className="text-soft text-[.95rem]">{hint}</span>}</div>;
+}
