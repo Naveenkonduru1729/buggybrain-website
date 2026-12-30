@@ -60,6 +60,16 @@ import { FILEORG } from './lesson-fileorg';
 import { BTREE } from './lesson-btree';
 import { TRANSACTIONS } from './lesson-transactions';
 import { CONCURRENCY } from './lesson-concurrency';
+import { LAYERS } from './lesson-layers';
+import { DELAY } from './lesson-delay';
+import { ERRORS } from './lesson-errors';
+import { MEDIUM } from './lesson-medium';
+import { ROUTING } from './lesson-routing';
+import { IPV4 } from './lesson-ipv4';
+import { FRAGMENTATION } from './lesson-fragmentation';
+import { TCP } from './lesson-tcp';
+import { SOCKETS } from './lesson-sockets';
+import { WEB } from './lesson-web';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -69,6 +79,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   BOOLEAN, MINIMISE, COMBINATIONAL, SEQUENTIAL, NUMBERS, ARITHMETIC,
   ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE,
   PROCESSES, THREADS, SYNC, DEADLOCK, SCHEDULING, PAGING, VIRTUAL, FILES,
-  ER, RELALG, SQL, CONSTRAINTS, NORMAL, FILEORG, BTREE, TRANSACTIONS, CONCURRENCY];
+  ER, RELALG, SQL, CONSTRAINTS, NORMAL, FILEORG, BTREE, TRANSACTIONS, CONCURRENCY,
+  LAYERS, DELAY, ERRORS, MEDIUM, ROUTING, IPV4, FRAGMENTATION, TCP, SOCKETS, WEB];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

@@ -13,3 +13,4 @@ export const DL_SOURCES: [string, string][] = [SYL, ['All About Circuits: Digita
 export const COA_SOURCES: [string, string][] = [SYL, ['Dive into Systems, a free textbook', 'https://diveintosystems.org/']];
 export const OS_SOURCES: [string, string][] = [SYL, ['Operating Systems: Three Easy Pieces, a free textbook', 'https://pages.cs.wisc.edu/~remzi/OSTEP/']];
 export const DB_SOURCES: [string, string][] = [SYL, ['Database Design, 2nd edition, a free textbook', 'https://opentextbc.ca/dbdesign01/']];
+export const CN_SOURCES: [string, string][] = [SYL, ['Computer Networks: A Systems Approach, a free textbook', 'https://book.systemsapproach.org/']];
