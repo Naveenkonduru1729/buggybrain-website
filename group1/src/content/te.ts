@@ -19,7 +19,7 @@ export const TE: Record<string, string> = {
   'Outline paraphrased from Annexure-II of the notification. Checked on 30 December 2026.': 'నోటిఫికేషన్‌లోని అనుబంధం-II ఆధారంగా మా మాటల్లో రాసిన సిలబస్. 30 డిసెంబర్ 2026న సరిచూశాం.', 'Notification 02/2024': 'నోటిఫికేషన్ 02/2024',
   'Practice questions': 'సాధన ప్రశ్నలు', 'Sources': 'ఆధారాలు', 'Written with AI help and awaiting review by a subject expert. If you find an error, trust the source.': 'AI సహాయంతో రాసినది. సబ్జెక్టు నిపుణుల పరిశీలన ఇంకా జరగాలి. తప్పు కనిపిస్తే మూల గ్రంథాన్నే నమ్మండి.',
   'This is a short Telugu summary and has not yet been checked by a Telugu editor. The full lesson is in English.': 'ఇది చిన్న తెలుగు సారాంశం. తెలుగు సంపాదకులు ఇంకా పరిశీలించలేదు. పూర్తి పాఠం ఇంగ్లీషులో ఉంది.', 'Finished. Mark as not finished': 'పూర్తయింది. పూర్తి కాలేదని గుర్తించండి', 'Mark lesson as finished': 'పాఠం పూర్తయిందని గుర్తించండి',
-  'Polity': 'రాజ్యాంగం, పాలన', 'Telangana history': 'తెలంగాణ చరిత్ర', 'Telangana movement': 'తెలంగాణ ఉద్యమం', 'Designed and developed by Naveen Konduru': 'రూపకల్పన, అభివృద్ధి: నవీన్ కొండూరు',
+  'Polity': 'రాజ్యాంగం, పాలన', 'Telangana history': 'తెలంగాణ చరిత్ర', 'Telangana movement': 'తెలంగాణ ఉద్యమం', 'Website by Naveen Konduru': 'వెబ్‌సైట్: నవీన్ కొండూరు',
 'Modern India': 'ఆధునిక భారతదేశం', 'Geography': 'భూగోళశాస్త్రం', 'Economy': 'ఆర్థిక వ్యవస్థ', 'Environment': 'పర్యావరణం', 'Science & technology': 'శాస్త్ర సాంకేతికత', 'Data interpretation': 'దత్తాంశ విశ్లేషణ',
   'Prelims': 'ప్రిలిమ్స్', 'English': 'ఇంగ్లీష్', 'Paper I': 'పేపర్ I', 'Paper II': 'పేపర్ II', 'Paper III': 'పేపర్ III', 'Paper IV': 'పేపర్ IV', 'Paper V': 'పేపర్ V', 'Paper VI': 'పేపర్ VI',
   // Syllabus
