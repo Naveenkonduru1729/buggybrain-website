@@ -56,3 +56,9 @@ export const EE = {
   mc: [EESYL, POWER] as [string, string][],
   pm: [['Official GATE 2027 IN syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/IN_GATE2027_Syllabus.pdf'], POWER] as [string, string][],
 };
+const INSYL: [string, string] = ['Official GATE 2027 IN syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/IN_GATE2027_Syllabus.pdf'];
+export const IN = {
+  se: [INSYL, ['Lessons in Industrial Instrumentation by Tony Kuphaldt, a free textbook', 'https://ibiblio.org/kuphaldt/socratic/sinst/doc/liii.html']] as [string, string][],
+  op: [INSYL, ['University Physics Volume 3, a free OpenStax textbook', 'https://openstax.org/details/books/university-physics-volume-3']] as [string, string][],
+  sp: [INSYL, ['Instrumental Analysis by David Harvey, a free LibreTexts textbook', 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Instrumental_Analysis_(LibreTexts)']] as [string, string][],
+};
