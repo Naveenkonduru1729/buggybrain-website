@@ -15,3 +15,4 @@ export const OS_SOURCES: [string, string][] = [SYL, ['Operating Systems: Three E
 export const DB_SOURCES: [string, string][] = [SYL, ['Database Design, 2nd edition, a free textbook', 'https://opentextbc.ca/dbdesign01/']];
 export const CN_SOURCES: [string, string][] = [SYL, ['Computer Networks: A Systems Approach, a free textbook', 'https://book.systemsapproach.org/']];
 export const TOC_SOURCES: [string, string][] = [SYL, ['Introduction to Theory of Computation, a free textbook', 'https://cglab.ca/~michiel/TheoryOfComputation/']];
+export const CD_SOURCES: [string, string][] = [SYL, ['Introduction to Compilers and Language Design, a free textbook', 'https://dthain.github.io/books/compiler/']];

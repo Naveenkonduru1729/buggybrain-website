@@ -78,4 +78,11 @@ export const OUTLINE = [
   { slug: 'pumping', title: 'The pumping lemma', minutes: 50 },
   { slug: 'turing', title: 'Turing machines', minutes: 50 },
   { slug: 'undecidable', title: 'Undecidability', minutes: 55 },
+  { slug: 'lexer', title: 'Lexical analysis', minutes: 40 },
+  { slug: 'parsing', title: 'Parsing', minutes: 75 },
+  { slug: 'sdt', title: 'Syntax-directed translation', minutes: 50 },
+  { slug: 'runtime', title: 'Runtime environments', minutes: 50 },
+  { slug: 'threeaddress', title: 'Intermediate code', minutes: 50 },
+  { slug: 'localopt', title: 'Local optimisation', minutes: 50 },
+  { slug: 'dataflow', title: 'Data flow analysis', minutes: 55 },
 ];
