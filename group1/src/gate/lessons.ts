@@ -102,6 +102,7 @@ import { outlineOf } from './course';
 import { DA_BASE } from './da-base';
 import { DA_ML } from './da-ml';
 import { EC_ANALOG } from './ec-analog';
+import { EC_CONTROL } from './ec-control';
 import { EC_DEVICES } from './ec-devices';
 import { EC_CIRCUITS } from './ec-circuits';
 import { EC_SIGNALS } from './ec-signals';
@@ -121,7 +122,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES,
   ENGLISH, READING, QUANTITIES, CHARTS, REASONING, SHAPES];
 /** Every lesson of every paper. */
-export const ALL: Lesson[] = [...LESSONS, ...DA_BASE, ...DA_ML, ...EC_CIRCUITS, ...EC_SIGNALS, ...EC_DEVICES, ...EC_ANALOG];
+export const ALL: Lesson[] = [...LESSONS, ...DA_BASE, ...DA_ML, ...EC_CIRCUITS, ...EC_SIGNALS, ...EC_DEVICES, ...EC_ANALOG, ...EC_CONTROL];
 export const lessonsOf = (code: string): Lesson[] => code === 'CS' ? LESSONS : outlineOf(code).map((x) => ALL.find((l) => l.slug === x.slug)!);
 export const QUESTIONS = ALL.flatMap((l) => l.practice);
 export const CARDS = ALL.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

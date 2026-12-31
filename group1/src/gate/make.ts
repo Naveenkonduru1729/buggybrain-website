@@ -33,6 +33,7 @@ export const DA = {
 };
 const ECSYL: [string, string] = ['Official GATE 2027 EC syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EC_GATE2027_Syllabus.pdf'];
 export const EC = {
+  ct: [ECSYL, ['Feedback Systems by Åström and Murray, a free textbook', 'https://fbswiki.org/']] as [string, string][],
   dev: [ECSYL, ['Principles of Semiconductor Devices, a free textbook', 'https://ecee.colorado.edu/~bart/book/']] as [string, string][],
   an: [ECSYL, ['All About Circuits: Semiconductors, a free textbook', 'https://www.allaboutcircuits.com/textbook/semiconductors/']] as [string, string][],
   dc: [ECSYL, ['All About Circuits: Direct Current, a free textbook', 'https://www.allaboutcircuits.com/textbook/direct-current/']] as [string, string][],
