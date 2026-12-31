@@ -111,6 +111,7 @@ import { ME_HEAT } from './me-heat';
 import { ME_THERMO } from './me-thermo';
 import { ME_MAKING } from './me-making';
 import { CE_STRUCTURES } from './ce-structures';
+import { CE_SOIL } from './ce-soil';
 import { ME_DESIGN } from './me-design';
 import { IN_SENSORS } from './in-sensors';
 import { EE_MEASURE } from './ee-measure';
@@ -138,7 +139,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES,
   ENGLISH, READING, QUANTITIES, CHARTS, REASONING, SHAPES];
 /** Every lesson of every paper. */
-export const ALL: Lesson[] = [...LESSONS, ...DA_BASE, ...DA_ML, ...EC_CIRCUITS, ...EC_SIGNALS, ...EC_DEVICES, ...EC_ANALOG, ...EC_CONTROL, ...EC_COMMS, ...EC_FIELDS, ...EC_MATHS, ...EC_DIGITAL, ...EE_MACHINES, ...EE_POWER, ...EE_ELECTRONICS, ...EE_MEASURE, ...IN_SENSORS, ...ME_MECHANICS, ...ME_DESIGN, ...ME_FLUIDS, ...ME_HEAT, ...ME_THERMO, ...ME_MAKING, ...CE_STRUCTURES];
+export const ALL: Lesson[] = [...LESSONS, ...DA_BASE, ...DA_ML, ...EC_CIRCUITS, ...EC_SIGNALS, ...EC_DEVICES, ...EC_ANALOG, ...EC_CONTROL, ...EC_COMMS, ...EC_FIELDS, ...EC_MATHS, ...EC_DIGITAL, ...EE_MACHINES, ...EE_POWER, ...EE_ELECTRONICS, ...EE_MEASURE, ...IN_SENSORS, ...ME_MECHANICS, ...ME_DESIGN, ...ME_FLUIDS, ...ME_HEAT, ...ME_THERMO, ...ME_MAKING, ...CE_STRUCTURES, ...CE_SOIL];
 export const lessonsOf = (code: string): Lesson[] => code === 'CS' ? LESSONS : outlineOf(code).map((x) => ALL.find((l) => l.slug === x.slug)!);
 export const QUESTIONS = ALL.flatMap((l) => l.practice);
 export const CARDS = ALL.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

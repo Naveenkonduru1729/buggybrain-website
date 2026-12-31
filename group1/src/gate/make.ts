@@ -80,6 +80,7 @@ export const ME = {
 };
 const CESYL: [string, string] = ['Official GATE 2027 CE syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CE_GATE2027_Syllabus.pdf'];
 export const CE = {
+  so: [CESYL, ['Soil Mechanics, a free NPTEL course from IIT Kharagpur', 'https://onlinecourses.nptel.ac.in/noc20_ce38/preview'], ['Foundation Engineering, a free NPTEL course from IIT Kharagpur', 'https://onlinecourses.nptel.ac.in/noc21_ce01/preview']] as [string, string][],
   sa: [CESYL, ['Structural Analysis by Felix Udoeyo, a free textbook', 'https://temple.manifoldapp.org/projects/structural-analysis']] as [string, string][],
   rc: [CESYL, ['Design of Reinforced Concrete Structures, a free NPTEL course from IIT Kharagpur', 'https://nptel.ac.in/courses/105105105']] as [string, string][],
   st: [CESYL, ['Design of Steel Structures, a free NPTEL course from IIT Kharagpur', 'https://onlinecourses.nptel.ac.in/noc20_ce37/preview']] as [string, string][],
