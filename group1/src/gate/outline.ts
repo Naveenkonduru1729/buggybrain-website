@@ -72,4 +72,10 @@ export const OUTLINE = [
   { slug: 'tcp', title: 'TCP and UDP', minutes: 65 },
   { slug: 'sockets', title: 'Sockets', minutes: 40 },
   { slug: 'web', title: 'DNS and HTTP', minutes: 45 },
+  { slug: 'automata', title: 'Regular expressions and finite automata', minutes: 65 },
+  { slug: 'grammars', title: 'Context-free grammars', minutes: 55 },
+  { slug: 'pushdown', title: 'Pushdown automata', minutes: 50 },
+  { slug: 'pumping', title: 'The pumping lemma', minutes: 50 },
+  { slug: 'turing', title: 'Turing machines', minutes: 50 },
+  { slug: 'undecidable', title: 'Undecidability', minutes: 55 },
 ];

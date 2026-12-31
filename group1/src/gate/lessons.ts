@@ -70,6 +70,12 @@ import { FRAGMENTATION } from './lesson-fragmentation';
 import { TCP } from './lesson-tcp';
 import { SOCKETS } from './lesson-sockets';
 import { WEB } from './lesson-web';
+import { AUTOMATA } from './lesson-automata';
+import { GRAMMARS } from './lesson-grammars';
+import { PUSHDOWN } from './lesson-pushdown';
+import { PUMPING } from './lesson-pumping';
+import { TURING } from './lesson-turing';
+import { UNDECIDABLE } from './lesson-undecidable';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -80,6 +86,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   ADDRESSING, ALU, CONTROL, MEMORY, CACHE, IO, PIPELINE,
   PROCESSES, THREADS, SYNC, DEADLOCK, SCHEDULING, PAGING, VIRTUAL, FILES,
   ER, RELALG, SQL, CONSTRAINTS, NORMAL, FILEORG, BTREE, TRANSACTIONS, CONCURRENCY,
-  LAYERS, DELAY, ERRORS, MEDIUM, ROUTING, IPV4, FRAGMENTATION, TCP, SOCKETS, WEB];
+  LAYERS, DELAY, ERRORS, MEDIUM, ROUTING, IPV4, FRAGMENTATION, TCP, SOCKETS, WEB,
+  AUTOMATA, GRAMMARS, PUSHDOWN, PUMPING, TURING, UNDECIDABLE];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));
