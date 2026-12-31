@@ -85,4 +85,13 @@ export const OUTLINE = [
   { slug: 'threeaddress', title: 'Intermediate code', minutes: 50 },
   { slug: 'localopt', title: 'Local optimisation', minutes: 50 },
   { slug: 'dataflow', title: 'Data flow analysis', minutes: 55 },
+  { slug: 'matrices', title: 'Matrices and determinants', minutes: 50 },
+  { slug: 'systems', title: 'Linear systems and LU', minutes: 50 },
+  { slug: 'eigen', title: 'Eigenvalues', minutes: 50 },
+  { slug: 'limits', title: 'Limits and continuity', minutes: 45 },
+  { slug: 'maxima', title: 'Maxima, minima and the mean value theorem', minutes: 50 },
+  { slug: 'integration', title: 'Integration', minutes: 50 },
+  { slug: 'probability', title: 'Probability and Bayes', minutes: 60 },
+  { slug: 'distributions', title: 'Distributions', minutes: 60 },
+  { slug: 'averages', title: 'Mean, median and deviation', minutes: 40 },
 ];

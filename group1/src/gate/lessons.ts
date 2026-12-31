@@ -83,6 +83,15 @@ import { RUNTIME } from './lesson-runtime';
 import { THREEADDRESS } from './lesson-threeaddress';
 import { LOCALOPT } from './lesson-localopt';
 import { DATAFLOW } from './lesson-dataflow';
+import { MATRICES } from './lesson-matrices';
+import { SYSTEMS } from './lesson-systems';
+import { EIGEN } from './lesson-eigen';
+import { LIMITS } from './lesson-limits';
+import { MAXIMA } from './lesson-maxima';
+import { INTEGRATION } from './lesson-integration';
+import { PROBABILITY } from './lesson-probability';
+import { DISTRIBUTIONS } from './lesson-distributions';
+import { AVERAGES } from './lesson-averages';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -95,6 +104,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   ER, RELALG, SQL, CONSTRAINTS, NORMAL, FILEORG, BTREE, TRANSACTIONS, CONCURRENCY,
   LAYERS, DELAY, ERRORS, MEDIUM, ROUTING, IPV4, FRAGMENTATION, TCP, SOCKETS, WEB,
   AUTOMATA, GRAMMARS, PUSHDOWN, PUMPING, TURING, UNDECIDABLE,
-  LEXER, PARSING, SDT, RUNTIME, THREEADDRESS, LOCALOPT, DATAFLOW];
+  LEXER, PARSING, SDT, RUNTIME, THREEADDRESS, LOCALOPT, DATAFLOW,
+  MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

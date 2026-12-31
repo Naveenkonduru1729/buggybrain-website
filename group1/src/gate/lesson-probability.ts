@@ -1,0 +1,38 @@
+import { EM_SOURCES, num, one } from './make';
+import type { Lesson } from './types';
+export const PROBABILITY: Lesson = {
+  slug: 'probability', title: 'Probability and Bayes', short: 'Probability', names: ['Counting the cases', 'Turning the question round'], subject: 'Linear algebra, calculus and probability', minutes: 60, level: 'Follows Integration', checked: false,
+  goals: ['Add and multiply probabilities in the right case.', 'Work with "given that".', 'Use the theorem of Bayes.'], before: 'Fractions, and counting.',
+  wonder: { ask: 'A disease is rare: 1 of 100 people has it. A test finds 99% of the ill, and gives a false alarm for 1% of the healthy. Your test is positive. How likely is it that you are ill?', o: ['99%', '50%'], a: 1, reply: 'Only 50%. Take 10,000 people: 100 are ill, and 99 of them test positive. Of the 9900 healthy ones, also 99 test positive. So half of all alarms are false.' },
+  need: 'We must decide although we do not know everything. Probability tells how much to trust a guess, and how to change it when news comes.', used: 'Spam filters, medicine, insurance, machine learning. GATE asks two or three questions about it every year.',
+  likeness: 'Think of 1000 people instead of percentages. Then you simply count heads.',
+  explain: {
+    Beginner: ['If all cases are equally likely: probability = good cases / all cases. It is between 0 and 1.', 'Not A: 1 - P(A). For "at least one", this is often the short way.', 'Independent events: one does not change the chance of the other. Then multiply for "and".'],
+    Standard: ['A or B: P(A) + P(B) - P(A and B). What is in both must not be counted twice.', 'Given B: P(A | B) = P(A and B) / P(B). We look only at the cases with B.', 'A and B: P(B) × P(A | B). If they are independent, this is P(A) × P(B).', 'Total probability: P(D) = P(A) × P(D | A) + P(B) × P(D | B), if either A or B happens.', 'Bayes: P(A | D) = P(A) × P(D | A) / P(D). It turns the question round.'],
+    Advanced: ['Mutually exclusive (never both) and independent are not the same. If both have a positive probability, they cannot be both at once.', 'Three events can be independent in pairs, and still not all together.', 'Drawing without putting back: the chances change with each draw. Multiply 3/5 × 2/4.', 'If a coin is thrown until the first head comes, the average number of throws is 1/p.'],
+  },
+  rule: { text: 'P(A | D) = P(A) × P(D | A) / P(D)', reason: ['P(A and D) can be written in two ways: P(D) × P(A | D), or P(A) × P(D | A).', 'Both are the same number.', 'Divide by P(D).', 'In heads: of all who are in D, which part is also in A?'], terms: [['P(A | B)', 'the chance of A, if B is known'], ['independent', 'one does not change the other'], ['exclusive', 'never both'], ['total', 'the sum over all ways']] },
+  examples: [
+    { q: 'Machine A makes 60% of all parts, and 2% of its parts are bad. Machine B makes 40%, and 3% are bad. A part is bad. How likely is it from A?', steps: ['Take 1000 parts. A: 600, of them 12 bad. B: 400, of them 12 bad.', '24 are bad, and 12 come from A.', '12 / 24 = 0.5.'], answer: '0.5' },
+    { q: 'A bag has 3 red and 2 blue balls. Two are drawn without putting back. How likely are two red ones?', steps: ['First: 3/5.', 'Then 2 red ones are left among 4: 2/4.', '3/5 × 2/4 = 6/20.'], answer: '0.3' },
+  ],
+  mistakes: [['Mixing up P(A | B) and P(B | A).', 'Most ill people test positive. But not most positive people are ill.'], ['Adding without taking away what is in both.', 'P(A or B) = P(A) + P(B) - P(A and B).'], ['Multiplying although the events are not independent.', 'Then use P(A | B).'], ['Counting the cases of "at least one" one by one.', 'Use 1 - P(none).']],
+  exam: ['For Bayes, take 1000 people or parts, and make a small table.', 'Look for the words: and, or, given, at least.', 'Is the ball put back or not?'],
+  quick: ['Good cases / all cases.', 'Or: add, minus both. And: multiply, if independent.', 'Given B: divide by P(B).', 'At least one: 1 - none.', 'Bayes: this way / all ways.'],
+  cards: [['P(not A)?', '1 - P(A).'], ['P(A | B)?', 'P(A and B) / P(B).'], ['When may you simply multiply for "and"?', 'If the events are independent.'], ['What does Bayes do?', 'It turns P(D | A) into P(A | D).'], ['Can exclusive events with positive chances be independent?', 'No.']],
+  sources: EM_SOURCES,
+  practice: [
+    num('probability-1', 1, 1, 'Two fair coins are thrown. What is the probability of at least one head?', '', 0.75, ['No head: 1/4. So 1 - 1/4.'], 'Giving 0.5.', ['What is the opposite of "at least one"?', 'No head at all.', 'This is one of 4 cases.', '1 - 1/4.']),
+    num('probability-2', 1, 2, 'A and B are independent, with P(A) = 0.5 and P(B) = 0.4. What is P(A or B)?', '', 0.7, ['P(A and B) = 0.2. 0.5 + 0.4 - 0.2 = 0.7.'], 'Giving 0.9 and counting the common part twice.', ['What must be subtracted?', 'The part that is in both.', 'They are independent: 0.5 × 0.4.', '0.9 - 0.2.']),
+    num('probability-3', 2, 2, 'A bag has 4 red balls and 1 blue ball. Two are drawn without putting back. What is the probability that both are red?', '', 0.6, ['4/5 × 3/4 = 3/5.'], 'Putting the first ball back and giving 0.64.', ['How likely is the first one red?', '4/5.', 'What is left in the bag then?', '3 red ones among 4.']),
+    num('probability-4', 2, 3, 'Factory A makes 80% of all lamps, and 1% of its lamps are bad. Factory B makes 20%, and 4% of its lamps are bad. A lamp is bad. What is the probability that it comes from A?', '', 0.5, ['Of 1000 lamps: A makes 800, 8 bad. B makes 200, 8 bad.', '8 / 16 = 0.5.'], 'Giving 0.8, without using the news that it is bad.', ['Take 1000 lamps.', 'How many bad ones come from A? 8.', 'How many from B? 4% of 200.', 'Which part of all bad ones is from A?']),
+    num('probability-5', 1, 2, 'One of the numbers 1 to 10 is chosen at random. It is even. What is the probability that it is larger than 6?', '', 0.4, ['Even: 2, 4, 6, 8, 10. Larger than 6: 8 and 10. 2/5.'], 'Dividing by 10 and giving 0.2.', ['Which numbers are still possible?', '2, 4, 6, 8, 10.', 'Which of them are larger than 6?', '8 and 10.']),
+    one('probability-6', 1, 2, 'P(A) = 0.3, P(B) = 0.4, and P(A and B) = 0.12. What is true?', '', ['A and B are independent', 'A and B are mutually exclusive', 'Both', 'Neither'], 'A', ['0.3 × 0.4 = 0.12: independent. They can happen together, so they are not exclusive.'], 'Mixing up the two words.', ['Work out P(A) × P(B).', '0.12. Is it equal to P(A and B)?', 'Yes. What does this mean?', 'And can both happen at once?'], ['Right.', 'Then P(A and B) would be 0.', 'They cannot be both.', 'One is true.']),
+  ],
+  test: [
+    num('probability-t1', 1, 2, 'A player hits with the probability 0.5 on each try, independently. What is the probability of at least one hit in 3 tries?', '', 0.875, ['1 - 0.5³ = 1 - 0.125.'], 'Adding three times 0.5.'),
+    num('probability-t2', 1, 2, 'It rains with the probability 0.5. If it rains, a bus is late with the probability 0.6, otherwise with 0.2. How likely is a late bus?', '', 0.4, ['0.5 × 0.6 + 0.5 × 0.2 = 0.3 + 0.1.'], 'Adding 0.6 and 0.2.'),
+    one('probability-t3', 1, 3, 'A and B are mutually exclusive, and both have a positive probability. What is true?', '', ['They are independent', 'They are not independent', 'P(A or B) = 1', 'P(A) = P(B)'], 'B', ['If A happens, B cannot. So A changes the chance of B.'], 'Thinking that exclusive means "have nothing to do with each other".'),
+    num('probability-t4', 2, 3, '10% of all mails are spam. A filter marks 90% of the spam, and also 10% of the good mails. A mail is marked. What is the probability that it is spam?', '', 0.5, ['Of 1000 mails: 100 spam, 90 marked. 900 good, 90 marked.', '90 / 180.'], 'Giving 0.9.'),
+  ],
+};

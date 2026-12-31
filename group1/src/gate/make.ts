@@ -16,3 +16,4 @@ export const DB_SOURCES: [string, string][] = [SYL, ['Database Design, 2nd editi
 export const CN_SOURCES: [string, string][] = [SYL, ['Computer Networks: A Systems Approach, a free textbook', 'https://book.systemsapproach.org/']];
 export const TOC_SOURCES: [string, string][] = [SYL, ['Introduction to Theory of Computation, a free textbook', 'https://cglab.ca/~michiel/TheoryOfComputation/']];
 export const CD_SOURCES: [string, string][] = [SYL, ['Introduction to Compilers and Language Design, a free textbook', 'https://dthain.github.io/books/compiler/']];
+export const EM_SOURCES: [string, string][] = [SYL, ['Linear Algebra by Jim Hefferon, a free textbook', 'https://hefferon.net/linearalgebra/'], ['Calculus Volume 1, a free OpenStax textbook', 'https://openstax.org/details/books/calculus-volume-1'], ['Introductory Statistics 2e, a free OpenStax textbook', 'https://openstax.org/details/books/introductory-statistics']];
