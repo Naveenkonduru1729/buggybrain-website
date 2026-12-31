@@ -97,14 +97,14 @@ export const PAPERS: Paper[] = [
   { slug: 'paper-6', code: 'Paper VI', title: 'Telangana Movement and State Formation', te: 'తెలంగాణ ఉద్యమం, రాష్ట్ర ఆవిర్భావం', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'The idea of Telangana (1948–1970)', units: [
-        u('Historical background, Mulki and non-Mulki, merger into India'), u('1952 Mulki agitation and the States Reorganisation Commission', 'gentlemens-agreement-1969'),
+        u('Historical background, Mulki and non-Mulki, merger into India', 'mulki-and-merger'), u('1952 Mulki agitation and the States Reorganisation Commission', 'gentlemens-agreement-1969'),
         u('Formation of Andhra Pradesh, Gentlemen’s Agreement and its violation', 'gentlemens-agreement-1969'),
         u('Employment grievances, Kothagudem protests and the 1969 agitation', 'gentlemens-agreement-1969'), u('Telangana Praja Samithi, All-Party Accord, G.O. 36, eight-point and five-point formulas', 'gentlemens-agreement-1969') ] },
       { title: 'Mobilisational phase (1971–1990)', units: [
-        u('Mulki rulings, Jai Andhra, Six-Point Formula, Article 371-D and G.O. 610'), u('Naxalite movement, anti-landlord struggles and Adivasi resistance'),
-        u('Regional parties, identity and culture debates'), u('Liberalisation, disparities, Madiga and Tudum Debba movements, agrarian crisis'), u('Telangana identity and growing unrest') ] },
+        u('Mulki rulings, Jai Andhra, Six-Point Formula, Article 371-D and G.O. 610', 'six-point-formula'), u('Naxalite movement, anti-landlord struggles and Adivasi resistance', 'peasant-adivasi-struggles'),
+        u('Regional parties, identity and culture debates', 'regional-parties-culture'), u('Liberalisation, disparities, Madiga and Tudum Debba movements, agrarian crisis', 'reforms-and-new-movements'), u('Telangana identity and growing unrest', 'quest-for-identity') ] },
       { title: 'Towards formation of Telangana State (1991–2014)', units: [
-        u('Civil society and intellectual mobilisation'), u('TRS founded, alliances, committees and the JAC', 'telangana-state-formation'),
+        u('Civil society and intellectual mobilisation', 'civil-society-1990s'), u('TRS founded, alliances, committees and the JAC', 'telangana-state-formation'),
         u('Role of parties and social groups; protests and sacrifices', 'telangana-state-formation'), u('Cultural revival and mass mobilisation', 'telangana-state-formation'),
         u('Srikrishna Committee, Parliament and the Reorganisation Act, 2014', 'telangana-state-formation') ] } ] },
 ];
