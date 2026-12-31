@@ -48,3 +48,9 @@ export const EC = {
   ss: [ECSYL, ['Signals and Systems, a free MIT course', 'https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/']] as [string, string][],
   ds: [ECSYL, ['The Scientist and Engineer’s Guide to Digital Signal Processing, a free textbook', 'https://www.dspguide.com/']] as [string, string][],
 };
+const EESYL: [string, string] = ['Official GATE 2027 EE syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf'];
+const POWER: [string, string] = ['Introduction to Electric Power Systems, a free MIT course', 'https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/'];
+export const EE = {
+  mc: [EESYL, POWER] as [string, string][],
+  pm: [['Official GATE 2027 IN syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/IN_GATE2027_Syllabus.pdf'], POWER] as [string, string][],
+};
