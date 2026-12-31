@@ -11,7 +11,7 @@ export function Resume() {
   const one = LESSONS.find((l) => !p.items.lesson[l.slug]) ?? LESSONS[0]; const last = OUTLINE.find((x) => x.slug === g.last && !g.done[x.slug]); const two = last ?? OUTLINE.find((x) => !g.done[x.slug]) ?? OUTLINE[0];
   const best = (xs: { score: number; max: number }[]) => Math.round(Math.max(...xs.map((x) => (100 * x.score) / x.max)));
   const rows = [
-    { name: code === 'DA' ? 'GATE Data Science and AI' : code === 'CS' ? 'GATE Computer Science' : `GATE ${b.code}`, done: OUTLINE.filter((x) => g.done[x.slug]).length, all: OUTLINE.length, next: two.title, lang: 'en', href: `/gate-preparation/learn/${two.slug}/`, tests: g.tests.filter((x) => x.lesson.startsWith('test:')) },
+    { name: code === 'DA' ? 'GATE Data Science and AI' : code === 'CS' ? 'GATE Computer Science' : `GATE ${b.code}`, done: OUTLINE.filter((x) => g.done[x.slug]).length, all: OUTLINE.length, next: two.title, lang: 'en', href: '/gate-preparation/', tests: g.tests.filter((x) => x.lesson.startsWith('test:')) },
     { name: 'Telangana Group 1', done: LESSONS.filter((l) => p.items.lesson[l.slug]).length, all: LESSONS.length, next: nameOf(one), lang: undefined, href: `/learn/${one.slug}/`, tests: p.results as { score: number; max: number }[] },
   ];
   return <section><h2>{t('Continue where you stopped')}</h2>{user && <p className="text-soft mt-1">{t('Your progress is saved in your account.')}</p>}

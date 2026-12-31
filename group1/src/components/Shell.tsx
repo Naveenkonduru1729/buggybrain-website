@@ -17,7 +17,7 @@ export const TABS = [
   ['/', 'Home', 'home'], ['/daily-updates/', 'Daily Updates', 'news'], ['/current-affairs/', 'Current Affairs', 'globe'], ['/learn-english/', 'Learn English / Vocabulary', 'word'],
   ['/exam-dates/', 'Exam dates', 'calendar'], ['/digital-library/', 'Digital Library', 'book'], ['/my-performance/', 'My Performance', 'chart'], ['/group-1/', 'Group 1 Information', 'info'], ['/account/', 'My Account', 'user'],
 ] as const;
-const BOTTOM = [['/gate-preparation/', 'GATE', 'chip'], ['/course/', 'Group 1', 'course'], ['/', 'Home', 'home'], ['/daily-updates/', 'Updates', 'news']] as const;
+const BOTTOM = [['/', 'Home', 'home'], ['/gate-preparation/', 'GATE', 'chip'], ['/course/', 'Group 1', 'course'], ['/daily-updates/', 'Updates', 'news']] as const;
 
 /* Matches the phone's top bar to the page. */
 const tint = () => document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
@@ -39,9 +39,10 @@ export function Shell({ children }: { children: ReactNode }) {
   const course = inGroup1(path) || path.startsWith('/learn/');
   const list = (
     <nav aria-label="Main">
+      <Link href="/" aria-current={on('/') ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${on('/') ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="home" className="size-5 text-link" />{t('Home')}</Link>
       <Link href="/gate-preparation/" aria-current={on('/gate-preparation/') ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${on('/gate-preparation/') ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="chip" className="size-5 text-link" />{t('GATE Preparation')}</Link>
       <Link href="/course/" aria-current={course ? 'page' : undefined} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 min-h-11 mb-0.5 font-semibold ${course ? 'bg-sunk' : 'hover:bg-sunk'}`}><Icon n="course" className="size-5 text-link" />{t('Group 1 course')}</Link>
-      <ul className="space-y-0.5">{TABS.map(([href, label, icon]) => (
+      <ul className="space-y-0.5">{TABS.slice(1).map(([href, label, icon]) => (
         <li key={href} className={href === '/daily-updates/' || href === '/my-performance/' ? 'mt-3! pt-3 border-t border-line' : ''}><Link href={href} onClick={() => setOpen(false)} aria-current={on(href) ? 'page' : undefined}
           className={`flex items-center gap-3 rounded-xl px-3 min-h-11 leading-tight ${on(href) ? 'bg-sunk font-semibold' : 'text-soft hover:text-ink hover:bg-sunk'}`}><Icon n={icon} />{t(label)}</Link></li>))}</ul>
     </nav>);

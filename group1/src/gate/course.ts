@@ -87,7 +87,7 @@ const LIGHT = new Map([...OUTLINE, ...DA_OUTLINE, ...EC_OUTLINE].map((x) => [x.s
 export const outlineOf = (code: string) => code === 'CS' ? OUTLINE : subjectsOf(code).flatMap((s) => s.topics).flatMap((t) => LIGHT.get(t.lesson ?? '') ?? []);
 /** Timed tests that fit a paper. */
 const OWN_TESTS: Record<string, string[]> = {
-  CE: ['cma-1', 'mec-1', 'str-1', 'rcs-1', 'soi-1', 'fnd-1'], EC: ['mth-1', 'cir-1', 'dev-1', 'ana-1', 'ctl-1', 'com-1', 'fld-1'], EE: ['mth-1', 'cir-1', 'mch-1', 'pwr-1', 'ana-1', 'pel-1', 'ctl-1', 'msr-1'], IN: ['mth-1', 'cir-1', 'ana-1', 'ctl-1', 'msr-1', 'sen-1'], ME: ['mth-1', 'mec-1', 'mde-1', 'flu-1', 'hea-1', 'thm-1', 'tmc-1', 'mfg-1', 'prd-1'], DA: ['da-1'],
+  CE: ['chn-1', 'hyd-1', 'cma-1', 'mec-1', 'str-1', 'rcs-1', 'soi-1', 'fnd-1'], EC: ['mth-1', 'cir-1', 'dev-1', 'ana-1', 'ctl-1', 'com-1', 'fld-1'], EE: ['mth-1', 'cir-1', 'mch-1', 'pwr-1', 'ana-1', 'pel-1', 'ctl-1', 'msr-1'], IN: ['mth-1', 'cir-1', 'ana-1', 'ctl-1', 'msr-1', 'sen-1'], ME: ['mth-1', 'mec-1', 'mde-1', 'flu-1', 'hea-1', 'thm-1', 'tmc-1', 'mfg-1', 'prd-1'], DA: ['da-1'],
 };
 export const testsOf = (code: string): ((slug: string) => boolean) => code === 'CS' ? (x) => !Object.values(OWN_TESTS).some((l) => l.includes(x)) : code === 'DA' ? (x) => ['da-1', 'em-1', 'ds-1', 'algo-1', 'db-1', 'ga-1'].includes(x) : (x) => !!OWN_TESTS[code]?.includes(x) || !!branch(code)?.shared.some((s) => x === `${s}-1`);
 /** The lesson that comes after this one: the next open one, or an open one from the start. Null if all are finished. */
