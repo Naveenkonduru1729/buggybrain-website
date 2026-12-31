@@ -1,4 +1,5 @@
 'use client';
+import { BranchLine, hrefOf, myBranch } from './Branches';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -27,11 +28,12 @@ function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
   const mark = (k: boolean) => { recall(c.id, k); setShow(false); setI(i + 1); if (i + 1 === ids.length) onDone?.(); };
   return <div className="panel p-5"><p className="text-soft">Card {i + 1} of {ids.length}</p><p className="mt-2 text-lg font-semibold">{c.front}</p>{show ? <><p role="status" className="mt-3 text-lg">{c.back}</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" className="btn btn-main" onClick={() => mark(true)}>I knew it</button><button type="button" className="btn" onClick={() => mark(false)}>Not yet</button></div></> : <button type="button" className="btn btn-main mt-5" onClick={() => setShow(true)}>Say it, then show the answer</button>}</div>;
 }
-export function Today() {
+export function Today() { const b = myBranch(useGate()); return b.code === 'CS' ? <TodayCS /> : <Frame><BranchLine /><section className="panel p-5"><h1 className="text-2xl!">{b.name}</h1><p className="text-soft mt-2 prose">Your exam details, syllabus, topics and past papers are on one page. Our lessons for this paper are not written yet.</p><Link className="btn btn-main mt-4" href={hrefOf(b)}>Open my paper</Link></section><p className="mt-6 prose">The tabs above belong to the Computer Science course. General Aptitude in it is the same for every paper.</p></Frame>; }
+function TodayCS() {
   const g = useGate(); const [due, setDue] = useState<string[]>([]); const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
   useEffect(() => { setQ(QUESTIONS[[...istDate()].reduce((n, c) => n + c.charCodeAt(0), 0) % QUESTIONS.length]); setDue(CARDS.filter((c) => { const x = saved().cards[c.id]; return x && x.due <= istDate(); }).map((c) => c.id)); /* chosen once, so the list stays still while you answer */ }, []);
   const done = Object.keys(g.done).length; const lesson = LESSONS.find((l) => !g.done[l.slug]) ?? LESSONS[0]; const all = done >= LESSONS.length; const acc = accuracy(g); const fresh = !done && !g.tries.length && !g.last;
-  return <Frame><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? 'You do not need to know any programming. Begin with one idea and one small program.' : all ? 'Now practise: answer the question below, and take the timed tests.' : 'Carry on from here. Stop whenever you like; nothing is lost.'}</p></header>
+  return <Frame><BranchLine /><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? 'You do not need to know any programming. Begin with one idea and one small program.' : all ? 'Now practise: answer the question below, and take the timed tests.' : 'Carry on from here. Stop whenever you like; nothing is lost.'}</p></header>
     <section className="panel p-5 mt-6"><p className="text-soft">{lesson.subject}, about {lesson.minutes} minutes</p><h2 className="mt-1">{lesson.title}</h2><Link className="btn btn-main mt-4" href={at(lesson.slug)}>{all ? 'Read it again' : g.last === lesson.slug ? 'Continue' : 'Start the lesson'}</Link></section>
     {due.length > 0 && <section className="mt-10"><h2 className="mb-3">Cards to remember today</h2><Cards ids={due} /></section>}
     {q && <section className="mt-10"><h2>Question of the day</h2><Question key={q.id} q={q} /></section>}

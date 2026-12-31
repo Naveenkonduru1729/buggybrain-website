@@ -7,6 +7,7 @@ import { nameOf, t } from '@/lib/lang';
 import { LESSONS } from '@/content/lessons';
 import { OUTLINE } from '@/gate/outline';
 import { useGate } from '@/gate/store';
+import { hrefOf, myBranch } from '@/gate/Branches';
 import { dayNumber, streak, useMyName, useProgress, useToday } from '@/lib/store';
 
 const DOORS = [
@@ -18,7 +19,7 @@ const DOORS = [
 
 /* The two exams first, then four ways in. Everything else lives in its own tab. */
 export function Home() {
-  const today = useToday(); const p = useProgress(); const name = useMyName(); const g = useGate();
+  const today = useToday(); const p = useProgress(); const name = useMyName(); const g = useGate(); const b = myBranch(g);
   const done = LESSONS.filter((l) => p.items.lesson[l.slug]).length;
   const next = LESSONS.find((l) => !p.items.lesson[l.slug]);
   const lesson = next ?? LESSONS[(today ? dayNumber(today) : 0) % LESSONS.length];
@@ -29,14 +30,14 @@ export function Home() {
       <h1 className="text-[2.125rem]! sm:text-5xl! max-w-[16ch] sm:max-w-none">{name ? <span className="line-clamp-2 break-words">{t('Welcome, {n}', { n: name })}</span> : t(done || gdone ? 'Welcome back' : 'Prepare for GATE and Group 1')}</h1>
       <p className="mt-2 text-lg sm:text-xl">{done || gdone ? (days > 1 ? t('{n} days of study in a row', { n: days }) : t('Your next lesson is ready')) : t('One calm lesson at a time')}</p></div></div>
     <div className="max-w-3xl mx-auto">
-      <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
+      {b.code !== 'CS' ? <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7"><p className="font-semibold">GATE {b.code}</p><h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{b.name}</h2><p className="text-soft mt-1">{t('Exam details, syllabus and past papers')}</p><div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={hrefOf(b)}>{t('Open my GATE paper')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Change paper')}</Link></div></section> : <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
         <p className="font-semibold">{t('GATE Computer Science')}</p>
         <p className="text-soft">{t(gdone >= OUTLINE.length ? 'You finished every lesson. Revise this one' : gdone ? 'Your next lesson' : 'Start from zero. Lessons are in English')}</p>
         <h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{gnext.title}</h2>
         <p className="text-soft mt-1">{t('{n} minutes', { n: gnext.minutes })}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={`/gate-preparation/learn/${gnext.slug}/`}>{t(gdone ? 'Continue' : 'Start GATE lessons')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/">{t('Open GATE Preparation')}</Link></div>
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={`/gate-preparation/learn/${gnext.slug}/`}>{t(gdone ? 'Continue' : 'Start GATE lessons')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/">{t('Open GATE Preparation')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Choose another GATE paper')}</Link></div>
         {gdone > 0 && <div className="mt-4"><div className="h-1.5 rounded-full bg-sunk overflow-hidden" aria-hidden="true"><div className="h-full rounded-full bg-tangedu" style={{ width: `${(gdone / OUTLINE.length) * 100}%` }} /></div><p className="text-soft mt-2">{t('You have finished {a} of {b} lessons', { a: gdone, b: OUTLINE.length })}</p></div>}
-      </section>
+      </section>}
       <section aria-label={t('Telangana Group 1')} className="panel mt-5 p-5 sm:p-7">
         <p className="font-semibold">{t('Telangana Group 1')}</p>
         <p className="text-soft">{t(!done ? 'Start here' : next ? 'Your next lesson' : 'You finished every lesson. Revise this one')}</p>
