@@ -13,10 +13,10 @@
   .gate .prose { max-width: 65ch; }
   .gate .prose > * + *:not(li) { margin-top: .85rem; }
   .gate .row-on { background: color-mix(in srgb, var(--main) 16%, transparent); box-shadow: inset 3px 0 0 var(--main); }
-  .route { position: relative; padding-left: 2.5rem; }
-  .route::before { content: ""; position: absolute; left: .6875rem; top: 1.6rem; bottom: -1.6rem; width: 2px; background: var(--line); }
-  .route:last-child::before { display: none; }
-  .route > .stop { position: absolute; left: 0; top: .9rem; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 2px solid var(--soft); background: var(--bg); }
-  .route > .stop.on { border-color: var(--main); background: var(--main); box-shadow: 0 0 0 5px color-mix(in srgb, var(--main) 22%, transparent); }
+  .gate .stop { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid var(--line); background: var(--panel); color: var(--soft); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .gate .stop.on { border-color: var(--ok); background: var(--ok); color: var(--bg); }
+  .gate .stop.now { border-color: var(--main); background: var(--main); color: var(--on-main); box-shadow: 0 0 0 6px color-mix(in srgb, var(--main) 24%, transparent); }
+  .gate .path-off { stroke: var(--line); }
+  .gate .path-on { stroke: var(--ok); }
 }
 [data-preview] .no-preview { display: none; }

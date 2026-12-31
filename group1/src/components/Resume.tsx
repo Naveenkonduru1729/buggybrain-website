@@ -1,17 +1,17 @@
 'use client';
 import Link from 'next/link';
 import { LESSONS } from '@/content/lessons';
-import { OUTLINE } from '@/gate/outline';
+import { hasCourse, myBranch, outlineOf } from '@/gate/course';
 import { useGate } from '@/gate/store';
 import { nameOf, t } from '@/lib/lang';
 import { useProgress, useUser } from '@/lib/store';
 /** Both courses at a glance: how far the student is, and one button to go on. */
 export function Resume() {
-  const p = useProgress(); const g = useGate(); const user = useUser();
+  const p = useProgress(); const g = useGate(); const user = useUser(); const b = myBranch(g); const code = hasCourse(b.code) ? b.code : 'CS'; const OUTLINE = outlineOf(code);
   const one = LESSONS.find((l) => !p.items.lesson[l.slug]) ?? LESSONS[0]; const last = OUTLINE.find((x) => x.slug === g.last && !g.done[x.slug]); const two = last ?? OUTLINE.find((x) => !g.done[x.slug]) ?? OUTLINE[0];
   const best = (xs: { score: number; max: number }[]) => Math.round(Math.max(...xs.map((x) => (100 * x.score) / x.max)));
   const rows = [
-    { name: 'GATE Computer Science', done: OUTLINE.filter((x) => g.done[x.slug]).length, all: OUTLINE.length, next: two.title, lang: 'en', href: `/gate-preparation/learn/${two.slug}/`, tests: g.tests.filter((x) => x.lesson.startsWith('test:')) },
+    { name: code === 'DA' ? 'GATE Data Science and AI' : 'GATE Computer Science', done: OUTLINE.filter((x) => g.done[x.slug]).length, all: OUTLINE.length, next: two.title, lang: 'en', href: `/gate-preparation/learn/${two.slug}/`, tests: g.tests.filter((x) => x.lesson.startsWith('test:')) },
     { name: 'Telangana Group 1', done: LESSONS.filter((l) => p.items.lesson[l.slug]).length, all: LESSONS.length, next: nameOf(one), lang: undefined, href: `/learn/${one.slug}/`, tests: p.results as { score: number; max: number }[] },
   ];
   return <section><h2>{t('Continue where you stopped')}</h2>{user && <p className="text-soft mt-1">{t('Your progress is saved in your account.')}</p>}

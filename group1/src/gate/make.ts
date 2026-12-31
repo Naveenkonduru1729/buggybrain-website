@@ -18,3 +18,16 @@ export const TOC_SOURCES: [string, string][] = [SYL, ['Introduction to Theory of
 export const CD_SOURCES: [string, string][] = [SYL, ['Introduction to Compilers and Language Design, a free textbook', 'https://dthain.github.io/books/compiler/']];
 export const EM_SOURCES: [string, string][] = [SYL, ['Linear Algebra by Jim Hefferon, a free textbook', 'https://hefferon.net/linearalgebra/'], ['Calculus Volume 1, a free OpenStax textbook', 'https://openstax.org/details/books/calculus-volume-1'], ['Introductory Statistics 2e, a free OpenStax textbook', 'https://openstax.org/details/books/introductory-statistics']];
 export const GA_SOURCES: [string, string][] = [['Official GATE 2027 General Aptitude syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/GA_GATE2027_Syllabus.pdf'], ['Contemporary Mathematics, a free OpenStax textbook', 'https://openstax.org/details/books/contemporary-mathematics']];
+/** A number question that accepts a small range, for rounded answers. */
+export const near = (id: string, marks: 1 | 2, level: number, stem: string, code: string, key: [number, number], steps: string[], trap: string, hints: H = NONE): Q => ({ ...num(id, marks, level, stem, code, 0, steps, trap, hints), key });
+const DASYL: [string, string] = ['Official GATE 2027 DA syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/DA_GATE2027_Syllabus.pdf'];
+export const DA = {
+  py: [DASYL, ['The official Python tutorial', 'https://docs.python.org/3/tutorial/']] as [string, string][],
+  st: [DASYL, ['Introductory Statistics 2e, a free OpenStax textbook', 'https://openstax.org/details/books/introductory-statistics']] as [string, string][],
+  la: [DASYL, ['Linear Algebra by Jim Hefferon, a free textbook', 'https://hefferon.net/linearalgebra/']] as [string, string][],
+  op: [DASYL, ['Calculus Volume 2, a free OpenStax textbook', 'https://openstax.org/details/books/calculus-volume-2']] as [string, string][],
+  dw: [DASYL, ['Mining of Massive Datasets, a free textbook', 'http://www.mmds.org/']] as [string, string][],
+  ml: [DASYL, ['An Introduction to Statistical Learning, a free textbook', 'https://www.statlearning.com/']] as [string, string][],
+  nn: [DASYL, ['Dive into Deep Learning, a free textbook', 'https://d2l.ai/']] as [string, string][],
+  ai: [DASYL, ['Artificial Intelligence: Foundations of Computational Agents, free online', 'https://artint.info/']] as [string, string][],
+};

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { LessonView } from '@/gate/views';
-import { LESSONS } from '@/gate/lessons';
+import { ALL as LESSONS } from '@/gate/lessons';
 type P = { params: Promise<{ slug: string }> };
 export const dynamicParams = false;
 export const generateStaticParams = () => LESSONS.map(({ slug }) => ({ slug }));

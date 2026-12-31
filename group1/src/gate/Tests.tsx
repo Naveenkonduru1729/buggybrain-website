@@ -8,7 +8,7 @@ import { blank, keyText } from './mark';
 import { Code, Fields, Solution } from './Question';
 import { keepWrong } from './Mistakes';
 import { addTest, change, useGate } from './store';
-import { SUBJECTS } from './syllabus';
+import { ALL_SUBJECTS, myBranch, testsOf } from './course';
 import { Calculator } from './Tools';
 import type { Answer, Q } from './types';
 import { Frame } from './views';
@@ -23,7 +23,7 @@ const full = (q: Item, r?: Graded['items'][number]) => ({ ...q, code: q.code ?? 
 const clean = (a: Record<string, Answer>) => Object.fromEntries(Object.entries(a).filter(([, v]) => !blank(v)));
 const name = (slug: string) => `test:${slug}`;
 export function Tests() {
-  const g = useGate(); const [list, setList] = useState<Row[] | null>(null); const [err, setErr] = useState(''); const [ready, setReady] = useState<Row | null>(null); const [live, setLive] = useState<Live | null>(null); const [done, setDone] = useState<{ live: Live; r: Graded } | null>(null); const [busy, setBusy] = useState(false);
+  const g = useGate(); const [rows, setList] = useState<Row[] | null>(null); const mineB = myBranch(g); const list = rows && rows.filter((x) => testsOf(mineB.code)(x.slug)); const [err, setErr] = useState(''); const [ready, setReady] = useState<Row | null>(null); const [live, setLive] = useState<Live | null>(null); const [done, setDone] = useState<{ live: Live; r: Graded } | null>(null); const [busy, setBusy] = useState(false);
   const load = useCallback(() => { setErr(''); db.rpc<Row[]>('gt_test_list').then(setList).catch((e: Error) => setErr(e.message)); }, []);
   useEffect(() => { load(); try { const l = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Live | null; if (l?.paper?.questions?.length) setLive(l); } catch { /* nothing to resume */ } }, [load]);
   const top = () => scrollTo(0, 0);
@@ -35,7 +35,7 @@ export function Tests() {
     <ul className="prose list-disc pl-5 mt-5 space-y-1"><li>The clock starts when you open the test. At zero it finishes by itself.</li><li>Choose one: a wrong answer loses a third of its marks.</li><li>Choose every right answer: you need all of them. There are no part marks and nothing is taken away.</li><li>Type a number: nothing is taken away for a wrong answer.</li><li>If the page closes, open it again on this device. Your answers stay, and the clock keeps running.</li></ul>
     <p className="prose mt-4 text-soft">These questions are our own practice questions, written with AI. The programs were run to check the answers, but no teacher has read them yet. They are not from a real GATE paper.</p>
     {problem}<div className="mt-6 flex flex-wrap gap-3"><button type="button" className="btn btn-main" disabled={busy} onClick={() => start(ready)}>{busy ? 'Opening…' : 'Open the test'}</button><button type="button" className="btn" onClick={() => { setReady(null); setErr(''); }}>Back to tests</button></div></Frame>;
-  return <Frame><header><h1>GATE tests</h1><p className="text-soft mt-2 prose">Timed tests with GATE marking. There is one test for each subject, and a full mock test. You can start without an account.</p></header>
+  return <Frame><header><h1>GATE tests</h1><p className="text-soft mt-2 prose">Timed tests with GATE marking. {mineB.code === 'CS' ? 'There is one test for each subject, and a full mock test.' : `These tests fit your paper, ${mineB.name}.`} You can start without an account.</p></header>
     {problem}{err && <button type="button" className="btn mt-3" onClick={load}>Try again</button>}{!list && !err && <p role="status" className="mt-6">Loading tests…</p>}
     {list && <div className="panel rows mt-6">{list.map((x) => { const mine = g.tests.filter((r) => r.lesson === name(x.slug)); return <article key={x.slug} className="p-5"><h2>{x.title}</h2><p className="mt-1">{x.about}</p><p className="text-soft mt-1">{x.questions} questions, {x.marks} marks, {x.minutes} minutes</p><p className={`mt-1 ${mine.length ? 'font-semibold' : 'text-soft'}`}>{mine.length ? `Taken ${mine.length === 1 ? 'once' : `${mine.length} times`}. Best: ${Math.max(...mine.map((r) => r.score))} of ${x.marks}. Last: ${mine[mine.length - 1].score}, on ${longDate(mine[mine.length - 1].at)}.` : 'Not taken yet'}</p><button type="button" className="btn btn-main mt-4" onClick={() => { setReady(x); top(); }}>{mine.length ? 'Take it again' : 'Start test'}</button></article>; })}{!list.length && <p className="p-5">No test is ready yet.</p>}</div>}
     <section className="mt-10"><h2>Real GATE papers</h2><p className="mt-2 prose">When you have finished the full mock test, take a real paper with a clock.</p><Link className="a inline-flex items-center min-h-11 mt-1" href="/gate-preparation/tools/papers/">Past papers</Link></section>
@@ -62,7 +62,7 @@ function Run({ live, save, finish }: { live: Live; save: (l: Live) => void; fini
 }
 function Result({ live, r, close }: { live: Live; r: Graded; close: () => void }) {
   const { paper, a } = live; const row = (id: string) => r.items.find((x) => x.id === id)!; const right = paper.questions.filter((q) => row(q.id).got > 0).length; const none = paper.questions.filter((q) => blank(a[q.id])).length; const lost = -r.items.reduce((n, x) => n + Math.min(0, Number(x.got)), 0);
-  const parts = SUBJECTS.map((s) => { const qs = paper.questions.filter((q) => q.id.endsWith(`-${s.slug}`)); return { title: s.title, got: qs.reduce((n, q) => n + Number(row(q.id).got), 0), max: qs.reduce((n, q) => n + q.marks, 0) }; }).filter((x) => x.max);
+  const parts = ALL_SUBJECTS.map((s) => { const qs = paper.questions.filter((q) => q.id.endsWith(`-${s.slug}`)); return { title: s.title, got: qs.reduce((n, q) => n + Number(row(q.id).got), 0), max: qs.reduce((n, q) => n + q.marks, 0) }; }).filter((x) => x.max);
   return <><h1>{Number(r.score)} of {r.max} marks</h1><p className="text-soft mt-2">{paper.title}. This is a practice test. It is not a GATE score or a rank.</p>
     <dl className="grid grid-cols-2 sm:grid-cols-4 gap-5 mt-6">{([['Right', right], ['Wrong', paper.questions.length - right - none], ['Not answered', none], ['Marks lost', Number(lost.toFixed(2))]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-2xl font-semibold tabular-nums">{v}</dd></div>)}</dl>
     {parts.length > 1 && <section className="mt-9"><h2>Marks by subject</h2><table className="table mt-3 max-w-xl"><thead><tr><th scope="col">Subject</th><th scope="col">Your marks</th><th scope="col">Of</th></tr></thead><tbody>{parts.map((x) => <tr key={x.title}><td>{x.title}</td><td className="tabular-nums">{Number(x.got.toFixed(2))}</td><td className="tabular-nums">{x.max}</td></tr>)}</tbody></table></section>}

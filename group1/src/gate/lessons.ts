@@ -98,6 +98,9 @@ import { QUANTITIES } from './lesson-quantities';
 import { CHARTS } from './lesson-charts';
 import { REASONING } from './lesson-reasoning';
 import { SHAPES } from './lesson-shapes';
+import { outlineOf } from './course';
+import { DA_BASE } from './da-base';
+import { DA_ML } from './da-ml';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -113,5 +116,8 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   LEXER, PARSING, SDT, RUNTIME, THREEADDRESS, LOCALOPT, DATAFLOW,
   MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES,
   ENGLISH, READING, QUANTITIES, CHARTS, REASONING, SHAPES];
-export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
-export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));
+/** Every lesson of every paper. */
+export const ALL: Lesson[] = [...LESSONS, ...DA_BASE, ...DA_ML];
+export const lessonsOf = (code: string): Lesson[] => code === 'CS' ? LESSONS : outlineOf(code).map((x) => ALL.find((l) => l.slug === x.slug)!);
+export const QUESTIONS = ALL.flatMap((l) => l.practice);
+export const CARDS = ALL.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

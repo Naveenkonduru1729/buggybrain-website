@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 import { INFO } from '@/content/group1';
 import { LESSONS } from '@/content/lessons';
 import { ARTICLES } from '@/content/news';
-import { LESSONS as GATE } from '@/gate/lessons';
+import { ALL as GATE } from '@/gate/lessons';
 import { PAPERS } from '@/content/syllabus';
 export const dynamic = 'force-static';
 export default function sitemap(): MetadataRoute.Sitemap {

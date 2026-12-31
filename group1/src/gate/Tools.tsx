@@ -4,10 +4,12 @@ import { useState, type ReactNode } from 'react';
 import { Scoreboard } from '@/components/Scoreboard';
 import { longDate, useToday } from '@/lib/store';
 import { calc } from './calc';
-import { LESSONS, QUESTIONS } from './lessons';
+import { QUESTIONS, type LESSONS } from './lessons';
+import { useCourse } from './useCourse';
+import { filesOf } from './allpapers';
+import { myBranch } from './course';
 import { need, plan } from './plan';
 import { addTest, change, useGate, type Gate } from './store';
-import { SUBJECTS } from './syllabus';
 
 import { toNumber } from './mark';
 import { PAPERS } from './papers';
@@ -31,11 +33,11 @@ export const GateBoard = () => <Page title="GATE scoreboard" text="The ranking i
 export const CalculatorPage = () => <Page title="Calculator" text="It works out powers before × and ÷, and these before + and −. The real exam has its own calculator on the screen, and its buttons look different."><div className="mt-6"><Calculator /></div><p className="prose mt-4 text-soft">Examples: 2^10, √(144), log₂(1024), 17 mod 5, 5!</p></Page>;
 
 export function Formulas() {
-  const [sub, setSub] = useState('All'); const [q, setQ] = useState(''); const has = (l: (typeof LESSONS)[number]) => !q.trim() || [l.title, l.rule.text, ...l.quick].join(' ').toLowerCase().includes(q.trim().toLowerCase());
-  const rows = SUBJECTS.map((s) => ({ s, ls: LESSONS.filter((l) => s.topics.some((t) => t.lesson === l.slug) && has(l)) })).filter((x) => x.ls.length && (sub === 'All' || sub === x.s.slug));
+  const { b, lessons, subjects } = useCourse(); const pdf = b.code === 'DA' ? 'notes-da' : 'gate-formulas'; const [sub, setSub] = useState('All'); const [q, setQ] = useState(''); const has = (l: (typeof LESSONS)[number]) => !q.trim() || [l.title, l.rule.text, ...l.quick].join(' ').toLowerCase().includes(q.trim().toLowerCase());
+  const rows = subjects.map((s) => ({ s, ls: lessons.filter((l) => s.topics.some((t) => t.lesson === l.slug) && has(l)) })).filter((x) => x.ls.length && (sub === 'All' || sub === x.s.slug));
   return <Page title="Formulas" text="The main rule and the short facts of every lesson. Read them before a test. Where a rule comes from is explained in its lesson.">
-    <div className="noprint mt-5 grid gap-4 sm:grid-cols-2 max-w-2xl"><label>Subject<select className="field mt-1" value={sub} onChange={(e) => setSub(e.target.value)}><option value="All">All subjects</option>{SUBJECTS.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label><label>Search<input className="field mt-1" type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label></div>
-    <p className="noprint mt-4 flex flex-wrap gap-3"><Link className="btn" href={readHref('gate-formulas')}>Read as PDF</Link><a className="btn" href="/pdf/gate-formulas.pdf" download="BuggyBrain GATE formula book.pdf">Download PDF</a></p>
+    <div className="noprint mt-5 grid gap-4 sm:grid-cols-2 max-w-2xl"><label>Subject<select className="field mt-1" value={sub} onChange={(e) => setSub(e.target.value)}><option value="All">All subjects</option>{subjects.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label><label>Search<input className="field mt-1" type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label></div>
+    <p className="noprint mt-4 flex flex-wrap gap-3"><Link className="btn" href={readHref(pdf)}>Read as PDF</Link><a className="btn" href={`/pdf/${pdf}.pdf`} download={b.code === 'DA' ? 'BuggyBrain GATE DA notes.pdf' : 'BuggyBrain GATE formula book.pdf'}>Download PDF</a></p>
     {!rows.length && <p role="status" className="mt-6">Nothing found. Try a shorter word.</p>}
     {rows.map(({ s, ls }) => <section key={s.slug} className="mt-9"><h2>{s.title}</h2><div className="rows">{ls.map((l) => <article key={l.slug} className="py-5"><h3><Link className="a" href={`/gate-preparation/learn/${l.slug}/`}>{l.title}</Link></h3><p className="mt-2 font-semibold break-words"><code>{l.rule.text}</code></p><ul className="list-disc pl-5 mt-2 prose">{l.quick.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div></section>)}</Page>;
 }
@@ -43,8 +45,8 @@ export function Formulas() {
 type Plan = { minutes: number; days: number; date: string }; const PLAN = '~plan';
 const readPlan = (g: Gate): Plan => { try { const p = JSON.parse(g.notes[PLAN] ?? '{}'); return { minutes: Number(p.minutes) || 60, days: Number(p.days) || 6, date: typeof p.date === 'string' ? p.date : '' }; } catch { return { minutes: 60, days: 6, date: '' }; } };
 export function Planner() {
-  const g = useGate(); const today = useToday(); const p = readPlan(g); const set = (x: Partial<Plan>) => change((o) => ({ notes: { ...o.notes, [PLAN]: JSON.stringify({ ...readPlan(o), ...x }) } }));
-  const left = LESSONS.filter((l) => !g.done[l.slug]).map(({ slug, title, minutes }) => ({ slug, title, minutes })); const r = today ? plan(left, p.minutes, p.days, today) : null; const late = r && p.date && r.end > p.date; const must = today && p.date ? need(left, p.days, today, p.date) : null; const [all, setAll] = useState(false);
+  const { lessons } = useCourse(); const g = useGate(); const today = useToday(); const p = readPlan(g); const set = (x: Partial<Plan>) => change((o) => ({ notes: { ...o.notes, [PLAN]: JSON.stringify({ ...readPlan(o), ...x }) } }));
+  const left = lessons.filter((l) => !g.done[l.slug]).map(({ slug, title, minutes }) => ({ slug, title, minutes })); const r = today ? plan(left, p.minutes, p.days, today) : null; const late = r && p.date && r.end > p.date; const must = today && p.date ? need(left, p.days, today, p.date) : null; const [all, setAll] = useState(false);
   return <Page title="Study planner" text="The plan uses the lessons you have not finished, in the order of the road map. One fifth of your time is kept for cards, questions and tests.">
     <div className="noprint mt-6 grid gap-4 sm:grid-cols-3 max-w-2xl"><label>Minutes a day<select className="field mt-1" value={p.minutes} onChange={(e) => set({ minutes: Number(e.target.value) })}>{[20, 30, 45, 60, 90, 120, 180, 240].map((x) => <option key={x} value={x}>{x} minutes</option>)}</select></label><label>Days a week<select className="field mt-1" value={p.days} onChange={(e) => set({ days: Number(e.target.value) })}>{[1, 2, 3, 4, 5, 6, 7].map((x) => <option key={x} value={x}>{x} {x === 1 ? 'day' : 'days'}</option>)}</select></label><label>I want to finish by<input className="field mt-1" type="date" min={today ?? undefined} value={p.date} onChange={(e) => set({ date: e.target.value })} /></label></div>
     {!r ? <p role="status" className="mt-6">Making your plan…</p> : !left.length ? <p className="mt-6 text-lg">You have finished every lesson. Use your time for tests and past papers now.</p> : <>
@@ -56,8 +58,8 @@ export function Planner() {
 const Bar = ({ part }: { part: number }) => <span aria-hidden="true" className="block h-2.5 rounded-full bg-sunk overflow-hidden mt-1.5"><span className="block h-full rounded-full bg-main" style={{ width: `${Math.round(100 * part)}%` }} /></span>;
 const TOPIC = new Map(QUESTIONS.map((q) => [q.id, q.topic]));
 export function Charts() {
-  const g = useGate(); const today = useToday();
-  const rows = SUBJECTS.map((s) => { const ids = s.topics.map((t) => t.lesson).filter(Boolean) as string[]; const own = g.tries.filter((t) => !t.helped && ids.includes(TOPIC.get(t.q) ?? '')); const tests = g.tests.filter((t) => t.lesson.startsWith(`test:${s.slug}-`)); return { s, n: ids.length, done: ids.filter((x) => g.done[x]).length, own: own.length, right: own.filter((t) => t.ok).length, best: tests.length ? Math.max(...tests.map((t) => Math.max(0, t.score) / t.max)) : null }; });
+  const { subjects } = useCourse(); const g = useGate(); const today = useToday();
+  const rows = subjects.map((s) => { const ids = s.topics.map((t) => t.lesson).filter(Boolean) as string[]; const own = g.tries.filter((t) => !t.helped && ids.includes(TOPIC.get(t.q) ?? '')); const tests = g.tests.filter((t) => t.lesson.startsWith(`test:${s.slug}-`)); return { s, n: ids.length, done: ids.filter((x) => g.done[x]).length, own: own.length, right: own.filter((t) => t.ok).length, best: tests.length ? Math.max(...tests.map((t) => Math.max(0, t.score) / t.max)) : null }; });
   const known = rows.filter((r) => r.own >= 5); const weak = known.length > 1 ? known.reduce((a, b) => (b.right / b.own < a.right / a.own ? b : a)) : null;
   const days = today ? Array.from({ length: 14 }, (_, i) => { const d = new Date(Date.parse(today + 'T00:00:00Z') - (13 - i) * 864e5).toISOString().slice(0, 10); return { d, n: g.tries.filter((t) => t.at === d).length }; }) : []; const top = Math.max(1, ...days.map((x) => x.n)); const any = g.tries.length || g.tests.length || Object.keys(g.done).length;
   return <Page title="My charts" text="Only your own work is counted here. Accuracy counts the practice answers you gave without a hint.">
@@ -68,16 +70,17 @@ export function Charts() {
 }
 
 export function Papers() {
-  const g = useGate(); const [open, setOpen] = useState(''); const [mark, setMark] = useState(''); const v = toNumber(mark); const ok = !Number.isNaN(v) && v >= -34 && v <= 100;
+  const g = useGate(); const b = myBranch(g); const list = b.code === 'CS' ? PAPERS : filesOf(b).map((f) => ({ id: f.id, name: `GATE ${f.year}, ${f.code}`, paper: f.paper, key: f.key })); const [open, setOpen] = useState(''); const [mark, setMark] = useState(''); const v = toNumber(mark); const ok = !Number.isNaN(v) && v >= -34 && v <= 100;
   return <Page title="Past papers" text="Take a real paper with a clock: 3 hours, 65 questions, 100 marks. Then mark it with the official key and write down your marks.">
     <p className="prose mt-4">The papers belong to the GATE office at IIT Madras. It does not let other sites show or copy them. Download a paper once and open it in the BuggyBrain reader. After that it opens here at once. Its <a className="a" href="https://gate2027.iitm.ac.in/download" target="_blank" rel="noreferrer">download page</a> also has the papers back to 2007.</p>
-    <div className="panel rows mt-6">{PAPERS.map((x) => { const mine = g.tests.filter((t) => t.lesson === `paper:${x.id}`); return <article key={x.id} className="p-5"><h2 className="text-lg!">{x.name}</h2><p className="flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={inReader(x.paper)!}>Question paper<span className="sr-only">, {x.name}</span></Link><Link className="a inline-flex items-center min-h-11" href={inReader(x.key)!}>Answer key<span className="sr-only">, {x.name}</span></Link></p>
+    <div className="panel rows mt-6">{!list.length && <p className="p-5">This paper is new. There are no past papers yet.</p>}{list.map((x) => { const mine = g.tests.filter((t) => t.lesson === `paper:${x.id}`); return <article key={x.id} className="p-5"><h2 className="text-lg!">{x.name}</h2><p className="flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={inReader(x.paper)!}>Question paper<span className="sr-only">, {x.name}</span></Link><Link className="a inline-flex items-center min-h-11" href={inReader(x.key)!}>Answer key<span className="sr-only">, {x.name}</span></Link></p>
       <p className={mine.length ? 'font-semibold' : 'text-soft'}>{mine.length ? `Done ${mine.length === 1 ? 'once' : `${mine.length} times`}. Last: ${mine[mine.length - 1].score} of 100, on ${longDate(mine[mine.length - 1].at)}.` : 'Not done yet'}</p>
       {open === x.id ? <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); if (!ok) return; addTest(`paper:${x.id}`, v, 100); setOpen(''); setMark(''); }}><label className="w-36">Your marks<input className="field mt-1" autoFocus autoComplete="off" value={mark} onChange={(e) => setMark(e.target.value)} /></label><button className="btn btn-main" disabled={!ok}>Save marks</button><button type="button" className="btn" onClick={() => setOpen('')}>Cancel</button>{mark && !ok && <p role="status" className="text-bad w-full">Type a number up to 100.</p>}</form> : <button type="button" className="btn mt-3" onClick={() => { setOpen(x.id); setMark(''); }}>Write down my marks</button>}</article>; })}</div>
     <p className="prose mt-6 text-soft">For a wrong choose-one answer, subtract a third of its marks. Nothing is subtracted for the other two kinds. Our own solutions to these papers are not ready yet.</p></Page>;
 }
 export function GateLibrary() {
+  const { b, lessons, subjects } = useCourse();
   return <Page title="Library" text="Free books and courses from their own publishers. The links open their sites. BuggyBrain does not own or copy them.">
-    <p className="mt-4 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={readHref('gate-formulas')}>Formula book (PDF)</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-syllabus')}>Official GATE 2027 CS syllabus</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-aptitude-syllabus')}>Official General Aptitude syllabus</Link></p>
-    <div className="rows mt-4">{SUBJECTS.map((s) => { const l = LESSONS.find((x) => s.topics.some((t) => t.lesson === x.slug)); return l && <section key={s.slug} className="py-5"><h2 className="text-lg!">{s.title}</h2><ul className="mt-1">{l.sources.slice(1).map(([t, u]) => <li key={u}><a className="a inline-flex items-center min-h-11" href={u} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></section>; })}</div></Page>;
+    <p className="mt-4 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={readHref(b.code === 'DA' ? 'notes-da' : 'gate-formulas')}>{b.code === 'DA' ? 'Data Science notes (PDF)' : 'Formula book (PDF)'}</Link><Link className="a inline-flex items-center min-h-11" href={readHref(b.code === 'CS' ? 'gate-syllabus' : `syllabus-${b.code.toLowerCase()}`)}>Official GATE 2027 {b.code} syllabus</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-aptitude-syllabus')}>Official General Aptitude syllabus</Link></p>
+    <div className="rows mt-4">{subjects.map((s) => { const l = lessons.find((x) => s.topics.some((t) => t.lesson === x.slug)); return l && <section key={s.slug} className="py-5"><h2 className="text-lg!">{s.title}</h2><ul className="mt-1">{l.sources.slice(1).map(([t, u]) => <li key={u}><a className="a inline-flex items-center min-h-11" href={u} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></section>; })}</div></Page>;
 }

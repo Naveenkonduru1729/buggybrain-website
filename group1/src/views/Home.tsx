@@ -5,9 +5,8 @@ import { Icon } from '@/components/icons';
 import { Facts } from '@/components/Facts';
 import { nameOf, t } from '@/lib/lang';
 import { LESSONS } from '@/content/lessons';
-import { OUTLINE } from '@/gate/outline';
 import { useGate } from '@/gate/store';
-import { hrefOf, myBranch } from '@/gate/Branches';
+import { hasCourse, hrefOf, myBranch, outlineOf } from '@/gate/course';
 import { dayNumber, streak, useMyName, useProgress, useToday } from '@/lib/store';
 
 const DOORS = [
@@ -23,15 +22,15 @@ export function Home() {
   const done = LESSONS.filter((l) => p.items.lesson[l.slug]).length;
   const next = LESSONS.find((l) => !p.items.lesson[l.slug]);
   const lesson = next ?? LESSONS[(today ? dayNumber(today) : 0) % LESSONS.length];
-  const gdone = OUTLINE.filter((x) => g.done[x.slug]).length; const gnext = OUTLINE.find((x) => !g.done[x.slug]) ?? OUTLINE[0];
+  const OUTLINE = outlineOf(b.code); const gdone = OUTLINE.filter((x) => g.done[x.slug]).length; const gnext = OUTLINE.find((x) => !g.done[x.slug]) ?? OUTLINE[0];
   const days = today ? streak(p.items.day, today) : 0;
   return <>
     <div className="relative overflow-hidden -mt-6 lg:-mt-9 ml-[calc(50%-50cqw)] w-[100cqw] h-88 lg:h-96"><Scene /><div className="relative max-w-3xl mx-auto px-4 sm:px-6 pt-7 lg:pt-10">
       <h1 className="text-[2.125rem]! sm:text-5xl! max-w-[16ch] sm:max-w-none">{name ? <span className="line-clamp-2 break-words">{t('Welcome, {n}', { n: name })}</span> : t(done || gdone ? 'Welcome back' : 'Prepare for GATE and Group 1')}</h1>
       <p className="mt-2 text-lg sm:text-xl">{done || gdone ? (days > 1 ? t('{n} days of study in a row', { n: days }) : t('Your next lesson is ready')) : t('One calm lesson at a time')}</p></div></div>
     <div className="max-w-3xl mx-auto">
-      {b.code !== 'CS' ? <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7"><p className="font-semibold">GATE {b.code}</p><h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{b.name}</h2><p className="text-soft mt-1">{t('Exam details, syllabus and past papers')}</p><div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={hrefOf(b)}>{t('Open my GATE paper')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Change paper')}</Link></div></section> : <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
-        <p className="font-semibold">{t('GATE Computer Science')}</p>
+      {!hasCourse(b.code) ? <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7"><p className="font-semibold">GATE {b.code}</p><h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{b.name}</h2><p className="text-soft mt-1">{t('Exam details, syllabus and past papers')}</p><div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={hrefOf(b)}>{t('Open my GATE paper')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Change paper')}</Link></div></section> : <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
+        <p className="font-semibold">{t(b.code === 'DA' ? 'GATE Data Science and AI' : 'GATE Computer Science')}</p>
         <p className="text-soft">{t(gdone >= OUTLINE.length ? 'You finished every lesson. Revise this one' : gdone ? 'Your next lesson' : 'Start from zero. Lessons are in English')}</p>
         <h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{gnext.title}</h2>
         <p className="text-soft mt-1">{t('{n} minutes', { n: gnext.minutes })}</p>
