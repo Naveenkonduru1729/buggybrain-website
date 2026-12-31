@@ -8,17 +8,11 @@ import { LESSONS, QUESTIONS } from './lessons';
 import { need, plan } from './plan';
 import { addTest, change, useGate, type Gate } from './store';
 import { SUBJECTS } from './syllabus';
-import { GA_SOURCES } from './make';
-import { EXAM, toNumber } from './mark';
+
+import { toNumber } from './mark';
+import { PAPERS } from './papers';
+import { inReader, readHref } from '@/content/docs';
 import { Frame } from './views';
-const D = 'https://gate2027.iitm.ac.in/static/doc/download/';
-/** Links from the official download page, read on 31 December 2026. We link to the files and never copy them. */
-export const PAPERS: { id: string; name: string; paper: string; key: string }[] = [
-  { id: '2026-1', name: 'GATE 2026, CS paper 1', paper: `${D}2026/QPs/CS1.pdf`, key: `${D}2026/Keys/CS1_Keys.pdf` }, { id: '2026-2', name: 'GATE 2026, CS paper 2', paper: `${D}2026/QPs/CS2.pdf`, key: `${D}2026/Keys/CS2_Keys.pdf` },
-  { id: '2025-1', name: 'GATE 2025, CS paper 1', paper: `${D}2025/CS12025.pdf`, key: `${D}2025_Key/CS1_Keys.pdf` }, { id: '2025-2', name: 'GATE 2025, CS paper 2', paper: `${D}2025/CS22025.pdf`, key: `${D}2025_Key/CS2_Keys.pdf` },
-  { id: '2024-1', name: 'GATE 2024, CS paper 1', paper: `${D}2024/CS124S5.pdf`, key: `${D}2024/CS1FinalAnswerKey.pdf` }, { id: '2024-2', name: 'GATE 2024, CS paper 2', paper: `${D}2024/CS224S6.pdf`, key: `${D}2024/CS2FinalAnswerKey.pdf` },
-  { id: '2023', name: 'GATE 2023, CS', paper: `${D}2023/cs_2023.pdf`, key: `${D}Answer_keys2023/CS_ANS_GATE2023.pdf` }, { id: '2022', name: 'GATE 2022, CS', paper: `${D}2022/cs_2022.pdf`, key: `${D}Answer_keys2022/cs_2022.pdf` }, { id: '2021', name: 'GATE 2021, CS', paper: `${D}2021/cs_2021.pdf`, key: `${D}Answer_keys2021/cs_merged_2021.pdf` },
-];
 const LIST = [['formulas', 'Formulas', 'The rule and the short facts of every lesson, on one page.'], ['planner', 'Study planner', 'Say how much time you have. Get a plan, week by week.'], ['charts', 'My charts', 'See which subjects are strong and which need work.'], ['papers', 'Past papers', 'The official papers and answer keys, and a place for your marks.'], ['library', 'Library', 'Free books and courses for each subject.'], ['mistakes', 'Mistakes notebook', 'Every question you got wrong, ready to try again.'], ['scoreboard', 'Scoreboard', 'See where you stand in the timed tests. You choose if others see you.'], ['calculator', 'Calculator', 'Powers, roots and logarithms. It is also inside every test.']] as const;
 const Page = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => <Frame><Link className="a noprint inline-flex items-center min-h-11" href="/gate-preparation/tools/">All tools</Link><header><h1>{title}</h1><p className="text-soft mt-2 prose">{text}</p></header>{children}</Frame>;
 export function Tools() { return <Frame><header><h1>Tools</h1><p className="text-soft mt-2 prose">Everything beside the lessons and tests.</p></header><div className="panel rows mt-6">{LIST.map(([k, t, d]) => <Link key={k} href={`/gate-preparation/tools/${k}/`} className="block p-5"><span className="a text-lg font-semibold">{t}</span><span className="block text-soft mt-1">{d}</span></Link>)}</div></Frame>; }
@@ -41,7 +35,7 @@ export function Formulas() {
   const rows = SUBJECTS.map((s) => ({ s, ls: LESSONS.filter((l) => s.topics.some((t) => t.lesson === l.slug) && has(l)) })).filter((x) => x.ls.length && (sub === 'All' || sub === x.s.slug));
   return <Page title="Formulas" text="The main rule and the short facts of every lesson. Read them before a test. Where a rule comes from is explained in its lesson.">
     <div className="noprint mt-5 grid gap-4 sm:grid-cols-2 max-w-2xl"><label>Subject<select className="field mt-1" value={sub} onChange={(e) => setSub(e.target.value)}><option value="All">All subjects</option>{SUBJECTS.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label><label>Search<input className="field mt-1" type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label></div>
-    <button type="button" className="btn noprint mt-4" onClick={() => print()}>Print or save as PDF</button>
+    <p className="noprint mt-4 flex flex-wrap gap-3"><Link className="btn" href={readHref('gate-formulas')}>Read as PDF</Link><a className="btn" href="/pdf/gate-formulas.pdf" download="BuggyBrain GATE formula book.pdf">Download PDF</a></p>
     {!rows.length && <p role="status" className="mt-6">Nothing found. Try a shorter word.</p>}
     {rows.map(({ s, ls }) => <section key={s.slug} className="mt-9"><h2>{s.title}</h2><div className="rows">{ls.map((l) => <article key={l.slug} className="py-5"><h3><Link className="a" href={`/gate-preparation/learn/${l.slug}/`}>{l.title}</Link></h3><p className="mt-2 font-semibold break-words"><code>{l.rule.text}</code></p><ul className="list-disc pl-5 mt-2 prose">{l.quick.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div></section>)}</Page>;
 }
@@ -76,14 +70,14 @@ export function Charts() {
 export function Papers() {
   const g = useGate(); const [open, setOpen] = useState(''); const [mark, setMark] = useState(''); const v = toNumber(mark); const ok = !Number.isNaN(v) && v >= -34 && v <= 100;
   return <Page title="Past papers" text="Take a real paper with a clock: 3 hours, 65 questions, 100 marks. Then mark it with the official key and write down your marks.">
-    <p className="prose mt-4">The links open the official GATE 2027 site. If a link does not open, use its <a className="a" href="https://gate2027.iitm.ac.in/download" target="_blank" rel="noreferrer">download page</a>, which also has the papers back to 2007.</p>
-    <div className="panel rows mt-6">{PAPERS.map((x) => { const mine = g.tests.filter((t) => t.lesson === `paper:${x.id}`); return <article key={x.id} className="p-5"><h2 className="text-lg!">{x.name}</h2><p className="flex flex-wrap gap-x-6"><a className="a inline-flex items-center min-h-11" href={x.paper} target="_blank" rel="noreferrer">Question paper<span className="sr-only">, {x.name}</span></a><a className="a inline-flex items-center min-h-11" href={x.key} target="_blank" rel="noreferrer">Answer key<span className="sr-only">, {x.name}</span></a></p>
+    <p className="prose mt-4">The papers belong to the GATE office at IIT Madras. They open here in the BuggyBrain reader, straight from its server. Its <a className="a" href="https://gate2027.iitm.ac.in/download" target="_blank" rel="noreferrer">download page</a> also has the papers back to 2007.</p>
+    <div className="panel rows mt-6">{PAPERS.map((x) => { const mine = g.tests.filter((t) => t.lesson === `paper:${x.id}`); return <article key={x.id} className="p-5"><h2 className="text-lg!">{x.name}</h2><p className="flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={inReader(x.paper)!}>Question paper<span className="sr-only">, {x.name}</span></Link><Link className="a inline-flex items-center min-h-11" href={inReader(x.key)!}>Answer key<span className="sr-only">, {x.name}</span></Link></p>
       <p className={mine.length ? 'font-semibold' : 'text-soft'}>{mine.length ? `Done ${mine.length === 1 ? 'once' : `${mine.length} times`}. Last: ${mine[mine.length - 1].score} of 100, on ${longDate(mine[mine.length - 1].at)}.` : 'Not done yet'}</p>
       {open === x.id ? <form className="mt-3 flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); if (!ok) return; addTest(`paper:${x.id}`, v, 100); setOpen(''); setMark(''); }}><label className="w-36">Your marks<input className="field mt-1" autoFocus autoComplete="off" value={mark} onChange={(e) => setMark(e.target.value)} /></label><button className="btn btn-main" disabled={!ok}>Save marks</button><button type="button" className="btn" onClick={() => setOpen('')}>Cancel</button>{mark && !ok && <p role="status" className="text-bad w-full">Type a number up to 100.</p>}</form> : <button type="button" className="btn mt-3" onClick={() => { setOpen(x.id); setMark(''); }}>Write down my marks</button>}</article>; })}</div>
     <p className="prose mt-6 text-soft">For a wrong choose-one answer, subtract a third of its marks. Nothing is subtracted for the other two kinds. Our own solutions to these papers are not ready yet.</p></Page>;
 }
 export function GateLibrary() {
   return <Page title="Library" text="Free books and courses from their own publishers. The links open their sites. BuggyBrain does not own or copy them.">
-    <p className="mt-4 flex flex-wrap gap-x-6"><a className="a inline-flex items-center min-h-11" href={EXAM.syllabus} target="_blank" rel="noreferrer">Official GATE 2027 CS syllabus</a><a className="a inline-flex items-center min-h-11" href={GA_SOURCES[0][1]} target="_blank" rel="noreferrer">Official General Aptitude syllabus</a></p>
+    <p className="mt-4 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={readHref('gate-formulas')}>Formula book (PDF)</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-syllabus')}>Official GATE 2027 CS syllabus</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-aptitude-syllabus')}>Official General Aptitude syllabus</Link></p>
     <div className="rows mt-4">{SUBJECTS.map((s) => { const l = LESSONS.find((x) => s.topics.some((t) => t.lesson === x.slug)); return l && <section key={s.slug} className="py-5"><h2 className="text-lg!">{s.title}</h2><ul className="mt-1">{l.sources.slice(1).map(([t, u]) => <li key={u}><a className="a inline-flex items-center min-h-11" href={u} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></section>; })}</div></Page>;
 }

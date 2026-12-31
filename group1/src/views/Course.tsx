@@ -6,11 +6,11 @@ import { Icon } from '@/components/icons';
 import { LESSONS, lessonBySlug } from '@/content/lessons';
 import { PAPERS, lessonsIn, paperBySlug, unitCount } from '@/content/syllabus';
 import { DailyLine } from '@/components/Daily';
-import { NOTIFICATION } from '@/content/group1';
+import { readHref } from '@/content/docs';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { drop, istDate, put, useProgress } from '@/lib/store';
 
-const Source = () => <p className="text-soft mt-8 text-[.95rem]">{t('Outline paraphrased from Annexure-II of the notification. Checked on 30 December 2026.')} <a className="a" href={NOTIFICATION.url} target="_blank" rel="noreferrer">{t('Notification 02/2024')}</a></p>;
+const Source = () => <p className="text-soft mt-8 text-[.95rem]">{t('Outline paraphrased from Annexure-II of the notification. Checked on 30 December 2026.')} <Link className="a" href={readHref('notification')}>{t('Notification 02/2024')}</Link></p>;
 export function Course() {
   const p = useProgress(); const subjects = [...new Set(LESSONS.map((l) => l.subject))];
   return <><Head title="Telangana Group 1 course" te="తెలంగాణ గ్రూప్ 1 కోర్సు">{t('Every unit of the official syllabus has a lesson. There are {n} lessons in all.', { n: LESSONS.length })}</Head>
@@ -25,6 +25,7 @@ export function Course() {
 export function PaperView({ slug }: { slug: string }) {
   const x = paperBySlug(slug)!; const p = useProgress();
   return <><Link className="a" href="/course/">{t('All papers')}</Link><div className="h-3" /><Head title={`${t(x.code)}: ${nameOf(x)}`}>{t(x.note)}</Head>
+    <p className="mb-7 flex flex-wrap gap-3"><Link className="btn" href={readHref(`notes-${x.slug}`)}>{t('Revision notes (PDF)')}</Link></p>
     {x.sections.map((s) => <section key={s.title} className="mb-8"><h2 className="mb-2">{t(s.title)}</h2><ol className="panel rows">{s.units.map((un, i) => <li key={un.title} className="px-4 py-3 flex gap-3"><span className="text-soft w-6">{i + 1}</span><div><p>{t(un.title)}</p>{un.lessons?.length ? <ul className="flex flex-wrap gap-x-5">{un.lessons.map((l) => <li key={l}><Link className="a inline-flex items-center gap-1.5 min-h-11 font-semibold" href={`/learn/${l}/`}>{p.items.lesson[l] && <Icon n="check" className="size-4 text-ok" />}{nameOf(lessonBySlug(l)!)}</Link></li>)}</ul> : slug === 'general-english' ? <Link className="a inline-flex min-h-11 items-center" href="/learn-english/">{t('Practise in Learn English')}</Link> : <p className="text-soft text-[.95rem]">{t('Lesson coming soon')}</p>}</div></li>)}</ol></section>)}
     <Source /></>;
 }
