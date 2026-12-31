@@ -84,16 +84,16 @@ export const PAPERS: Paper[] = [
   { slug: 'paper-5', code: 'Paper V', title: 'Science & Technology and Data Interpretation', te: 'శాస్త్ర సాంకేతికత, దత్తాంశ విశ్లేషణ', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Role and impact of science and technology', units: [
-        u('Emerging areas; science, technology and national development'), u('National policy, ICT, robotics and nanotechnology'),
+        u('Emerging areas; science, technology and national development', 'science-and-development'), u('National policy, ICT, robotics and nanotechnology', 'digital-technologies'),
         u('Indian space programme and its applications', 'indian-space-programme'), u('Space applications in education, agriculture and disaster management', 'indian-space-programme'),
-        u('Energy resources and energy security') ] },
+        u('Energy resources and energy security', 'energy-security') ] },
       { title: 'Modern trends in the application of science', units: [
-        u('Crop science and uses of plants'), u('Biotechnology: genetic engineering and stem cells'), u('Food biotechnology, organic farming and safe water'),
-        u('Microbial infections and prevention'), u('Vaccines and immunity') ] },
+        u('Crop science and uses of plants', 'crop-science'), u('Biotechnology: genetic engineering and stem cells', 'biotechnology'), u('Food biotechnology, organic farming and safe water', 'food-and-safe-water'),
+        u('Microbial infections and prevention', 'infections-and-prevention'), u('Vaccines and immunity', 'vaccines-immunity') ] },
       { title: 'Data interpretation and problem solving', units: [
-        u('Charts and graphs: drawing conclusions'), u('Tables, probability and logical reasoning'),
-        u('Series, averages, number systems, ratio, profit and loss', 'averages-percentages'), u('Time and work, speed and distance, simple interest'),
-        u('Decision making and problem solving') ] } ] },
+        u('Charts and graphs: drawing conclusions', 'charts-and-graphs'), u('Tables, probability and logical reasoning', 'tables-probability-logic'),
+        u('Series, averages, number systems, ratio, profit and loss', 'averages-percentages'), u('Time and work, speed and distance, simple interest', 'time-work-speed-interest'),
+        u('Decision making and problem solving', 'decision-making') ] } ] },
   { slug: 'paper-6', code: 'Paper VI', title: 'Telangana Movement and State Formation', te: 'తెలంగాణ ఉద్యమం, రాష్ట్ర ఆవిర్భావం', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'The idea of Telangana (1948–1970)', units: [
