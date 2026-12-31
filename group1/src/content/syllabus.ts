@@ -26,15 +26,15 @@ export const PAPERS: Paper[] = [
   { slug: 'general-english', code: 'English', title: 'General English', te: 'జనరల్ ఇంగ్లీష్', marks: 150, stage: 'Mains',
     note: 'Qualifying paper at SSC (Class X) standard. Marks are not counted for ranking.',
     sections: [{ title: 'Skills tested', units: [
-      u('Spotting errors: spelling and punctuation'), u('Fill in the blanks: prepositions, conjunctions, verb tenses'),
-      u('Rewriting sentences: active and passive voice, direct and reported speech, vocabulary'), u('Jumbled sentences'),
-      u('Comprehension'), u('Précis writing'), u('Expansion'), u('Letter writing') ] }] },
+      u('Spotting errors: spelling and punctuation', 'english-spelling-punctuation'), u('Fill in the blanks: prepositions, conjunctions, verb tenses', 'english-blanks'),
+      u('Rewriting sentences: active and passive voice, direct and reported speech, vocabulary', 'english-rewriting'), u('Jumbled sentences', 'english-jumbled'),
+      u('Comprehension', 'english-comprehension'), u('Précis writing', 'english-precis'), u('Expansion', 'english-expansion'), u('Letter writing', 'english-letter') ] }] },
   { slug: 'paper-1', code: 'Paper I', title: 'General Essay', te: 'జనరల్ వ్యాసం', marks: 150, stage: 'Mains',
     note: 'Three essays, one from each section, 50 marks each.',
     sections: [
-      { title: 'Section I', units: [u('Contemporary social issues and social problems'), u('Issues of economic growth and justice')] },
-      { title: 'Section II', units: [u('Dynamics of Indian politics'), u('Historical and cultural heritage of India')] },
-      { title: 'Section III', units: [u('Developments in science and technology', 'indian-space-programme'), u('Education and human resource development')] } ] },
+      { title: 'Section I', units: [u('Contemporary social issues and social problems', 'essay-social-issues'), u('Issues of economic growth and justice', 'essay-growth-justice')] },
+      { title: 'Section II', units: [u('Dynamics of Indian politics', 'essay-indian-politics'), u('Historical and cultural heritage of India', 'essay-heritage')] },
+      { title: 'Section III', units: [u('Developments in science and technology', 'indian-space-programme'), u('Education and human resource development', 'essay-education')] } ] },
   { slug: 'paper-2', code: 'Paper II', title: 'History, Culture and Geography', te: 'చరిత్ర, సంస్కృతి, భూగోళశాస్త్రం', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'History and culture of India (special reference to 1757–1947)', units: [
