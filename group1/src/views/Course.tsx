@@ -5,6 +5,7 @@ import { Head, Quiz, ReadBar, Report, Save, TextSize } from '@/components/ui';
 import { Icon } from '@/components/icons';
 import { LESSONS, lessonBySlug } from '@/content/lessons';
 import { PAPERS, lessonsIn, paperBySlug, unitCount } from '@/content/syllabus';
+import { DailyLine } from '@/components/Daily';
 import { NOTIFICATION } from '@/content/group1';
 import { isTe, nameOf, t } from '@/lib/lang';
 import { drop, istDate, put, useProgress } from '@/lib/store';
@@ -13,7 +14,8 @@ const Source = () => <p className="text-soft mt-8 text-[.95rem]">{t('Outline par
 export function Course() {
   const p = useProgress(); const subjects = [...new Set(LESSONS.map((l) => l.subject))];
   return <><Head title="Telangana Group 1 course" te="తెలంగాణ గ్రూప్ 1 కోర్సు">{t('Every unit of the official syllabus has a lesson. There are {n} lessons in all.', { n: LESSONS.length })}</Head>
-    <h2 className="mb-2">{t('By paper')}</h2>
+    <DailyLine />
+    <h2 className="mt-9 mb-2">{t('By paper')}</h2>
     <div className="panel rows overflow-hidden">{PAPERS.map((x) => <Link key={x.slug} href={`/course/${x.slug}/`} className="grid sm:grid-cols-[6rem_1fr_auto] gap-x-4 px-4 py-3.5 hover:bg-sunk"><span className="font-bold">{t(x.code)}</span><span><span className="font-semibold">{nameOf(x)}</span></span><span className="text-soft">{t(lessonsIn(x).length === 1 ? '{u} units, {l} lesson' : '{u} units, {l} lessons', { u: unitCount(x), l: lessonsIn(x).length })}</span></Link>)}</div>
     <Link href="/course/answer-practice/" className="panel block px-4 py-3.5 mt-6 hover:bg-sunk"><span className="a font-semibold">{t('Mains answer practice')}</span><span className="block text-soft">{t('Write an answer against the clock. Then compare it with the points a good answer can cover.')}</span></Link>
     <h2 className="mt-10 mb-2">{t('By subject')}</h2>

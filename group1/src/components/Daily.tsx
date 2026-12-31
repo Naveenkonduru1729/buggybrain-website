@@ -34,7 +34,7 @@ function useToday2() {
 const TESTS = 'https://buggybrain.in/mock-tests/';
 const NAME: Record<Slot, string> = { morning: 'Morning test', evening: 'Evening test' };
 const take = (s: string) => `/mock-tests/take/?test=${s}`;
-/* Home shows only the one that matters now. */
+/* The top of the Group 1 course shows only the one that matters now. */
 export function DailyLine() {
   const { list } = useToday2(); const x = list.find((s) => s.kind === 'ready') ?? list.find((s) => s.kind === 'wait') ?? list.find((s) => s.kind === 'soon') ?? list[1];
   return <section aria-label={t('Today’s tests')} className="mt-4 min-h-20 flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-5 py-4">{x && <><div><h2 className="text-lg!">{t(x.slot === 'morning' ? 'Group 1 morning test' : 'Group 1 evening test')}</h2><p className="text-soft">{list.every((s) => s.kind === 'done') ? t('Both tests are done for today') : x.note}</p></div>{x.kind === 'ready' ? <Link className="btn" href={take(x.slug)}>{t('Start')}</Link> : <Link className="a" href="/mock-tests/">{t('All tests')}</Link>}</>}</section>;

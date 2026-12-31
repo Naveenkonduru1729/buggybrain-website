@@ -10,7 +10,7 @@ export const TE: Record<string, string> = {
   // Home
   'Welcome back': 'మళ్లీ స్వాగతం', 'Prepare for Telangana Group 1': 'తెలంగాణ గ్రూప్ 1 కు సిద్ధం కండి', 'One calm lesson at a time': 'ప్రశాంతంగా, ఒక్కో పాఠం చొప్పున', 'Your next lesson is ready': 'మీ తర్వాతి పాఠం సిద్ధంగా ఉంది', '{n} days of study in a row': 'వరుసగా {n} రోజులు చదివారు',
   'Start here': 'ఇక్కడ మొదలుపెట్టండి', 'Your next lesson': 'మీ తర్వాతి పాఠం', 'You finished every lesson. Revise this one': 'అన్ని పాఠాలు పూర్తి చేశారు. దీన్ని మళ్లీ చదవండి', '{n} minutes': '{n} నిమిషాలు', 'about {n} minutes': 'సుమారు {n} నిమిషాలు', 'Continue': 'కొనసాగించండి', 'Start the first lesson': 'మొదటి పాఠం ప్రారంభించండి', 'You have finished {a} of {b} lessons': '{b} పాఠాలలో {a} పూర్తి చేశారు',
-  'Study the course': 'కోర్సు చదవండి', 'Every paper, topic by topic': 'ప్రతి పేపర్, అంశాల వారీగా', 'Practise tests': 'టెస్టులు రాయండి', 'Mock tests and a daily quiz': 'మాక్ టెస్టులు, రోజువారీ క్విజ్', 'Read the news': 'వార్తలు చదవండి', 'Only what matters for the exam': 'పరీక్షకు అవసరమైనవి మాత్రమే', 'Learn English': 'ఇంగ్లీష్ నేర్చుకోండి', 'Words with Telugu meanings': 'తెలుగు అర్థాలతో పదాలు', 'New to this exam?': 'ఈ పరీక్ష మీకు కొత్తా?', 'See how Group 1 works': 'గ్రూప్ 1 ఎలా ఉంటుందో చూడండి',
+  'Study the course': 'కోర్సు చదవండి', 'Every paper, topic by topic': 'ప్రతి పేపర్, అంశాల వారీగా', 'Practise tests': 'టెస్టులు రాయండి', 'Mock tests and a daily quiz': 'మాక్ టెస్టులు, రోజువారీ క్విజ్', 'Read the news': 'వార్తలు చదవండి', 'Only what matters for the exam': 'పరీక్షకు అవసరమైనవి మాత్రమే', 'Learn English': 'ఇంగ్లీష్ నేర్చుకోండి', 'Words with Telugu meanings': 'తెలుగు అర్థాలతో పదాలు', 'New to Group 1?': 'గ్రూప్ 1 మీకు కొత్తా?', 'Start Group 1 lessons': 'గ్రూప్ 1 పాఠాలు మొదలుపెట్టండి', 'Open the Group 1 course': 'గ్రూప్ 1 కోర్సు తెరవండి', 'See how Group 1 works': 'గ్రూప్ 1 ఎలా ఉంటుందో చూడండి',
   // Quiz
   'Correct.': 'సరైన సమాధానం.', 'Not quite. The answer is {x}.': 'సరికాదు. సమాధానం: {x}.', 'You got {a} of {b}.': '{b} లో {a} సరైనవి.', 'Questions are in English for now.': 'ప్రశ్నలు ప్రస్తుతానికి ఇంగ్లీషులో ఉన్నాయి.', 'The details below are in English for now.': 'కింది వివరాలు ప్రస్తుతానికి ఇంగ్లీషులో ఉన్నాయి.',
   // Course
@@ -169,7 +169,7 @@ export const TE: Record<string, string> = {
   'See the source of these counts': 'ఈ లెక్కల మూలం చూడండి',
   'See what the last three Group 1 papers asked most, and how to practise with them.': 'గత మూడు గ్రూప్ 1 పేపర్లలో ఎక్కువగా ఏం అడిగారో, వాటితో ఎలా సాధన చేయాలో చూడండి.',
   'Open previous papers': 'పాత పేపర్లు తెరవండి',
-  'Prepare for Group 1 and GATE': 'గ్రూప్ 1, గేట్‌కు సిద్ధం అవ్వండి', 'GATE': 'గేట్', 'Telangana Group 1': 'తెలంగాణ గ్రూప్ 1', 'GATE Computer Science': 'గేట్ కంప్యూటర్ సైన్స్', 'Start from zero. Lessons are in English': 'మొదటి నుంచి మొదలుపెట్టండి. పాఠాలు ఇంగ్లీష్‌లో ఉంటాయి', 'Start GATE lessons': 'గేట్ పాఠాలు మొదలుపెట్టండి', 'Open GATE Preparation': 'గేట్ ప్రిపరేషన్ తెరవండి',
+  'Prepare for GATE and Group 1': 'గేట్, గ్రూప్ 1కు సిద్ధం కండి', 'GATE': 'గేట్', 'Telangana Group 1': 'తెలంగాణ గ్రూప్ 1', 'GATE Computer Science': 'గేట్ కంప్యూటర్ సైన్స్', 'Start from zero. Lessons are in English': 'మొదటి నుంచి మొదలుపెట్టండి. పాఠాలు ఇంగ్లీష్‌లో ఉంటాయి', 'Start GATE lessons': 'గేట్ పాఠాలు మొదలుపెట్టండి', 'Open GATE Preparation': 'గేట్ ప్రిపరేషన్ తెరవండి',
   'GATE Preparation': 'గేట్ ప్రిపరేషన్',
   'Prepare for GATE': 'గేట్‌కు సిద్ధం అవ్వండి', 'Computer Science, starting from zero': 'కంప్యూటర్ సైన్స్, మొదటి నుంచి',
   // Mains answers and reminders
