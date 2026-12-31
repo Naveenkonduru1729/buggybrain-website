@@ -92,6 +92,12 @@ import { INTEGRATION } from './lesson-integration';
 import { PROBABILITY } from './lesson-probability';
 import { DISTRIBUTIONS } from './lesson-distributions';
 import { AVERAGES } from './lesson-averages';
+import { ENGLISH } from './lesson-english';
+import { READING } from './lesson-reading';
+import { QUANTITIES } from './lesson-quantities';
+import { CHARTS } from './lesson-charts';
+import { REASONING } from './lesson-reasoning';
+import { SHAPES } from './lesson-shapes';
 import type { Lesson } from './types';
 /** In the order to study them. */
 export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTERS, ARRAYS, RECURSION, STRUCTURES,
@@ -105,6 +111,7 @@ export const LESSONS: Lesson[] = [VARIABLES, DECISIONS, LOOPS, FUNCTIONS, POINTE
   LAYERS, DELAY, ERRORS, MEDIUM, ROUTING, IPV4, FRAGMENTATION, TCP, SOCKETS, WEB,
   AUTOMATA, GRAMMARS, PUSHDOWN, PUMPING, TURING, UNDECIDABLE,
   LEXER, PARSING, SDT, RUNTIME, THREEADDRESS, LOCALOPT, DATAFLOW,
-  MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES];
+  MATRICES, SYSTEMS, EIGEN, LIMITS, MAXIMA, INTEGRATION, PROBABILITY, DISTRIBUTIONS, AVERAGES,
+  ENGLISH, READING, QUANTITIES, CHARTS, REASONING, SHAPES];
 export const QUESTIONS = LESSONS.flatMap((l) => l.practice);
 export const CARDS = LESSONS.flatMap((l) => l.cards.map(([front, back], i) => ({ id: `${l.slug}:${i}`, front, back, lesson: l.slug })));

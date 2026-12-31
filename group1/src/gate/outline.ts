@@ -94,4 +94,10 @@ export const OUTLINE = [
   { slug: 'probability', title: 'Probability and Bayes', minutes: 60 },
   { slug: 'distributions', title: 'Distributions', minutes: 60 },
   { slug: 'averages', title: 'Mean, median and deviation', minutes: 40 },
+  { slug: 'english', title: 'English: grammar and words', minutes: 40 },
+  { slug: 'reading', title: 'Reading: what the text really says', minutes: 40 },
+  { slug: 'quantities', title: 'Numbers: percent, ratio, work and speed', minutes: 50 },
+  { slug: 'charts', title: 'Data interpretation: tables and charts', minutes: 40 },
+  { slug: 'reasoning', title: 'Logic: draw it, then decide', minutes: 45 },
+  { slug: 'shapes', title: 'Shapes in space: turn, fold and cut', minutes: 45 },
 ];

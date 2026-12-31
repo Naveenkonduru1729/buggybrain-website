@@ -1,0 +1,38 @@
+import { GA_SOURCES, many, num, one } from './make';
+import type { Lesson } from './types';
+export const CHARTS: Lesson = {
+  slug: 'charts', title: 'Data interpretation: tables and charts', short: 'Data', names: ['Read the heading first', 'More, or a larger part?'], subject: 'General Aptitude', minutes: 40, level: 'Follows Numbers', checked: false,
+  goals: ['Read a table and a pie chart.', 'Tell the change apart from the change in percent.', 'Work with shares of different totals.'], before: 'Numbers: percent.',
+  wonder: { ask: 'The share of phones in all sales went from 40% to 36%. Were fewer phones sold?', o: ['Yes', 'You cannot know from this alone'], a: 1, reply: 'If all sales grew from 200 to 250, the phones went from 80 to 90. The share is smaller, but there are more phones. A share needs its total.' },
+  need: 'Tables and charts show a lot at once. You must pick out the few numbers that count.', used: 'News, business, science. In GATE: a table or chart, and a question about a percentage or a comparison.',
+  likeness: 'A pie chart shows how the cake is cut. It does not tell you how large the cake is.',
+  explain: {
+    Beginner: ['Before you look at the numbers, read the title, the headings and the unit.', 'A pie chart: the full circle is 100%, or 360 degrees. So 1% is 3.6 degrees.', 'A bar chart: the height of a bar is the value.'],
+    Standard: ['Change = new - old. Change in percent = change / old.', 'Share = part / whole. Angle = share × 360.', 'The largest change is not always the largest change in percent. 10 more on 20 is 50%. 20 more on 200 is only 10%.', 'Mean from a table of how often: multiply each value by its number, add, and divide by the total number.', 'Shares of two different totals: turn them into numbers before you compare.'],
+    Advanced: ['Profit in percent = (income - cost) / cost.', 'To compare fractions without dividing: a/b > c/d exactly if a × d > c × b (for positive numbers).', 'A bar chart whose axis does not start at 0 makes small differences look large. Read the numbers, not the heights.', 'The difference between 40% and 36% is 4 percentage points. But 36 is 10% less than 40.', 'Round early only if the options are far apart.'],
+  },
+  rule: { text: 'angle = part / whole × 360', reason: ['The full circle stands for the whole, and it has 360 degrees.', 'A part gets the same share of the circle as it has of the whole.', 'The share is part / whole.', 'So the angle is this share of 360.'], terms: [['share', 'part / whole'], ['total', 'the whole'], ['point', 'a difference between two percentages'], ['axis', 'the line with the scale']] },
+  examples: [
+    { q: 'By how many percent did the visitors grow from 2022 to 2023?', code: 'year  visitors\n2021       300\n2022       400\n2023       500', steps: ['Change: 500 - 400 = 100.', 'The old value is 400.', '100 / 400 = 0.25.'], answer: '25%' },
+    { q: 'In a pie chart, a slice has 90 degrees. The whole is 480 people. How many people are in the slice?', steps: ['90 / 360 = 1/4.', '480 / 4 = 120.'], answer: '120' },
+  ],
+  mistakes: [['Dividing by the new value.', 'The old value is 100%.'], ['Comparing shares of different totals.', 'Turn them into numbers first.'], ['Not reading the unit, such as "in thousands".', 'Read the headings first.'], ['Taking the mean of the values without looking at how often each one occurs.', 'Multiply each value by its number.']],
+  exam: ['Read the question before you read the whole table.', 'Write down only the two or three numbers that you need.', 'If options are far apart, round and save time.'],
+  quick: ['(new - old) / old.', 'Angle = share × 360.', '1% = 3.6 degrees.', 'Profit % = (income - cost) / cost.', 'A share needs its total.'],
+  cards: [['How many degrees is 1% in a pie chart?', '3.6.'], ['A slice has 180 degrees. What is its share?', '50%.'], ['From 20 to 30: change in percent?', '50%.'], ['Profit in percent is measured from what?', 'From the cost.'], ['From 40% to 36%: how many percentage points?', '4.']],
+  sources: GA_SOURCES,
+  practice: [
+    num('charts-1', 1, 1, 'The table shows the harvest in tonnes. By how many percent did rice grow from 2021 to 2022?', 'year  rice  wheat\n2021    40     25\n2022    50     30\n2023    55     36', 25, ['50 - 40 = 10. 10 / 40 = 0.25.'], 'Dividing by 50 and giving 20.', ['Which two numbers do you need?', '40 and 50.', 'The change is 10.', 'Divide by the old value, 40.']),
+    num('charts-2', 1, 1, 'A pie chart shows how 250 pupils come to school. The slice for the bus has 72 degrees. How many pupils come by bus?', '', 50, ['72 / 360 = 1/5. 250 / 5 = 50.'], 'Giving 72.', ['How many degrees has the full circle?', '360.', '72 / 360 = 0.2.', '0.2 × 250.']),
+    many('charts-3', 2, 3, 'The table shows the harvest in tonnes. Which statements are true?', 'year  rice  wheat\n2021    40     25\n2022    50     30\n2023    55     36', ['Rice grew every year', 'Wheat grew by the same number of tonnes in both years', 'From 2021 to 2023, wheat grew more in percent than rice', 'In 2022 the two together were 80 tonnes'], 'ACD', ['B: wheat grew by 5, then by 6.', 'C: rice 15 / 40 = 37.5%, wheat 11 / 25 = 44%.', 'D: 50 + 30 = 80.'], 'Rejecting C because rice grew by more tonnes.', ['Three of them are true.', 'Work out both steps of wheat.', '5 and 6.', 'For C divide each change by the value of 2021.'], ['40, 50, 55. True.', '5 and then 6. False.', '44% against 37.5%. True.', 'True.']),
+    num('charts-4', 2, 2, 'What is the mean mark?', 'marks     4   6   8  10\npupils    5  10   3   2', 6.2, ['4 × 5 + 6 × 10 + 8 × 3 + 10 × 2 = 20 + 60 + 24 + 20 = 124.', '20 pupils: 124 / 20 = 6.2.'], 'Taking the mean of 4, 6, 8 and 10 and giving 7.', ['How many pupils are there?', '20.', 'Five pupils have 4 marks. Together that is 20 marks.', 'Do this for each column, add, and divide by 20.']),
+    num('charts-5', 2, 3, 'A shop sold 200 things in 2022, and 250 in 2023. The share of phones was 40% in 2022, and 36% in 2023. By how many percent did the number of phones grow?', '', 12.5, ['2022: 0.4 × 200 = 80. 2023: 0.36 × 250 = 90.', '10 / 80 = 0.125.'], 'Seeing that the share fell, and giving a negative number.', ['Turn the shares into numbers of phones.', '80 in 2022.', '90 in 2023.', '(90 - 80) / 80.']),
+    one('charts-6', 1, 2, 'Which shop has the highest profit in percent?', 'shop  income  cost\nK        120   100\nL        230   200\nM         65    50\nN        330   300', ['K', 'L', 'M', 'N'], 'C', ['K: 20 / 100 = 20%. L: 30 / 200 = 15%. M: 15 / 50 = 30%. N: 30 / 300 = 10%.'], 'Choosing L or N because the profit is 30.', ['Work out the profit of each shop.', '20, 30, 15 and 30.', 'Divide by the cost.', '15 / 50 is 30%.'], ['20%.', '15%.', 'Right: 30%.', '10%.']),
+  ],
+  test: [
+    num('charts-t1', 1, 1, 'How many degrees has the slice for 35% in a pie chart?', '', 126, ['0.35 × 360 = 126.'], 'Giving 35.'),
+    num('charts-t2', 1, 2, 'The mean of the four values is 30. Which number is missing?', 'town    A   B   C   D\nvalue  20  35   ?  25', 40, ['The sum is 4 × 30 = 120. 120 - 20 - 35 - 25 = 40.'], 'Giving 30, the mean.'),
+    num('charts-t3', 1, 1, 'Each star stands for 20 visitors. How many more visitors came on Wednesday than on Tuesday?', 'Mon  *****\nTue  ***\nWed  *******', 80, ['7 - 3 = 4 stars. 4 × 20 = 80.'], 'Giving 4 and forgetting what a star stands for.'),
+    num('charts-t4', 2, 3, 'In a town, 60% of the people are adults. 25% of the adults and 10% of the children wear glasses. What percent of all people wear glasses?', '', 19, ['Take 100 people: 60 adults and 40 children.', '15 adults and 4 children: 19.'], 'Taking the mean of 25 and 10, or adding them.'),
+  ],
+};
