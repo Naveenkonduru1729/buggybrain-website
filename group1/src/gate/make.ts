@@ -64,6 +64,9 @@ export const IN = {
 };
 const MESYL: [string, string] = ['Official GATE 2027 ME syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf'];
 export const ME = {
+  fl: [MESYL, ['Basics of Fluid Mechanics by Genick Bar-Meir, a free textbook', 'https://open.umn.edu/opentextbooks/textbooks/basics-of-fluid-mechanics']] as [string, string][],
+  gd: [MESYL, ['Fundamentals of Compressible Flow Mechanics by Genick Bar-Meir, a free textbook', 'https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-compressible-flow-mechanics']] as [string, string][],
+  ht: [MESYL, ['A Heat Transfer Textbook by Lienhard and Lienhard, free to download', 'https://ahtt.mit.edu/']] as [string, string][],
   st: [MESYL, ['Mechanics Map, a free textbook for statics and dynamics', 'https://mechanicsmap.psu.edu/']] as [string, string][],
   mm: [MESYL, ['Engineering Mechanics for Structures by Louis Bucciarelli, a free MIT textbook', 'https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/mit1_050_f24_coursetextbook_pdf/']] as [string, string][],
   vb: [MESYL, ['Engineering Dynamics, a free MIT course', 'https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/']] as [string, string][],
