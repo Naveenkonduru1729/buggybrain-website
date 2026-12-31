@@ -16,6 +16,6 @@ export function Welcome({ setOpen }: { setOpen: (v: boolean) => void }) {
       <div className="flex justify-end"><LanguageSelect /></div>
       <div className="flex-1 grid place-items-center py-6"><div className="w-full max-w-sm min-h-104">{show && <SignIn welcome />}
         <p className="text-center mt-5"><button type="button" className="a min-h-11" onClick={leave}>{t('Continue without an account')}</button></p></div></div>
-      <p lang="en" className="text-center text-sm text-soft wordmark">naveenkonduru</p>
+      <p className="text-center text-sm text-soft">{t('Designed and developed by Naveen Konduru')}</p>
     </div></div>;
 }
