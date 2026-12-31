@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { GateAdmin } from '@/gate/Admin';
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Chips, Err, Head, Soon } from '@/components/ui';
 import { CATEGORIES } from '@/content/news';
@@ -10,7 +11,7 @@ import { COLUMNS, questionsFromCsv } from '@/lib/csv';
 
 type Q = { id: string; subject: string; topic: string; difficulty: string; stem: string; options: string[]; reference: string; status: string; g1_question_keys: { correct: number; explanation: string } | null };
 export function Admin() {
-  const user = useUser(); const [ok, setOk] = useState<boolean | null>(null); const [tab, setTab] = useState<'Students' | 'Articles' | 'Questions' | 'Announcements' | 'Feedback'>('Students'); const [stats, setStats] = useState<Record<string, number>>({}); const [err, setErr] = useState(''); const [newQ, setNewQ] = useState(0); const [visit, setVisit] = useState(0);
+  const user = useUser(); const [ok, setOk] = useState<boolean | null>(null); const [tab, setTab] = useState<'Students' | 'Articles' | 'Questions' | 'GATE tests' | 'Announcements' | 'Feedback'>('Students'); const [stats, setStats] = useState<Record<string, number>>({}); const [err, setErr] = useState(''); const [newQ, setNewQ] = useState(0); const [visit, setVisit] = useState(0);
   const refresh = useCallback(() => { db.rpc<Record<string, number>>('g1_admin_stats').then(setStats).catch((e: Error) => setErr(e.message)); db.get<{ id: string }[]>('g1_questions?select=id&status=eq.review&limit=1000').then((x) => setNewQ(x.length)).catch((e: Error) => setErr(e.message)); }, []);
   useEffect(() => { if (!user) { setOk(null); return; } db.rpc<boolean>('g1_is_admin').then((x) => { setOk(x); if (x) refresh(); }).catch((e: Error) => setErr(e.message)); }, [user, refresh]);
   useEffect(() => { if (!ok) return; const back = () => { if (!document.hidden) refresh(); }; document.addEventListener('visibilitychange', back); return () => document.removeEventListener('visibilitychange', back); }, [ok, refresh]);
@@ -20,7 +21,7 @@ export function Admin() {
   return <><Head title="Admin dashboard" />{err && <Err>{err}</Err>}
     <div role="status">{notes.map(([to, n, what, go]) => <div key={to} className="panel p-4 mb-4 flex flex-wrap items-center justify-between gap-3"><p className="font-semibold">{n} new {what}{n === 1 ? '' : 's'} waiting for your approval</p><button type="button" className="btn btn-main" onClick={() => { setTab(to); setVisit(visit + 1); }}>{go}</button></div>)}</div>
     <dl className="panel grid grid-cols-3 mb-6">{[['Tests submitted', stats.attempts], ['Approved questions', stats.questions], ['Articles to review', stats.waiting]].map(([k, v]) => <div key={k} className="p-4"><dt className="text-soft">{k}</dt><dd className="text-xl font-bold">{v ?? '…'}</dd></div>)}</dl>
-    <Chips label="Section" options={['Students', 'Articles', 'Questions', 'Announcements', 'Feedback'] as const} value={tab} set={setTab} /><div className="mt-6">{tab === 'Students' && <Students />}{tab === 'Articles' && <><Articles key={visit} done={refresh} /><AutoNews /></>}{tab === 'Questions' && <Questions key={visit} done={refresh} />}{tab === 'Announcements' && <><Announce /><Dates /></>}{tab === 'Feedback' && <Inbox />}</div>
+    <Chips label="Section" options={['Students', 'Articles', 'Questions', 'GATE tests', 'Announcements', 'Feedback'] as const} value={tab} set={setTab} /><div className="mt-6">{tab === 'Students' && <Students />}{tab === 'Articles' && <><Articles key={visit} done={refresh} /><AutoNews /></>}{tab === 'Questions' && <Questions key={visit} done={refresh} />}{tab === 'GATE tests' && <GateAdmin />}{tab === 'Announcements' && <><Announce /><Dates /></>}{tab === 'Feedback' && <Inbox />}</div>
     <Soon title="Lesson editor, vocabulary editor and PDF uploads">Lessons and words are part of the site code for now, so changing them needs a new release.</Soon></>;
 }
 type Feed = { id: string; source: string; region: string; last_ok: string | null; last_error: string | null };

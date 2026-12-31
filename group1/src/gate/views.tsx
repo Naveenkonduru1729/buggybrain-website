@@ -14,11 +14,11 @@ import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './
 import { READY, SUBJECTS, TOPICS } from './syllabus';
 import { Tracer } from './Tracer';
 import type { Answer, Lesson, Mode } from './types';
-const NAV = [['/gate-preparation/', 'Today'], ['/gate-preparation/learn/', 'Learn'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests']] as const;
+const NAV = [['/gate-preparation/', 'Today'], ['/gate-preparation/learn/', 'Learn'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests'], ['/gate-preparation/tools/', 'Tools']] as const;
 const at = (slug: string) => `/gate-preparation/learn/${slug}/`;
 export function Frame({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   const path = usePathname() ?? '';
-  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-2 min-[22rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
+  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-1 max-[22rem]:text-sm min-[22rem]:px-1.5 min-[26rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
     {!bare && isTe() && <p lang="te" className="text-soft mb-5">గేట్ పరీక్ష ఇంగ్లీష్‌లో ఉంటుంది, కాబట్టి ఈ పాఠాలు ప్రస్తుతం ఇంగ్లీష్‌లో ఉన్నాయి.</p>}{children}</div>;
 }
 function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
@@ -31,7 +31,7 @@ export function Today() {
   const g = useGate(); const [due, setDue] = useState<string[]>([]); const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
   useEffect(() => { setQ(QUESTIONS[[...istDate()].reduce((n, c) => n + c.charCodeAt(0), 0) % QUESTIONS.length]); setDue(CARDS.filter((c) => { const x = saved().cards[c.id]; return x && x.due <= istDate(); }).map((c) => c.id)); /* chosen once, so the list stays still while you answer */ }, []);
   const done = Object.keys(g.done).length; const lesson = LESSONS.find((l) => !g.done[l.slug]) ?? LESSONS[0]; const all = done >= LESSONS.length; const acc = accuracy(g); const fresh = !done && !g.tries.length && !g.last;
-  return <Frame><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? 'You do not need to know any programming. Begin with one idea and one small program.' : all ? 'Practise the questions below, or come back when the next lesson is ready.' : 'Carry on from here. Stop whenever you like; nothing is lost.'}</p></header>
+  return <Frame><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? 'You do not need to know any programming. Begin with one idea and one small program.' : all ? 'Now practise: answer the question below, and take the timed tests.' : 'Carry on from here. Stop whenever you like; nothing is lost.'}</p></header>
     <section className="panel p-5 mt-6"><p className="text-soft">{lesson.subject}, about {lesson.minutes} minutes</p><h2 className="mt-1">{lesson.title}</h2><Link className="btn btn-main mt-4" href={at(lesson.slug)}>{all ? 'Read it again' : g.last === lesson.slug ? 'Continue' : 'Start the lesson'}</Link></section>
     {due.length > 0 && <section className="mt-10"><h2 className="mb-3">Cards to remember today</h2><Cards ids={due} /></section>}
     {q && <section className="mt-10"><h2>Question of the day</h2><Question key={q.id} q={q} /></section>}
