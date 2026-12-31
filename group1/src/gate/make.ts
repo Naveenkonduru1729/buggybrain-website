@@ -33,6 +33,11 @@ export const DA = {
 };
 const ECSYL: [string, string] = ['Official GATE 2027 EC syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EC_GATE2027_Syllabus.pdf'];
 export const EC = {
+  dg: [ECSYL, ['All About Circuits: Digital, a free textbook', 'https://www.allaboutcircuits.com/textbook/digital/']] as [string, string][],
+  mv: [ECSYL, ['Calculus Volume 3, a free OpenStax textbook', 'https://openstax.org/details/books/calculus-volume-3']] as [string, string][],
+  de: [ECSYL, ['Notes on Diffy Qs by Jiří Lebl, a free textbook', 'https://www.jirka.org/diffyqs/']] as [string, string][],
+  cx: [ECSYL, ['A First Course in Complex Analysis, a free textbook', 'https://matthbeck.github.io/complex.html']] as [string, string][],
+  nm: [['Official GATE 2027 IN syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/IN_GATE2027_Syllabus.pdf'], ['Calculus Volume 2, a free OpenStax textbook', 'https://openstax.org/details/books/calculus-volume-2']] as [string, string][],
   co: [ECSYL, ['Principles of Digital Communications, a free MIT course', 'https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/']] as [string, string][],
   em: [ECSYL, ['Electromagnetics by Steven Ellingson, a free textbook', 'https://doi.org/10.21061/electromagnetics-vol-1']] as [string, string][],
   ct: [ECSYL, ['Feedback Systems by Åström and Murray, a free textbook', 'https://www.cds.caltech.edu/~murray/amwiki/']] as [string, string][],
