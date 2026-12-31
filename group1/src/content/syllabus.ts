@@ -40,21 +40,21 @@ export const PAPERS: Paper[] = [
       { title: 'History and culture of India (special reference to 1757–1947)', units: [
         u('Early civilisations, Buddhism, Jainism, Mauryan, Satavahana and Gupta society', 'satavahanas'),
         u('Advent of Islam, Bhakti and Sufi movements, Kakatiyas, Vijayanagara, Delhi Sultans and Mughals', 'kakatiyas'),
-        u('British rule: wars, land revenue, deindustrialisation, railways'),
+        u('British rule: wars, land revenue, deindustrialisation, railways', 'british-rule-economy'),
         u('Anti-British revolts, 1857, rise of nationalism, social reform and anti-caste movements', 'revolt-of-1857'),
-        u('Phases of the freedom struggle, popular movements, communalism and partition') ] },
+        u('Phases of the freedom struggle, popular movements, communalism and partition', 'freedom-struggle') ] },
       { title: 'History and cultural heritage of Telangana', units: [
         u('Ancient Telangana: Satavahanas, Ikshvakus, Vishnukundins, Jainism and Buddhism', 'satavahanas'),
         u('Medieval Telangana: Kakatiyas, Velamas, Qutb Shahis', 'kakatiyas'),
         u('Asaf Jahi rule: Salar Jung’s reforms, land tenures, 1857 in Hyderabad', 'revolt-of-1857'),
-        u('Socio-cultural awakening: library, literary, reform, Dalit and women’s movements'),
-        u('People’s movements, Adivasi revolts, armed struggle, police action and integration') ] },
+        u('Socio-cultural awakening: library, literary, reform, Dalit and women’s movements', 'telangana-awakening'),
+        u('People’s movements, Adivasi revolts, armed struggle, police action and integration', 'peoples-movements-hyderabad') ] },
       { title: 'Geography of India and Telangana', units: [
-        u('India’s physical setting: monsoon, soils, vegetation, minerals, energy, water'),
-        u('Agriculture, irrigation, industry, transport, population and urbanisation'),
+        u('India’s physical setting: monsoon, soils, vegetation, minerals, energy, water', 'india-physical-setting'),
+        u('Agriculture, irrigation, industry, transport, population and urbanisation', 'india-agriculture-industry-cities'),
         u('Telangana: physical setting, resources and power projects', 'godavari-krishna'),
         u('Telangana: agriculture, irrigation, industry, transport and tribal areas', 'godavari-krishna'),
-        u('Urbanisation in Telangana and the growth of Hyderabad') ] } ] },
+        u('Urbanisation in Telangana and the growth of Hyderabad', 'hyderabad-urban-growth') ] } ] },
   { slug: 'paper-3', code: 'Paper III', title: 'Indian Society, Constitution and Governance', te: 'భారత సమాజం, రాజ్యాంగం, పాలన', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Indian society, structure, issues and social movements', units: [
