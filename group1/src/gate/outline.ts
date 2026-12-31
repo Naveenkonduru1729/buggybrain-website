@@ -229,4 +229,13 @@ export const EC_OUTLINE = [
   { slug: 'linequality', title: 'Harmonics and power factor of converters', minutes: 45 },
   { slug: 'inverter', title: 'Inverters: from DC to AC', minutes: 55 },
   { slug: 'spwm', title: 'Sinusoidal PWM and two-way converters', minutes: 50 },
+  { slug: 'measerrors', title: 'Units, errors and uncertainty', minutes: 50 },
+  { slug: 'pointermeters', title: 'Voltmeters and ammeters with a pointer', minutes: 50 },
+  { slug: 'powermeters', title: 'Measuring power, energy and power factor', minutes: 50 },
+  { slug: 'dcbridges', title: 'Resistance: bridges, potentiometer and megohm', minutes: 45 },
+  { slug: 'acbridges', title: 'AC bridges and the Q-meter', minutes: 50 },
+  { slug: 'ctpt', title: 'Instrument transformers and probes', minutes: 40 },
+  { slug: 'digitalmeters', title: 'Digital voltmeters and multimeters', minutes: 40 },
+  { slug: 'freqmeters', title: 'Frequency, time, phase, VCO and PLL', minutes: 45 },
+  { slug: 'oscilloscope', title: 'Oscilloscope and spectrum analyser', minutes: 45 },
 ];
