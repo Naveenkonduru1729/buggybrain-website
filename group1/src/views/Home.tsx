@@ -6,7 +6,7 @@ import { Facts } from '@/components/Facts';
 import { nameOf, t } from '@/lib/lang';
 import { LESSONS } from '@/content/lessons';
 import { useGate } from '@/gate/store';
-import { hasCourse, hrefOf, myBranch, outlineOf } from '@/gate/course';
+import { started, hrefOf, myBranch, outlineOf } from '@/gate/course';
 import { dayNumber, streak, useMyName, useProgress, useToday } from '@/lib/store';
 
 const DOORS = [
@@ -29,8 +29,8 @@ export function Home() {
       <h1 className="text-[2.125rem]! sm:text-5xl! max-w-[16ch] sm:max-w-none">{name ? <span className="line-clamp-2 break-words">{t('Welcome, {n}', { n: name })}</span> : t(done || gdone ? 'Welcome back' : 'Prepare for GATE and Group 1')}</h1>
       <p className="mt-2 text-lg sm:text-xl">{done || gdone ? (days > 1 ? t('{n} days of study in a row', { n: days }) : t('Your next lesson is ready')) : t('One calm lesson at a time')}</p></div></div>
     <div className="max-w-3xl mx-auto">
-      {!hasCourse(b.code) ? <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7"><p className="font-semibold">GATE {b.code}</p><h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{b.name}</h2><p className="text-soft mt-1">{t('Exam details, syllabus and past papers')}</p><div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={hrefOf(b)}>{t('Open my GATE paper')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Change paper')}</Link></div></section> : <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
-        <p className="font-semibold">{t(b.code === 'DA' ? 'GATE Data Science and AI' : 'GATE Computer Science')}</p>
+      {!started(b.code) ? <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7"><p className="font-semibold">GATE {b.code}</p><h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{b.name}</h2><p className="text-soft mt-1">{t('Exam details, syllabus and past papers')}</p><div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2"><Link className="btn btn-main w-full sm:w-auto px-7!" href={hrefOf(b)}>{t('Open my GATE paper')}</Link><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/papers/">{t('Change paper')}</Link></div></section> : <section aria-label={t('GATE Preparation')} className="panel relative -mt-24 p-5 sm:p-7">
+        <p className="font-semibold">{b.code === 'CS' ? t('GATE Computer Science') : b.code === 'DA' ? t('GATE Data Science and AI') : <span lang="en">GATE {b.code}: {b.name}</span>}</p>
         <p className="text-soft">{t(gdone >= OUTLINE.length ? 'You finished every lesson. Revise this one' : gdone ? 'Your next lesson' : 'Start from zero. Lessons are in English')}</p>
         <h2 className="text-2xl! sm:text-3xl! mt-1" lang="en">{gnext.title}</h2>
         <p className="text-soft mt-1">{t('{n} minutes', { n: gnext.minutes })}</p>

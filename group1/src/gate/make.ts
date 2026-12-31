@@ -31,3 +31,10 @@ export const DA = {
   nn: [DASYL, ['Dive into Deep Learning, a free textbook', 'https://d2l.ai/']] as [string, string][],
   ai: [DASYL, ['Artificial Intelligence: Foundations of Computational Agents, free online', 'https://artint.info/']] as [string, string][],
 };
+const ECSYL: [string, string] = ['Official GATE 2027 EC syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EC_GATE2027_Syllabus.pdf'];
+export const EC = {
+  dc: [ECSYL, ['All About Circuits: Direct Current, a free textbook', 'https://www.allaboutcircuits.com/textbook/direct-current/']] as [string, string][],
+  ac: [ECSYL, ['All About Circuits: Alternating Current, a free textbook', 'https://www.allaboutcircuits.com/textbook/alternating-current/']] as [string, string][],
+  ss: [ECSYL, ['Signals and Systems, a free MIT course', 'https://ocw.mit.edu/courses/6-003-signals-and-systems-fall-2011/']] as [string, string][],
+  ds: [ECSYL, ['The Scientist and Engineer’s Guide to Digital Signal Processing, a free textbook', 'https://www.dspguide.com/']] as [string, string][],
+};

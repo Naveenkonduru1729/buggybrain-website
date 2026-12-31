@@ -1,9 +1,9 @@
 import { BRANCHES, branch, type Branch } from './allpapers';
-import { DA_OUTLINE, OUTLINE } from './outline';
+import { DA_OUTLINE, EC_OUTLINE, OUTLINE } from './outline';
 import type { Gate } from './store';
 import { SUBJECTS, type Subject, type Topic } from './syllabus';
 /* Which lessons belong to which GATE paper. This file stays light: it must never load the lessons themselves. */
-const own: Record<string, string> = {"pybasics": "Python basics", "pyfunctions": "Python functions", "joint": "Joint probability", "sampling": "Confidence intervals", "hypothesis": "Hypothesis tests", "spaces": "Vector spaces", "projections": "Projections", "svd": "SVD", "taylor": "Taylor and optimisation", "transform": "Preparing data", "warehouse": "Data warehouses", "regression": "Linear regression", "logistic": "Logistic regression", "neighbours": "k-NN and naive Bayes", "margins": "LDA and SVM", "dtrees": "Decision trees", "validation": "Model checking", "neural": "Neural networks", "clustering": "Clustering", "pca": "PCA", "aisearch": "Search and A*", "games": "Game search", "bayesnets": "Bayesian networks", "sampleinfer": "Sampling inference"};
+const own: Record<string, string> = {"nodemesh": "Node and mesh analysis", "nettheorems": "Circuit theorems", "transients": "RC and RL transients", "rlc": "RLC and Laplace", "phasors": "Phasors and AC power", "twoport": "Two-port networks", "lti": "LTI and convolution", "fourierseries": "Fourier series", "fouriertransform": "Fourier transform", "nyquist": "Sampling theorem", "laplacesys": "Poles and zeros", "ztransform": "z-transform", "dft": "DTFT and DFT", "digitalfilters": "Digital filters", "pybasics": "Python basics", "pyfunctions": "Python functions", "joint": "Joint probability", "sampling": "Confidence intervals", "hypothesis": "Hypothesis tests", "spaces": "Vector spaces", "projections": "Projections", "svd": "SVD", "taylor": "Taylor and optimisation", "transform": "Preparing data", "warehouse": "Data warehouses", "regression": "Linear regression", "logistic": "Logistic regression", "neighbours": "k-NN and naive Bayes", "margins": "LDA and SVM", "dtrees": "Decision trees", "validation": "Model checking", "neural": "Neural networks", "clustering": "Clustering", "pca": "PCA", "aisearch": "Search and A*", "games": "Game search", "bayesnets": "Bayesian networks", "sampleinfer": "Sampling inference"};
 const from = (...slugs: string[]): Topic[] => slugs.map((x) => own[x] ? { title: own[x], lesson: x } : SUBJECTS.flatMap((s) => s.topics).find((t) => t.lesson === x)!);
 /** The road for Data Science and AI. Topics follow the official GATE 2027 DA syllabus, checked on 31 December 2026. */
 export const DA_SUBJECTS: Subject[] = [
@@ -20,20 +20,30 @@ export const DA_SUBJECTS: Subject[] = [
   { slug: 'ai', title: 'Artificial intelligence', needs: 'Algorithms and probability', topics: from('aisearch', 'games', 'bayesnets', 'sampleinfer') },
   { slug: 'ga', title: 'General Aptitude', needs: 'Nothing. 20 minutes a day.', topics: from('english', 'reading', 'quantities', 'charts', 'reasoning', 'shapes') },
 ];
+/** Parts that Electronics, Electrical and Instrumentation have in common. */
+const NET: Subject = { slug: 'net', title: 'Electric circuits', needs: 'School physics: V = IR', topics: from('nodemesh', 'nettheorems', 'transients', 'rlc', 'phasors', 'twoport') };
+const SIG: Subject = { slug: 'sig', title: 'Signals and systems', needs: 'Electric circuits, integrals and complex numbers', topics: from('lti', 'fourierseries', 'fouriertransform', 'nyquist', 'laplacesys', 'ztransform', 'dft', 'digitalfilters') };
+const EXTRA: Record<string, Subject[]> = { EC: [NET, SIG], EE: [NET, SIG], IN: [NET, SIG] };
+/** Lessons that were written for this paper, beside those it shares with Computer Science. */
+export const ownLessons = (code: string) => (EXTRA[code] ?? []).reduce((n, s) => n + s.topics.length, 0);
 export const MINE = '~branch';
 export const myBranch = (g: Gate) => branch(g.notes[MINE] ?? 'CS') ?? BRANCHES[0];
 /** Papers with a full course of our own. */
 export const hasCourse = (code: string) => code === 'CS' || code === 'DA';
-export const hrefOf = (b: Branch) => hasCourse(b.code) ? '/gate-preparation/' : `/gate-preparation/papers/${b.code.toLowerCase()}/`;
+/** Papers with at least a part of a course of their own. */
+export const started = (code: string) => hasCourse(code) || !!EXTRA[code];
+/** Our own notes for a paper: the document and its name. */
+export const notesOf = (code: string): [string, string] | null => code === 'CS' ? ['gate-formulas', 'Formula book (PDF)'] : code === 'DA' ? ['notes-da', 'Data Science notes (PDF)'] : EXTRA[code] ? ['notes-circuits', 'Circuits and signals notes (PDF)'] : null;
+export const hrefOf = (b: Branch) => started(b.code) ? '/gate-preparation/' : `/gate-preparation/papers/${b.code.toLowerCase()}/`;
 /** The subjects a student of this paper can learn here. Other papers get the subjects they share with Computer Science. */
-export const subjectsOf = (code: string): Subject[] => code === 'CS' ? SUBJECTS : code === 'DA' ? DA_SUBJECTS : SUBJECTS.filter((s) => branch(code)?.shared.includes(s.slug));
-export const ALL_SUBJECTS: Subject[] = [...SUBJECTS, ...DA_SUBJECTS.filter((x) => !SUBJECTS.some((s) => s.slug === x.slug))];
-const LIGHT = new Map([...OUTLINE, ...DA_OUTLINE].map((x) => [x.slug, x]));
+export const subjectsOf = (code: string): Subject[] => code === 'CS' ? SUBJECTS : code === 'DA' ? DA_SUBJECTS : [...SUBJECTS.filter((s) => s.slug === 'em' && branch(code)?.shared.includes('em')), ...(EXTRA[code] ?? []), ...SUBJECTS.filter((s) => s.slug !== 'em' && branch(code)?.shared.includes(s.slug))];
+export const ALL_SUBJECTS: Subject[] = [...SUBJECTS, NET, SIG, ...DA_SUBJECTS.filter((x) => !SUBJECTS.some((s) => s.slug === x.slug))];
+const LIGHT = new Map([...OUTLINE, ...DA_OUTLINE, ...EC_OUTLINE].map((x) => [x.slug, x]));
 export const outlineOf = (code: string) => code === 'CS' ? OUTLINE : subjectsOf(code).flatMap((s) => s.topics).flatMap((t) => LIGHT.get(t.lesson ?? '') ?? []);
 /** Timed tests that fit a paper. */
-export const testsOf = (code: string): ((slug: string) => boolean) => code === 'CS' ? (x) => !x.startsWith('da-') : code === 'DA' ? (x) => ['da-1', 'em-1', 'ds-1', 'algo-1', 'db-1', 'ga-1'].includes(x) : (x) => !!branch(code)?.shared.some((s) => x === `${s}-1`);
+export const testsOf = (code: string): ((slug: string) => boolean) => code === 'CS' ? (x) => !/^(da|cir)-/.test(x) : code === 'DA' ? (x) => ['da-1', 'em-1', 'ds-1', 'algo-1', 'db-1', 'ga-1'].includes(x) : (x) => (!!EXTRA[code] && x === 'cir-1') || !!branch(code)?.shared.some((s) => x === `${s}-1`);
 /** The lesson that comes after this one: the next open one, or an open one from the start. Null if all are finished. */
 export function nextOf(code: string, slug: string, done: Gate['done']): string | null {
-  let list: string[] = outlineOf(code).map((x) => x.slug); if (!list.includes(slug)) list = (DA_OUTLINE.some((x) => x.slug === slug) ? outlineOf('DA') : OUTLINE).map((x) => x.slug);
+  let list: string[] = outlineOf(code).map((x) => x.slug); if (!list.includes(slug)) list = (DA_OUTLINE.some((x) => x.slug === slug) ? outlineOf('DA') : EC_OUTLINE.some((x) => x.slug === slug) ? outlineOf('EC') : OUTLINE).map((x) => x.slug);
   const i = list.indexOf(slug); return [...list.slice(i + 1), ...list.slice(0, i)].find((x) => !done[x]) ?? null;
 }

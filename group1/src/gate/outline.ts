@@ -128,3 +128,20 @@ export const DA_OUTLINE = [
   { slug: 'bayesnets', title: 'Bayesian networks and exact inference', minutes: 65 },
   { slug: 'sampleinfer', title: 'Inference by sampling', minutes: 45 },
 ];
+/** Circuits and signals: for Electronics, Electrical and Instrumentation. Keep it equal to ec-circuits.ts and ec-signals.ts. */
+export const EC_OUTLINE = [
+  { slug: 'nodemesh', title: 'Circuits: node and mesh analysis', minutes: 55 },
+  { slug: 'nettheorems', title: 'Circuit theorems: Thevenin, Norton and friends', minutes: 60 },
+  { slug: 'transients', title: 'RC and RL circuits in time', minutes: 55 },
+  { slug: 'rlc', title: 'RLC circuits and the Laplace method', minutes: 65 },
+  { slug: 'phasors', title: 'Alternating current: phasors, power and resonance', minutes: 65 },
+  { slug: 'twoport', title: 'Two-port networks', minutes: 50 },
+  { slug: 'lti', title: 'LTI systems and convolution', minutes: 60 },
+  { slug: 'fourierseries', title: 'Fourier series', minutes: 55 },
+  { slug: 'fouriertransform', title: 'Fourier transform', minutes: 60 },
+  { slug: 'nyquist', title: 'Sampling and the Nyquist rate', minutes: 50 },
+  { slug: 'laplacesys', title: 'Transfer functions: poles, zeros and frequency response', minutes: 60 },
+  { slug: 'ztransform', title: 'The z-transform', minutes: 60 },
+  { slug: 'dft', title: 'DTFT, DFT and FFT', minutes: 60 },
+  { slug: 'digitalfilters', title: 'Digital filters: FIR and IIR', minutes: 55 },
+];

@@ -7,7 +7,7 @@ import { calc } from './calc';
 import { QUESTIONS, type LESSONS } from './lessons';
 import { useCourse } from './useCourse';
 import { filesOf } from './allpapers';
-import { myBranch } from './course';
+import { myBranch, notesOf } from './course';
 import { need, plan } from './plan';
 import { addTest, change, useGate, type Gate } from './store';
 
@@ -33,11 +33,11 @@ export const GateBoard = () => <Page title="GATE scoreboard" text="The ranking i
 export const CalculatorPage = () => <Page title="Calculator" text="It works out powers before × and ÷, and these before + and −. The real exam has its own calculator on the screen, and its buttons look different."><div className="mt-6"><Calculator /></div><p className="prose mt-4 text-soft">Examples: 2^10, √(144), log₂(1024), 17 mod 5, 5!</p></Page>;
 
 export function Formulas() {
-  const { b, lessons, subjects } = useCourse(); const pdf = b.code === 'DA' ? 'notes-da' : 'gate-formulas'; const [sub, setSub] = useState('All'); const [q, setQ] = useState(''); const has = (l: (typeof LESSONS)[number]) => !q.trim() || [l.title, l.rule.text, ...l.quick].join(' ').toLowerCase().includes(q.trim().toLowerCase());
+  const { b, lessons, subjects } = useCourse(); const pdf = (notesOf(b.code) ?? ['gate-formulas'])[0]; const [sub, setSub] = useState('All'); const [q, setQ] = useState(''); const has = (l: (typeof LESSONS)[number]) => !q.trim() || [l.title, l.rule.text, ...l.quick].join(' ').toLowerCase().includes(q.trim().toLowerCase());
   const rows = subjects.map((s) => ({ s, ls: lessons.filter((l) => s.topics.some((t) => t.lesson === l.slug) && has(l)) })).filter((x) => x.ls.length && (sub === 'All' || sub === x.s.slug));
   return <Page title="Formulas" text="The main rule and the short facts of every lesson. Read them before a test. Where a rule comes from is explained in its lesson.">
     <div className="noprint mt-5 grid gap-4 sm:grid-cols-2 max-w-2xl"><label>Subject<select className="field mt-1" value={sub} onChange={(e) => setSub(e.target.value)}><option value="All">All subjects</option>{subjects.map((s) => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label><label>Search<input className="field mt-1" type="search" value={q} onChange={(e) => setQ(e.target.value)} /></label></div>
-    <p className="noprint mt-4 flex flex-wrap gap-3"><Link className="btn" href={readHref(pdf)}>Read as PDF</Link><a className="btn" href={`/pdf/${pdf}.pdf`} download={b.code === 'DA' ? 'BuggyBrain GATE DA notes.pdf' : 'BuggyBrain GATE formula book.pdf'}>Download PDF</a></p>
+    <p className="noprint mt-4 flex flex-wrap gap-3"><Link className="btn" href={readHref(pdf)}>Read as PDF</Link><a className="btn" href={`/pdf/${pdf}.pdf`} download={`BuggyBrain ${pdf}.pdf`}>Download PDF</a></p>
     {!rows.length && <p role="status" className="mt-6">Nothing found. Try a shorter word.</p>}
     {rows.map(({ s, ls }) => <section key={s.slug} className="mt-9"><h2>{s.title}</h2><div className="rows">{ls.map((l) => <article key={l.slug} className="py-5"><h3><Link className="a" href={`/gate-preparation/learn/${l.slug}/`}>{l.title}</Link></h3><p className="mt-2 font-semibold break-words"><code>{l.rule.text}</code></p><ul className="list-disc pl-5 mt-2 prose">{l.quick.map((x) => <li key={x}>{x}</li>)}</ul></article>)}</div></section>)}</Page>;
 }
@@ -81,6 +81,6 @@ export function Papers() {
 export function GateLibrary() {
   const { b, lessons, subjects } = useCourse();
   return <Page title="Library" text="Free books and courses from their own publishers. The links open their sites. BuggyBrain does not own or copy them.">
-    <p className="mt-4 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={readHref(b.code === 'DA' ? 'notes-da' : 'gate-formulas')}>{b.code === 'DA' ? 'Data Science notes (PDF)' : 'Formula book (PDF)'}</Link><Link className="a inline-flex items-center min-h-11" href={readHref(b.code === 'CS' ? 'gate-syllabus' : `syllabus-${b.code.toLowerCase()}`)}>Official GATE 2027 {b.code} syllabus</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-aptitude-syllabus')}>Official General Aptitude syllabus</Link></p>
+    <p className="mt-4 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href={readHref((notesOf(b.code) ?? ['gate-formulas'])[0])}>{(notesOf(b.code) ?? ['', 'Formula book (PDF)'])[1]}</Link><Link className="a inline-flex items-center min-h-11" href={readHref(b.code === 'CS' ? 'gate-syllabus' : `syllabus-${b.code.toLowerCase()}`)}>Official GATE 2027 {b.code} syllabus</Link><Link className="a inline-flex items-center min-h-11" href={readHref('gate-aptitude-syllabus')}>Official General Aptitude syllabus</Link></p>
     <div className="rows mt-4">{subjects.map((s) => { const l = lessons.find((x) => s.topics.some((t) => t.lesson === x.slug)); return l && <section key={s.slug} className="py-5"><h2 className="text-lg!">{s.title}</h2><ul className="mt-1">{l.sources.slice(1).map(([t, u]) => <li key={u}><a className="a inline-flex items-center min-h-11" href={u} target="_blank" rel="noreferrer">{t}</a></li>)}</ul></section>; })}</div></Page>;
 }
