@@ -51,6 +51,7 @@ export const EC = {
 const EESYL: [string, string] = ['Official GATE 2027 EE syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EE_GATE2027_Syllabus.pdf'];
 const POWER: [string, string] = ['Introduction to Electric Power Systems, a free MIT course', 'https://ocw.mit.edu/courses/6-061-introduction-to-electric-power-systems-spring-2011/'];
 export const EE = {
+  pe: [EESYL, ['Power Electronics, a free MIT course with lecture notes', 'https://ocw.mit.edu/courses/6-334-power-electronics-spring-2007/']] as [string, string][],
   mc: [EESYL, POWER] as [string, string][],
   pm: [['Official GATE 2027 IN syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/IN_GATE2027_Syllabus.pdf'], POWER] as [string, string][],
 };

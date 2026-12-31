@@ -220,4 +220,13 @@ export const EC_OUTLINE = [
   { slug: 'faults', title: 'Fault analysis', minutes: 60 },
   { slug: 'protection', title: 'Protection and circuit breakers', minutes: 55 },
   { slug: 'pstability', title: 'Stability and the equal area criterion', minutes: 60 },
+  { slug: 'powerswitches', title: 'Power switches: thyristor, MOSFET and IGBT', minutes: 50 },
+  { slug: 'buckconv', title: 'Buck converter: a lower DC voltage', minutes: 50 },
+  { slug: 'boostconv', title: 'Boost and buck-boost converters', minutes: 50 },
+  { slug: 'dioderect', title: 'Diode rectifiers, single-phase and three-phase', minutes: 50 },
+  { slug: 'thyrect', title: 'Thyristor rectifiers, single-phase', minutes: 60 },
+  { slug: 'thyrectthree', title: 'Three-phase thyristor converters and commutation', minutes: 60 },
+  { slug: 'linequality', title: 'Harmonics and power factor of converters', minutes: 45 },
+  { slug: 'inverter', title: 'Inverters: from DC to AC', minutes: 55 },
+  { slug: 'spwm', title: 'Sinusoidal PWM and two-way converters', minutes: 50 },
 ];
