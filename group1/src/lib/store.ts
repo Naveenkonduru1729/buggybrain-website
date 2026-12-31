@@ -121,4 +121,4 @@ export const useUser = (): User | null => useSyncExternalStore((f) => { const of
 const before: (() => Promise<void>)[] = [];
 /** Lets another part of the site finish saving before the student leaves. */
 export const onSignOut = (f: () => Promise<void>) => { before.push(f); };
-export const signOut = async () => { for (const f of before) await f().catch(() => {}); await auth.signOut(); clearDevice(); try { localStorage.removeItem('bb.gate'); } catch { /* private window */ } };
+export const signOut = async () => { for (const f of before) await f().catch(() => {}); await auth.signOut(); clearDevice(); try { localStorage.removeItem('bb.gate'); localStorage.removeItem('bb.answers'); } catch { /* private window */ } };

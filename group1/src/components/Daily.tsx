@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { calendarFile, googleLink } from '@/lib/remind';
 import { useEffect, useState } from 'react';
 import { isTe, t } from '@/lib/lang';
 import { istDate, longDate, useProgress } from '@/lib/store';
@@ -30,6 +31,7 @@ function useToday2() {
     return made.includes(slug) ? { slot, slug, kind: 'ready', note: t('10 questions, 10 minutes') } : { slot, slug, kind: 'soon', note: t('Being prepared. Please check again in a few minutes.') }; });
   return { list, times, setTime };
 }
+const TESTS = 'https://buggybrain.in/mock-tests/';
 const NAME: Record<Slot, string> = { morning: 'Morning test', evening: 'Evening test' };
 const take = (s: string) => `/mock-tests/take/?test=${s}`;
 /* Home shows only the one that matters now. */
@@ -40,5 +42,6 @@ export function DailyLine() {
 export function DailyTests() {
   const { list, times, setTime } = useToday2(); const [edit, setEdit] = useState(false);
   return <section aria-label={t('Today’s tests')}><h2>{t('Today’s tests')}</h2><div className="panel rows mt-3 min-h-40">{list.map((x) => <article key={x.slot} className="p-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="text-lg!">{t(NAME[x.slot])}</h3><p className="text-soft">{x.note}</p></div>{x.kind === 'ready' ? <Link className="btn btn-main" href={take(x.slug)}>{t('Start test')}</Link> : x.kind === 'done' ? <Link className="btn" href={answersHref(x.slug)}>{t('See answers')}</Link> : null}</article>)}</div>
-    {edit ? <div className="flex flex-wrap items-end gap-4 mt-3">{SLOTS.map((s) => <label key={s}>{t(NAME[s])}<select className="field mt-1" value={times[s]} onChange={(e) => setTime(s, Number(e.target.value))}>{HOURS[s].map((h) => <option key={h} value={h}>{clockHour(h)}</option>)}</select></label>)}<button type="button" className="btn" onClick={() => setEdit(false)}>{t('Done')}</button></div> : <button type="button" className="a min-h-11" onClick={() => setEdit(true)}>{t('Change my test times')}</button>}</section>;
+    {edit ? <div className="flex flex-wrap items-end gap-4 mt-3">{SLOTS.map((s) => <label key={s}>{t(NAME[s])}<select className="field mt-1" value={times[s]} onChange={(e) => setTime(s, Number(e.target.value))}>{HOURS[s].map((h) => <option key={h} value={h}>{clockHour(h)}</option>)}</select></label>)}<button type="button" className="btn" onClick={() => setEdit(false)}>{t('Done')}</button></div> : <button type="button" className="a min-h-11" onClick={() => setEdit(true)}>{t('Change my test times')}</button>}
+    <details className="mt-1"><summary className="a min-h-11 inline-flex items-center">{t('Remind me every day')}</summary><p className="text-soft mt-1 prose">{t('Your own calendar reminds you at the times you chose. To stop, delete the event there.')}</p><div className="flex flex-wrap gap-3 mt-3">{SLOTS.map((s) => <a key={s} className="btn" href={googleLink(`BuggyBrain: ${t(NAME[s])}`, times[s], TESTS)} target="_blank" rel="noreferrer">{t('Google Calendar')}: {t(NAME[s])}, {clockHour(times[s])}</a>)}<button type="button" className="btn" onClick={() => { const u = URL.createObjectURL(new Blob([calendarFile(SLOTS.map((s) => ({ id: `daily-${s}`, title: `BuggyBrain: ${t(NAME[s])}`, hour: times[s] })), TESTS)], { type: 'text/calendar' })); const a = document.createElement('a'); a.href = u; a.download = 'buggybrain-tests.ics'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 10000); }}>{t('iPhone or another calendar')}</button></div></details></section>;
 }
