@@ -64,6 +64,10 @@ export const IN = {
 };
 const MESYL: [string, string] = ['Official GATE 2027 ME syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf'];
 export const ME = {
+  ma: [MESYL, ['DoITPoMS, free learning pages on materials from the University of Cambridge', 'https://www.doitpoms.ac.uk/tlplib/phase-diagrams/']] as [string, string][],
+  mk: [MESYL, ['Design and Manufacturing II, a free MIT course', 'https://ocw.mit.edu/courses/2-008-design-and-manufacturing-ii-spring-2025/']] as [string, string][],
+  mc: [MESYL, ['Manufacturing Processes 4-5 by LamNgeun Virasak, a free textbook', 'https://openoregon.pressbooks.pub/manufacturingprocesses45/']] as [string, string][],
+  or: [MESYL, ['Optimization Methods in Management Science, a free MIT course', 'https://ocw.mit.edu/courses/15-053-optimization-methods-in-management-science-spring-2013/']] as [string, string][],
   th: [MESYL, ['Introduction to Engineering Thermodynamics by Claire Yu Yan, a free textbook', 'https://pressbooks.bccampus.ca/thermo1/']] as [string, string][],
   pr: [MESYL, ['Thermodynamics and Propulsion, free lecture notes from MIT', 'https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node3.html']] as [string, string][],
   fl: [MESYL, ['Basics of Fluid Mechanics by Genick Bar-Meir, a free textbook', 'https://open.umn.edu/opentextbooks/textbooks/basics-of-fluid-mechanics']] as [string, string][],
