@@ -33,8 +33,10 @@ export const DA = {
 };
 const ECSYL: [string, string] = ['Official GATE 2027 EC syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/EC_GATE2027_Syllabus.pdf'];
 export const EC = {
-  ct: [ECSYL, ['Feedback Systems by Åström and Murray, a free textbook', 'https://fbswiki.org/']] as [string, string][],
-  dev: [ECSYL, ['Principles of Semiconductor Devices, a free textbook', 'https://ecee.colorado.edu/~bart/book/']] as [string, string][],
+  co: [ECSYL, ['Principles of Digital Communications, a free MIT course', 'https://ocw.mit.edu/courses/6-450-principles-of-digital-communications-i-fall-2006/']] as [string, string][],
+  em: [ECSYL, ['Electromagnetics by Steven Ellingson, a free textbook', 'https://doi.org/10.21061/electromagnetics-vol-1']] as [string, string][],
+  ct: [ECSYL, ['Feedback Systems by Åström and Murray, a free textbook', 'https://www.cds.caltech.edu/~murray/amwiki/']] as [string, string][],
+  dev: [ECSYL, ['Principles of Semiconductor Devices, a free textbook', 'https://truenano.com/PSD20/contents/welcome.htm']] as [string, string][],
   an: [ECSYL, ['All About Circuits: Semiconductors, a free textbook', 'https://www.allaboutcircuits.com/textbook/semiconductors/']] as [string, string][],
   dc: [ECSYL, ['All About Circuits: Direct Current, a free textbook', 'https://www.allaboutcircuits.com/textbook/direct-current/']] as [string, string][],
   ac: [ECSYL, ['All About Circuits: Alternating Current, a free textbook', 'https://www.allaboutcircuits.com/textbook/alternating-current/']] as [string, string][],

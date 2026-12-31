@@ -15,7 +15,7 @@ export const DOCS: Doc[] = [
   { id: 'notification', title: 'Group 1 Notification 02/2024', te: 'గ్రూప్ 1 నోటిఫికేషన్ 02/2024', by: 'TGPSC', url: NOTIFICATION.url, kind: 'official', exam: 'group1' },
   { id: 'outlook-2023', title: 'Telangana Socio Economic Outlook 2023', by: 'Government of Telangana', url: 'https://static.investindia.gov.in/s3fs-public/2023-03/Telangana-Socio-Economic-Outlook-2023.pdf', kind: 'official', exam: 'group1' },
   { id: 'social-10', title: 'Social Studies, Class X', by: 'SCERT Telangana', url: 'https://scert.telangana.gov.in/pdf/publication/ebooks2019/10th%20social%20em.pdf', kind: 'official', exam: 'group1' },
-  { id: 'notes-circuits', exam: 'gate', branch: 'EC', title: 'GATE electronics: circuits, signals, devices, analog and control, notes', by: 'BuggyBrain', url: '/pdf/notes-circuits.pdf', kind: 'own' },
+  { id: 'notes-circuits', exam: 'gate', branch: 'EC', title: 'GATE electronics: notes of all our electronics lessons', by: 'BuggyBrain', url: '/pdf/notes-circuits.pdf', kind: 'own' },
   { id: 'notes-da', exam: 'gate', branch: 'DA', title: 'GATE DA: notes of all lessons', by: 'BuggyBrain', url: '/pdf/notes-da.pdf', kind: 'own' },
   ...BRANCHES.filter((b) => b.code !== 'CS').flatMap((b): Doc[] => { const c = b.code.toLowerCase(); const x = { exam: 'gate' as const, branch: b.code }; return [
     ...[{ ...x, id: `guide-${c}`, title: `GATE ${b.code}, ${b.name}: our guide`, by: 'BuggyBrain', url: `/pdf/guide-${c}.pdf`, kind: 'own' as const }],
