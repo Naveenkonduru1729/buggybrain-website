@@ -45,6 +45,7 @@ export function CurrentAffairs() {
   const list = all.filter((a) => topic === 'Everything' || a.region === topic || a.category === topic || (topic === 'Economy' && a.category === 'Banking'));
   const groups = [...new Set(list.map(key))]; const month = today?.slice(0, 7) ?? '2026-12'; const pack = all.filter((a) => a.date.startsWith(month));
   return <><Head title="Current Affairs" te="వర్తమాన వ్యవహారాలు">{t('Each article explains the event, its background and where it fits in the Group 1 syllabus.')}</Head>
+    <div className="noprint"><Headlines /></div><h2 className="noprint mb-4">{t('Explained for the exam')}</h2>
     <div className="noprint space-y-3 mb-7"><Chips label="Period" options={PERIODS} value={period} set={setPeriod} /><Chips label="Topic" options={TOPICS} value={topic} set={setTopic} /></div>
     <div className="noprint">{groups.map((g) => <section key={g} className="mb-7"><h2 className="border-b border-line pb-2 mb-4">{g}</h2><div className="rows">{list.filter((a) => key(a) === g).map((a) => <ArticleRow key={a.slug} a={a} />)}</div></section>)}{!list.length && <p className="panel p-5">{t('No verified articles on this topic yet. Choose another topic.')}</p>}</div>
     <section className="mt-10"><div className="flex flex-wrap justify-between items-center gap-3 mb-3"><h2>{t('{m} revision sheet', { m: monthName(month) })}</h2>{pack.length > 0 && <button type="button" className="btn noprint" onClick={() => window.print()}>{t('Print or save as PDF')}</button>}</div>
