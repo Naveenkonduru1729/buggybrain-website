@@ -50,7 +50,7 @@ export function Home() {
       <nav className="mt-9 grid gap-x-8 sm:grid-cols-2">{DOORS.map(([href, icon, title, sub]) => (
         <Link key={href} href={href} className="flex items-center gap-4 rounded-xl px-2 sm:px-4 py-3.5 hover:bg-sunk"><Icon n={icon} className="size-6 text-link" /><span><span className="block font-semibold">{t(title)}</span><span className="block text-soft">{t(sub)}</span></span></Link>))}
       </nav>
-      <p className="mt-7 px-2 sm:px-4">{t('New to Group 1?')} <Link className="a" href="/group-1/">{t('See how Group 1 works')}</Link></p>
+      <div className="mt-7 px-2 sm:px-4 leading-relaxed"><p className="py-1.5">{t('New to GATE?')} <Link className="a" href="/gate-preparation/how-it-works/">{t('See how GATE works')}</Link></p><p className="py-1.5">{t('New to Group 1?')} <Link className="a" href="/group-1/">{t('See how Group 1 works')}</Link></p></div>
     </div>
   </>;
 }
