@@ -73,14 +73,14 @@ export const PAPERS: Paper[] = [
   { slug: 'paper-4', code: 'Paper IV', title: 'Economy and Development', te: 'ఆర్థిక వ్యవస్థ, అభివృద్ధి', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Indian economy and development', units: [
-        u('National income: concepts and growth'), u('Poverty and unemployment'), u('Money, banking and RBI credit regulation', 'inflation-monetary-policy'),
-        u('Public finance, taxation, budget, fiscal and monetary policy', 'inflation-monetary-policy'), u('Planning, NITI Aayog, liberalisation and globalisation') ] },
+        u('National income: concepts and growth', 'national-income'), u('Poverty and unemployment', 'poverty-unemployment'), u('Money, banking and RBI credit regulation', 'inflation-monetary-policy'),
+        u('Public finance, taxation, budget, fiscal and monetary policy', 'inflation-monetary-policy'), u('Planning, NITI Aayog, liberalisation and globalisation', 'planning-and-reforms') ] },
       { title: 'Telangana economy', units: [
-        u('Economy under Hyderabad State and united Andhra Pradesh'), u('Human resources: population, literacy, health and education'),
-        u('Land reforms'), u('Agriculture, irrigation, credit and cooperatives'), u('Industry, services, MSMEs and ICT policy') ] },
+        u('Economy under Hyderabad State and united Andhra Pradesh', 'telangana-economy-history'), u('Human resources: population, literacy, health and education', 'telangana-human-resources'),
+        u('Land reforms', 'land-reforms-telangana'), u('Agriculture, irrigation, credit and cooperatives', 'telangana-agriculture'), u('Industry, services, MSMEs and ICT policy', 'telangana-industry-services') ] },
       { title: 'Development and environmental problems', units: [
-        u('Environment and development; environmental policy'), u('Natural resources: forests, water, land and mining'),
-        u('Ecosystems and biodiversity', 'protected-areas-telangana'), u('Pollution and solid waste management'), u('Climate change and sustainable development') ] } ] },
+        u('Environment and development; environmental policy', 'environment-and-development'), u('Natural resources: forests, water, land and mining', 'natural-resources'),
+        u('Ecosystems and biodiversity', 'protected-areas-telangana'), u('Pollution and solid waste management', 'pollution-and-waste'), u('Climate change and sustainable development', 'climate-change') ] } ] },
   { slug: 'paper-5', code: 'Paper V', title: 'Science & Technology and Data Interpretation', te: 'శాస్త్ర సాంకేతికత, దత్తాంశ విశ్లేషణ', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Role and impact of science and technology', units: [
