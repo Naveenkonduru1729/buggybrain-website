@@ -16,7 +16,7 @@ export const DOCS: Doc[] = [
   { id: 'outlook-2023', title: 'Telangana Socio Economic Outlook 2023', by: 'Government of Telangana', url: 'https://static.investindia.gov.in/s3fs-public/2023-03/Telangana-Socio-Economic-Outlook-2023.pdf', kind: 'official', exam: 'group1' },
   { id: 'social-10', title: 'Social Studies, Class X', by: 'SCERT Telangana', url: 'https://scert.telangana.gov.in/pdf/publication/ebooks2019/10th%20social%20em.pdf', kind: 'official', exam: 'group1' },
   ...BRANCHES.filter((b) => b.code !== 'CS').flatMap((b): Doc[] => { const c = b.code.toLowerCase(); const x = { exam: 'gate' as const, branch: b.code }; return [
-    ...(b.sections ? [{ ...x, id: `guide-${c}`, title: `GATE ${b.code}, ${b.name}: our guide`, by: 'BuggyBrain', url: `/pdf/guide-${c}.pdf`, kind: 'own' as const }] : []),
+    ...[{ ...x, id: `guide-${c}`, title: `GATE ${b.code}, ${b.name}: our guide`, by: 'BuggyBrain', url: `/pdf/guide-${c}.pdf`, kind: 'own' as const }],
     { ...x, id: `syllabus-${c}`, title: `GATE 2027 syllabus: ${b.name}`, by: IITM, url: syllabusOf(b), kind: 'official' as const },
     ...filesOf(b).flatMap((f) => [{ ...x, id: `q-${f.id}`, title: `GATE ${f.year}, ${f.code}: question paper`, by: IITM, url: f.paper, kind: 'official' as const }, { ...x, id: `k-${f.id}`, title: `GATE ${f.year}, ${f.code}: answer key`, by: IITM, url: f.key, kind: 'official' as const }])]; }),
 ];
