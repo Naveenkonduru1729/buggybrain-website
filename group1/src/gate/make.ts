@@ -78,3 +78,10 @@ export const ME = {
   vb: [MESYL, ['Engineering Dynamics, a free MIT course', 'https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/']] as [string, string][],
   ds: [MESYL, ['Elements of Mechanical Design, a free MIT course', 'https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/']] as [string, string][],
 };
+const CESYL: [string, string] = ['Official GATE 2027 CE syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/CE_GATE2027_Syllabus.pdf'];
+export const CE = {
+  sa: [CESYL, ['Structural Analysis by Felix Udoeyo, a free textbook', 'https://temple.manifoldapp.org/projects/structural-analysis']] as [string, string][],
+  rc: [CESYL, ['Design of Reinforced Concrete Structures, a free NPTEL course from IIT Kharagpur', 'https://nptel.ac.in/courses/105105105']] as [string, string][],
+  st: [CESYL, ['Design of Steel Structures, a free NPTEL course from IIT Kharagpur', 'https://onlinecourses.nptel.ac.in/noc20_ce37/preview']] as [string, string][],
+  cm: [CESYL] as [string, string][],
+};
