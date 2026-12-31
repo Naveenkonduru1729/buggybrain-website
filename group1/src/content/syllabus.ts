@@ -58,17 +58,17 @@ export const PAPERS: Paper[] = [
   { slug: 'paper-3', code: 'Paper III', title: 'Indian Society, Constitution and Governance', te: 'భారత సమాజం, రాజ్యాంగం, పాలన', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
       { title: 'Indian society, structure, issues and social movements', units: [
-        u('Features of Indian society: family, caste, tribe, religion, language'), u('Vulnerable and excluded groups', 'social-inclusion'),
-        u('Social issues: poverty, unemployment, communalism, displacement, migration'), u('Social issues and movements in Telangana'),
+        u('Features of Indian society: family, caste, tribe, religion, language', 'indian-society'), u('Vulnerable and excluded groups', 'social-inclusion'),
+        u('Social issues: poverty, unemployment, communalism, displacement, migration', 'social-issues-india'), u('Social issues and movements in Telangana', 'telangana-social-issues'),
         u('Social policies and welfare programmes', 'telangana-policies', 'social-inclusion') ] },
       { title: 'Constitution of India', units: [
         u('Evolution, philosophy, Preamble, basic structure and amendments', 'preamble'),
         u('Fundamental Rights, Directive Principles and Fundamental Duties', 'fundamental-rights'),
-        u('Parliamentary system: executive and legislature, Union and States'), u('Judiciary, judicial review and accountability'),
-        u('Federalism, local self-government and inter-state disputes') ] },
+        u('Parliamentary system: executive and legislature, Union and States', 'parliament-and-executive'), u('Judiciary, judicial review and accountability', 'judiciary'),
+        u('Federalism, local self-government and inter-state disputes', 'federalism-local-government') ] },
       { title: 'Governance', units: [
-        u('Good governance, e-governance, Union institutions and constitutional bodies', 'good-governance'), u('State and district administration, local governance and finance'),
-        u('Development programmes, poverty alleviation and rights'), u('Civil society, public-private partnership and CSR'),
+        u('Good governance, e-governance, Union institutions and constitutional bodies', 'good-governance'), u('State and district administration, local governance and finance', 'state-district-administration'),
+        u('Development programmes, poverty alleviation and rights', 'development-programmes-rights'), u('Civil society, public-private partnership and CSR', 'civil-society-ppp-csr'),
         u('Ethics, accountability, anti-corruption bodies, RTI and administrative reform', 'good-governance') ] } ] },
   { slug: 'paper-4', code: 'Paper IV', title: 'Economy and Development', te: 'ఆర్థిక వ్యవస్థ, అభివృద్ధి', marks: 150, stage: 'Mains', note: 'Three sections of five units each.',
     sections: [
