@@ -2,7 +2,7 @@ import { NOTIFICATION } from './group1';
 import { PAPERS as COURSE } from './syllabus';
 import { PAPERS } from '@/gate/papers';
 
-/* own: our own notes, kept on this site. official: the owner's file. We found no rule that lets us keep a copy, so it is shown from the owner's server or from the student's own download. */
+/* own: our own notes, kept on this site. official: the owner's file. We found no permission to copy it, and IIT Madras and TGPSC block showing it inside other sites (tested 31 December 2026). So it opens from the student's own download. */
 export type Doc = { id: string; title: string; te?: string; by: string; url: string; kind: 'own' | 'official'; exam: 'gate' | 'group1' };
 const IITM = 'IIT Madras'; const S = 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/';
 export const DOCS: Doc[] = [
