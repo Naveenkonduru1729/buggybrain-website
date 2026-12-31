@@ -47,13 +47,13 @@ export function change(f: (g: Gate) => Partial<Gate>) {
   for (const k of new Set([...Object.keys(A), ...Object.keys(B)])) if (JSON.stringify(A[k]) !== JSON.stringify(B[k])) t[k] = now;
   cur = { ...next, t }; if (currentUser()) { status = 'saving'; later2(); } keep();
 }
-let started = false; let leaving = false;
+let started = false;
 /** Called once when the site opens. Brings in the account's copy after sign-in. */
 export function startGate() {
   if (started) return; started = true; let was = '';
-  const check = () => { const id = currentUser()?.id ?? ''; if (id === was) return; const left = was; was = id; if (id) void run(); else if (left) { status = 'device'; if (leaving) { leaving = false; cur = EMPTY; keep(); } else tell(); } };
+  const check = () => { const id = currentUser()?.id ?? ''; if (id === was) return; was = id; if (id) void run(); else { status = 'device'; tell(); } };
   onAuth(check); check();
-  onSignOut(async () => { leaving = true; if (status !== 'saved') await Promise.race([run(), new Promise((r) => setTimeout(r, 4000))]); });
+  onSignOut({ flush: async () => { if (status !== 'saved') await run(); if (status === 'saving') await run(); return status === 'saved'; }, clear: () => { clearTimeout(timer); cur = EMPTY; read = true; status = 'device'; try { localStorage.removeItem(KEY); } catch { /* private window */ } tell(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && status === 'saving' && currentUser()) void run(); });
 }
 const GAPS = [1, 7, 30];

@@ -29,7 +29,7 @@ async function call<T>(path: string, init: RequestInit & { token?: string } = {}
   try { body = text ? JSON.parse(text) : null; } catch { /* not JSON */ }
   if (!res.ok) {
     const b = (body ?? {}) as { msg?: string; message?: string; error_description?: string };
-    throw new Error(b.msg || b.message || b.error_description || `The server returned an error (${res.status}).`);
+    throw Object.assign(new Error(b.msg || b.message || b.error_description || `The server returned an error (${res.status}).`), { status: res.status });
   }
   return body as T;
 }

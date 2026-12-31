@@ -8,6 +8,7 @@ import { startLang, t, useLang } from '@/lib/lang';
 import { Welcome } from './Welcome';
 import { LanguageSelect, LanguageTabs } from './Language';
 import { startGate } from '@/gate/store';
+import { startAnswers } from '@/lib/answers';
 import { Group1Nav, inGroup1 } from './Group1Nav';
 import { Ticker } from './Ticker';
 import { Icon } from './icons';
@@ -32,7 +33,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false); const [greet, setGreet] = useState(false);
   const [notes, setNotes] = useState<{ id: string; body: string }[]>([]);
   const menu = useRef<HTMLDialogElement>(null);
-  useEffect(() => { tint(); startLang(); startAuth(); startGate(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
+  useEffect(() => { tint(); startLang(); startAuth(); startGate(); startAnswers(); db.get<{ id: string; body: string }[]>('g1_announcements?active=eq.true&select=id,body&order=created_at.desc&limit=2').then(setNotes).catch(() => {}); }, []);
   useEffect(() => { if (open) menu.current?.showModal(); else menu.current?.close(); }, [open]);
   const on = (href: string) => href === '/' ? path === '/' : path.startsWith(href.slice(0, -1));
   const course = inGroup1(path) || path.startsWith('/learn/');
