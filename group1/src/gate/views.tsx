@@ -1,7 +1,7 @@
 'use client';
-import { BranchLine } from './Branches';
+import { BranchLine, partsPicked } from './Branches';
 import { CheckHome, setWay, wayOf } from './Check';
-import { hasCourse, myBranch, nextOf, outlineOf, ownLessons } from './course';
+import { comingOf, fullMock, myBranch, nextOf, outlineOf, shortOf, subjectTest } from './course';
 import { Far, Path } from './Path';
 import { useCourse } from './useCourse';
 import Link from 'next/link';
@@ -18,11 +18,11 @@ import { LABS } from './labs';
 import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './store';
 import { Tracer } from './Tracer';
 import type { Answer, Lesson, Mode } from './types';
-const NAV = [['/gate-preparation/', 'Learn'], ['/gate-preparation/today/', 'Today'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests'], ['/gate-preparation/tools/', 'Tools']] as const;
+const NAV = [['/gate-preparation/', 'Learn'], ['/gate-preparation/today/', 'Today'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tools/', 'Tools']] as const;
 const at = (slug: string) => `/gate-preparation/learn/${slug}/`;
 export function Frame({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   const path = usePathname() ?? '';
-  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href || path.startsWith('/gate-preparation/learn/') : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-1 max-[22rem]:text-sm min-[22rem]:px-1.5 min-[26rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
+  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href || path.startsWith('/gate-preparation/learn/') || path.startsWith('/gate-preparation/tests/') : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-1 max-[22rem]:text-sm min-[22rem]:px-1.5 min-[26rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
     {!bare && isTe() && <p lang="te" className="text-soft mb-5">గేట్ పరీక్ష ఇంగ్లీష్‌లో ఉంటుంది, కాబట్టి ఈ పాఠాలు ప్రస్తుతం ఇంగ్లీష్‌లో ఉన్నాయి.</p>}{children}</div>;
 }
 function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
@@ -36,7 +36,7 @@ function TodayCourse() {
   const g = useGate(); const { b, lessons, has, questions } = useCourse(); const [due, setDue] = useState<string[]>([]); const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
   useEffect(() => { setQ(questions[[...istDate()].reduce((n, c) => n + c.charCodeAt(0), 0) % questions.length]); setDue(CARDS.filter((c) => has.has(c.lesson)).filter((c) => { const x = saved().cards[c.id]; return x && x.due <= istDate(); }).map((c) => c.id)); /* chosen once, so the list stays still while you answer */ }, [has, questions]);
   const done = lessons.filter((l) => g.done[l.slug]).length; const all = done >= lessons.length; const acc = accuracy(g); const fresh = !done && !g.tries.length && !g.last;
-  return <Frame><BranchLine /><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? b.code === 'CS' ? 'You do not need to know any programming. Begin with one idea and one small program.' : 'Begin with the first lesson. One idea at a time is enough.' : all ? 'Now practise: answer the question below, and take the timed tests.' : 'Open your path and choose a stop. Nothing is lost when you stop.'}</p></header>
+  return <Frame><BranchLine /><header><h1>{fresh ? 'Start GATE from zero' : all ? 'You have finished every lesson here' : 'Your next step'}</h1><p className="text-soft mt-2 prose">{fresh ? b.code === 'CS' ? 'You do not need to know any programming. Begin with one idea and one small program.' : 'Begin with the first lesson. One idea at a time is enough.' : all ? 'Now practise: answer the question below, and take the mock tests on your path.' : 'Open your path and choose a stop. Nothing is lost when you stop.'}</p></header>
     <p className="mt-6"><Link className="btn btn-main" href="/gate-preparation/">Open my path</Link></p>
     {due.length > 0 && <section className="mt-10"><h2 className="mb-3">Cards to remember today</h2><Cards ids={due} /></section>}
     {q && <section className="mt-10"><h2>Question of the day</h2><Question key={q.id} q={q} /></section>}
@@ -52,13 +52,12 @@ function Saving() {
 const Exam = ({ name, code }: { name: string; code: string }) => <section className="mt-10 border-t border-line pt-6"><h2>About the exam</h2><p className="mt-2"><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/how-it-works/">New to GATE? See how it works</Link></p><p className="mt-1 prose">You are preparing for GATE {EXAM.year}, {code === 'CS' ? 'Computer Science' : name}. Its dates and rules are not announced yet. Until they are, this site uses the {EXAM.rulesFrom} rules: {EXAM.questions} questions, {EXAM.marks} marks, {EXAM.minutes} minutes.</p><p className="mt-3 flex flex-wrap gap-x-6"><a className="a inline-flex items-center min-h-11" href={EXAM.url} target="_blank" rel="noreferrer">Official exam pattern</a><a className="a inline-flex items-center min-h-11" href={EXAM.syllabus.replace('CS_', `${code}_`)} target="_blank" rel="noreferrer">Official syllabus</a><a className="a inline-flex items-center min-h-11" href={EXAM.papers} target="_blank" rel="noreferrer">Official past papers</a></p><p className="text-soft">Checked on {longDate(EXAM.checked)}. BuggyBrain is not connected with GATE or any IIT.</p></section>;
 /** The road map. It is the first page of GATE, also after signing in. */
 export function Learn() {
-  const g = useGate(); const { b, lessons, subjects } = useCourse(); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
-  return <Frame><BranchLine /><header><h1>{done ? 'Your path' : 'The road from zero to GATE'}</h1></header>
+  const g = useGate(); const { b, lessons, subjects } = useCourse(); const coming = comingOf(b, partsPicked(g, b)); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
+  return <Frame><BranchLine /><header><h1>{shortOf(b.code)} course</h1></header>
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
-    {!next && <section className="panel p-5 mt-6"><h2>{hasCourse(b.code) ? 'You have finished the whole path' : 'You have finished all lessons that are ready'}</h2><p className="mt-1">Now take the timed tests and the past papers.</p><Link className="btn btn-main mt-4" href="/gate-preparation/tests/">Open the tests</Link></section>}
-    {!hasCourse(b.code) && <p className="mt-6 prose">{ownLessons(b.code) ? `Your course is being written. ${ownLessons(b.code)} lessons of its own are ready, and the others are shared with Computer Science. More parts follow.` : 'These are the lessons that your paper shares with Computer Science. Lessons of its own are not written yet.'} <Link className="a" href={`/gate-preparation/papers/${b.code.toLowerCase()}/`}>Open my paper</Link> for its syllabus, plan and past papers.</p>}
+    {!next && <p role="status" className="mt-6 text-lg font-semibold text-ok">{coming.length ? 'You have finished all lessons that are ready.' : 'You have finished the whole path.'} Take the mock tests again to stay sharp.</p>}
     {next && !subjects[0].topics.some((t) => t.lesson === next.slug) && <p className="mt-5"><a className="a inline-flex items-center min-h-11" href="#here">Go to where I am</a></p>}
-    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
+    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} testOf={(s) => subjectTest(b.code, s)} full={fullMock(b.code)} coming={coming} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
     <section className="mt-8 border-y border-line py-4"><h2 className="text-lg!">Already studied this?</h2><p className="mt-1 prose">Short checks show which topics you know. Then you can tick them all at once.</p><Link className="btn mt-3" href="/gate-preparation/check/">Check what I know</Link></section>
     <Saving /></Frame>;
 }
@@ -76,7 +75,7 @@ function PracticeOf({ g, lessons, questions }: { g: ReturnType<typeof useGate>; 
     <div className="mt-4 space-y-3"><Chips label="Which questions" options={STATUS} value={st} set={(v) => pick(v, k)} /><Chips label="Type of question" options={KINDS} value={k} set={(v) => pick(st, v)} /></div>
     <p role="status" className="mt-4 text-soft">{rows.length ? `${rows.length} ${rows.length === 1 ? 'question' : 'questions'}` : 'No questions here. Choose another filter.'}</p><div className="rows">{rows.map((q, i) => <Question key={q.id} q={q} n={i + 1} />)}</div></Frame>;
 }
-function Test({ l }: { l: Lesson }) {
+export function Test({ l }: { l: Lesson }) {
   const [a, setA] = useState<Record<string, Answer>>({}); const [end, setEnd] = useState(false); const [sure, setSure] = useState(false); const [run, setRun] = useState(0); const max = l.test.reduce((n, q) => n + q.marks, 0); const got = l.test.reduce((n, q) => n + score(q, a[q.id]), 0); const left = l.test.filter((q) => blank(a[q.id])).length;
   const finish = () => { setEnd(true); setSure(false); addTest(l.slug, got, max); };
   return <div><p className="prose">{l.test.length} questions, {max} marks, no hints. Marked the GATE way: a wrong choose-one answer loses a third of its marks. Nothing else loses marks.</p>
@@ -95,7 +94,7 @@ function Arrived({ from, code }: { from: string; code: string }) {
 export const LessonView = ({ slug }: { slug: string }) => <LessonPage key={slug} slug={slug} />;
 function LessonPage({ slug }: { slug: string }) {
   const router = useRouter(); const [from, setFrom] = useState(''); useEffect(() => { const x = takeJust(); if (x && x !== slug && ALL.some((k) => k.slug === x)) { setFrom(x); scrollTo(0, 0); } }, [slug]);
-  const l = ALL.find((x) => x.slug === slug)!; const g = useGate(); const code = myBranch(g).code; const mine = outlineOf(code).some((x) => x.slug === slug); const [step, setStep] = useState(0); const [mode, setMode] = useState<Mode>('Beginner'); const [pick, setPick] = useState<number | null>(null); const [part, setPart] = useState<'Practice' | 'Short test'>('Practice'); const top = useRef<HTMLHeadingElement>(null);
+  const l = ALL.find((x) => x.slug === slug)!; const g = useGate(); const code = myBranch(g).code; const mine = outlineOf(code).some((x) => x.slug === slug); const [step, setStep] = useState(0); const [mode, setMode] = useState<Mode>('Beginner'); const [pick, setPick] = useState<number | null>(null); const top = useRef<HTMLHeadingElement>(null);
   useEffect(() => { change(() => ({ last: slug })); }, [slug]);
   const go = (n: number) => { setStep(n); requestAnimationFrame(() => { top.current?.focus({ preventScroll: true }); top.current?.scrollIntoView({ block: 'start' }); }); };
   const kept = g.saved.includes(l.slug); const TITLES = ['What would you expect?', ...l.names, 'Your turn', 'Keep it']; const nx = nextOf(code, slug, g.done); const next = ALL.find((x) => x.slug === nx); const lab = LABS[l.slug];
@@ -110,7 +109,7 @@ function LessonPage({ slug }: { slug: string }) {
       {step === 2 && <><p className="mt-4 text-xl font-semibold"><code>{l.rule.text}</code></p><dl className="mt-4 prose">{l.rule.terms.map(([k, v]) => <div key={k} className="flex gap-4 mt-1!"><dt className="w-16 shrink-0"><code>{k}</code></dt><dd>{v}</dd></div>)}</dl><h3 className="mt-7">Where it comes from</h3><ol className="prose list-decimal pl-5 mt-2 space-y-1">{l.rule.reason.map((x) => <li key={x}>{x}</li>)}</ol>
         <h3 className="mt-9 text-lg">Solved examples</h3><div className="rows">{l.examples.map((x, i) => <article key={x.q} className="py-6"><h4 className="font-semibold">{i + 1}. {x.q}</h4>{x.code && <div className="mt-3"><Code>{x.code}</Code></div>}<details className="mt-3"><summary className="a min-h-11 inline-flex items-center">Try it, then see the steps</summary><ol className="prose list-decimal pl-5 mt-2 space-y-1">{x.steps.map((s) => <li key={s}>{s}</li>)}</ol><p className="mt-3"><strong>Answer: {x.answer}</strong></p>{x.other && <p className="mt-2 prose"><strong>Another way:</strong> {x.other}</p>}</details></article>)}</div></>}
       {step === 3 && <><details className="mt-4 panel p-4"><summary className="font-semibold py-2">Common mistakes and exam tips</summary><dl className="prose mt-2">{l.mistakes.map(([a, b]) => <div key={a}><dt className="font-semibold">{a}</dt><dd>{b}</dd></div>)}</dl><ul className="prose list-disc pl-5 mt-5 space-y-1">{l.exam.map((x) => <li key={x}>{x}</li>)}</ul></details>
-        <div className="mt-6"><Chips label="Practice or test" options={['Practice', 'Short test'] as const} value={part} set={setPart} /></div><div className="mt-3">{part === 'Practice' ? <div className="rows">{l.practice.map((q, i) => <Question key={q.id} q={q} n={i + 1} />)}</div> : <Test l={l} />}</div>
+        <div className="rows mt-4">{l.practice.map((q, i) => <Question key={q.id} q={q} n={i + 1} />)}</div>
         <p className="mt-8 prose">Real GATE questions are on the official site: <a className="a" href={EXAM.papers} target="_blank" rel="noreferrer">papers from 2007 to 2026</a>. We link to them and do not copy them.</p></>}
       {step === 4 && <><ul className="reading prose list-disc pl-5 mt-4">{l.quick.map((x) => <li key={x}>{x}</li>)}</ul><h3 className="mt-9 mb-3 text-lg">Recall cards</h3><Cards ids={CARDS.filter((c) => c.lesson === l.slug).map((c) => c.id)} /><label className="block mt-9"><span className="font-semibold">Your own notes</span><textarea className="field mt-2" rows={5} maxLength={5000} value={g.notes[l.slug] ?? ''} onChange={(e) => { const v = e.target.value; change((x) => ({ notes: { ...x.notes, [l.slug]: v } })); }} /></label><p className="text-soft mt-1">Saved on this device as you type.</p>
         <div className="noprint mt-7 flex flex-wrap gap-3"><button type="button" className={`btn ${g.done[l.slug] ? '' : 'btn-main'}`} onClick={finishLesson}>{g.done[l.slug] ? '✓ Finished. Undo' : next ? 'I have finished this lesson. Go to the next' : 'I have finished this lesson'}</button><button type="button" className="btn no-preview" onClick={() => print()}>Print or save as PDF</button></div>

@@ -79,6 +79,9 @@ export const hasCourse = (code: string) => code === 'CS' || code === 'DA' || cod
 export const started = (code: string) => hasCourse(code) || !!EXTRA[code];
 /** Our own notes for a paper: the document and its name. */
 export const notesOf = (code: string): [string, string] | null => code === 'CS' ? ['gate-formulas', 'Formula book (PDF)'] : code === 'DA' ? ['notes-da', 'Data Science notes (PDF)'] : EXTRA[code] ? [code === 'EC' ? 'notes-circuits' : `notes-${code.toLowerCase()}`, 'Notes of our own lessons (PDF)'] : null;
+/** The short name on buttons: "Start CSE course". */
+const SHORT: Record<string, string> = { CS: 'CSE', DA: 'DS', EC: 'ECE', EE: 'Electrical', IN: 'Instrumentation', RA: 'Robotics', ME: 'Mechanical', PI: 'Production', AE: 'Aerospace', NM: 'Naval', CE: 'Civil', AR: 'Architecture', ES: 'Environmental', GE: 'Geomatics', GG: 'Geology', MN: 'Mining', CH: 'Chemical', MT: 'Metallurgy', PE: 'Petroleum', BT: 'Biotechnology', BM: 'Biomedical', AG: 'Agricultural', EY: 'Ecology', XH: 'Humanities' };
+export const shortOf = (code: string) => SHORT[code] ?? branch(code)?.name ?? code;
 export const hrefOf = (b: Branch) => started(b.code) ? '/gate-preparation/' : `/gate-preparation/papers/${b.code.toLowerCase()}/`;
 /** The subjects a student of this paper can learn here. Other papers get the subjects they share with Computer Science. */
 export const subjectsOf = (code: string): Subject[] => code === 'CS' ? SUBJECTS : code === 'DA' ? DA_SUBJECTS : [...SUBJECTS.filter((s) => s.slug === 'em' && branch(code)?.shared.includes('em')), ...(EXTRA[code] ?? []), ...SUBJECTS.filter((s) => s.slug !== 'em' && branch(code)?.shared.includes(s.slug)).flatMap((s) => s.slug === 'dl' && AFTER[code] ? [s, AFTER[code]] : [s])];
@@ -90,6 +93,13 @@ const OWN_TESTS: Record<string, string[]> = {
   CE: ['chn-1', 'hyd-1', 'cma-1', 'mec-1', 'str-1', 'rcs-1', 'soi-1', 'fnd-1'], EC: ['mth-1', 'cir-1', 'dev-1', 'ana-1', 'ctl-1', 'com-1', 'fld-1'], EE: ['mth-1', 'cir-1', 'mch-1', 'pwr-1', 'ana-1', 'pel-1', 'ctl-1', 'msr-1'], IN: ['mth-1', 'cir-1', 'ana-1', 'ctl-1', 'msr-1', 'sen-1'], ME: ['mth-1', 'mec-1', 'mde-1', 'flu-1', 'hea-1', 'thm-1', 'tmc-1', 'mfg-1', 'prd-1'], DA: ['da-1'],
 };
 export const testsOf = (code: string): ((slug: string) => boolean) => code === 'CS' ? (x) => !Object.values(OWN_TESTS).some((l) => l.includes(x)) : code === 'DA' ? (x) => ['da-1', 'em-1', 'ds-1', 'algo-1', 'db-1', 'ga-1'].includes(x) : (x) => !!OWN_TESTS[code]?.includes(x) || !!branch(code)?.shared.some((s) => x === `${s}-1`);
+/** The timed test at the end of a subject on the path. Most have the name of the subject. */
+const TEST: Record<string, string> = { sig: 'cir-1', des: 'mde-1', flm: 'flu-1', htr: 'hea-1', thd: 'thm-1', pct: 'tmc-1', op: 'em-1', ai: 'da-1' };
+export const subjectTest = (code: string, slug: string): string | null => { const x = code === 'CE' && slug === 'mth' ? 'cma-1' : TEST[slug] ?? `${slug}-1`; return testsOf(code)(x) ? x : null; };
+export const fullMock = (code: string) => testsOf(code)('mock-1') ? 'mock-1' : null;
+/** Syllabus parts without a lesson yet. The path shows them, so a student sees the whole way. */
+const LATER = ['Water resources engineering', 'Environmental engineering', 'Transportation engineering', 'Geomatics engineering'];
+export const comingOf = (b: Branch, picked: string[]) => hasCourse(b.code) ? [] : b.sections.filter((x) => (!x.part || picked.includes(x.part)) && (b.code !== 'CE' || LATER.includes(x.title)) && !(b.shared.includes('em') && /^engineering mathematics$/i.test(x.title)));
 /** The lesson that comes after this one: the next open one, or an open one from the start. Null if all are finished. */
 export function nextOf(code: string, slug: string, done: Gate['done']): string | null {
   let list: string[] = outlineOf(code).map((x) => x.slug); if (!list.includes(slug)) list = (DA_OUTLINE.some((x) => x.slug === slug) ? outlineOf('DA') : EC_OUTLINE.some((x) => x.slug === slug) ? outlineOf('EC') : OUTLINE).map((x) => x.slug);

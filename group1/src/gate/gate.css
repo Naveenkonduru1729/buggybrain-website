@@ -15,6 +15,8 @@
   .gate .row-on { background: color-mix(in srgb, var(--main) 16%, transparent); box-shadow: inset 3px 0 0 var(--main); }
   .gate .stop { flex: none; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 3px solid var(--line); background: var(--panel); color: var(--soft); font-weight: 600; font-variant-numeric: tabular-nums; }
   .gate .stop.on { border-color: var(--ok); background: var(--ok); color: var(--bg); }
+  .gate .stop.exam { border-radius: .9rem; border-color: var(--main); color: var(--main); }
+  .gate .stop.exam.on { border-color: var(--ok); color: var(--bg); }
   .gate .stop.now { border-color: var(--main); background: var(--main); color: var(--on-main); box-shadow: 0 0 0 6px color-mix(in srgb, var(--main) 24%, transparent); }
   .gate .path-off { stroke: var(--line); }
   .gate .path-on { stroke: var(--ok); }

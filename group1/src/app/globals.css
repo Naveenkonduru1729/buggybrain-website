@@ -35,6 +35,9 @@
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
   .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 2.75rem; padding: .4rem 1.1rem; border-radius: 12px; font-weight: 600; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
   .btn:hover { border-color: var(--soft); }
+  /* The two big doors on the home page: one word each. */
+  .tile { display: flex; width: 100%; min-height: 7.5rem; align-items: center; justify-content: center; gap: .9rem; background: #62cf83; color: #0c2415; font-family: inherit; font-size: 2.25rem; font-weight: 700; letter-spacing: .01em; cursor: pointer; }
+  .tile:hover { background: #55c377; }
   .btn-main { background: var(--main); border-color: var(--main); color: var(--on-main); }
   .btn-main:hover { filter: brightness(1.08); border-color: var(--main); }
   .chip { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .2rem .9rem; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); white-space: nowrap; font-size: .95rem; }
