@@ -55,10 +55,11 @@ export function Learn() {
   const g = useGate(); const { b, lessons, subjects } = useCourse(); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
   return <Frame><BranchLine /><header><h1>{done ? 'Your path' : 'The road from zero to GATE'}</h1></header>
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
-    <section className="panel p-5 mt-6">{next ? <><p className="text-soft">{done ? 'Next stop' : 'First stop'}, about {next.minutes} minutes</p><h2 className="mt-1">{next.title}</h2><Link className="btn btn-main mt-4" href={at(next.slug)}>{g.last === next.slug ? 'Continue' : 'Start the lesson'}</Link></> : <><h2>{hasCourse(b.code) ? 'You have finished the whole path' : 'You have finished all lessons that are ready'}</h2><p className="mt-1">Now take the timed tests and the past papers.</p><Link className="btn btn-main mt-4" href="/gate-preparation/tests/">Open the tests</Link></>}</section>
+    {!next && <section className="panel p-5 mt-6"><h2>{hasCourse(b.code) ? 'You have finished the whole path' : 'You have finished all lessons that are ready'}</h2><p className="mt-1">Now take the timed tests and the past papers.</p><Link className="btn btn-main mt-4" href="/gate-preparation/tests/">Open the tests</Link></section>}
     {!hasCourse(b.code) && <p className="mt-6 prose">{ownLessons(b.code) ? `Your course is being written. ${ownLessons(b.code)} lessons of its own are ready, and the others are shared with Computer Science. More parts follow.` : 'These are the lessons that your paper shares with Computer Science. Lessons of its own are not written yet.'} <Link className="a" href={`/gate-preparation/papers/${b.code.toLowerCase()}/`}>Open my paper</Link> for its syllabus, plan and past papers.</p>}
-    <section className="mt-6 border-y border-line py-4"><h2 className="text-lg!">Already studied this?</h2><p className="mt-1 prose">Short checks show which topics you know. Then you can tick them all at once.</p><Link className="btn mt-3" href="/gate-preparation/check/">Check what I know</Link></section>
-    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p><Saving /></Frame>;
+    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
+    <section className="mt-8 border-y border-line py-4"><h2 className="text-lg!">Already studied this?</h2><p className="mt-1 prose">Short checks show which topics you know. Then you can tick them all at once.</p><Link className="btn mt-3" href="/gate-preparation/check/">Check what I know</Link></section>
+    <Saving /></Frame>;
 }
 const STATUS = ['All', 'Not tried', 'Got wrong', 'Saved'] as const; const KINDS = ['All', 'Choose one', 'Choose many', 'Number'] as const;
 export function Practice() {
