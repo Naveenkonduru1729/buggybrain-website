@@ -128,7 +128,7 @@ export const DA_OUTLINE = [
   { slug: 'bayesnets', title: 'Bayesian networks and exact inference', minutes: 65 },
   { slug: 'sampleinfer', title: 'Inference by sampling', minutes: 45 },
 ];
-/** Circuits and signals: for Electronics, Electrical and Instrumentation. Keep it equal to ec-circuits.ts and ec-signals.ts. */
+/** For Electronics, Electrical and Instrumentation. Keep it equal to the ec-*.ts files. */
 export const EC_OUTLINE = [
   { slug: 'nodemesh', title: 'Circuits: node and mesh analysis', minutes: 55 },
   { slug: 'nettheorems', title: 'Circuit theorems: Thevenin, Norton and friends', minutes: 60 },
@@ -144,4 +144,20 @@ export const EC_OUTLINE = [
   { slug: 'ztransform', title: 'The z-transform', minutes: 60 },
   { slug: 'dft', title: 'DTFT, DFT and FFT', minutes: 60 },
   { slug: 'digitalfilters', title: 'Digital filters: FIR and IIR', minutes: 55 },
+  { slug: 'bands', title: 'Energy bands and charge carriers', minutes: 55 },
+  { slug: 'transport', title: 'Drift, diffusion and recombination', minutes: 55 },
+  { slug: 'pnjunction', title: 'The p-n junction and the Zener diode', minutes: 65 },
+  { slug: 'bjt', title: 'The bipolar transistor (BJT)', minutes: 55 },
+  { slug: 'moscap', title: 'The MOS capacitor', minutes: 55 },
+  { slug: 'mosfet', title: 'The MOSFET', minutes: 65 },
+  { slug: 'optodevices', title: 'LED, photodiode and solar cell', minutes: 45 },
+  { slug: 'diodecircuits', title: 'Diode circuits: rectify, clip, clamp', minutes: 55 },
+  { slug: 'biasing', title: 'Biasing: the quiet working point', minutes: 50 },
+  { slug: 'smallsignal', title: 'Small-signal amplifiers', minutes: 65 },
+  { slug: 'ampfreq', title: 'Frequency response and the Miller effect', minutes: 55 },
+  { slug: 'diffamp', title: 'Current mirrors and differential amplifiers', minutes: 60 },
+  { slug: 'opamps', title: 'Operational amplifiers', minutes: 60 },
+  { slug: 'activefilters', title: 'Active filters', minutes: 45 },
+  { slug: 'feedbackamps', title: 'Feedback, phase margin and compensation', minutes: 60 },
+  { slug: 'oscillators', title: 'Oscillators, Schmitt triggers and the 555 timer', minutes: 55 },
 ];

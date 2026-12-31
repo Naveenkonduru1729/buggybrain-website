@@ -1,5 +1,6 @@
 'use client';
 import { BranchLine } from './Branches';
+import { CheckHome, TwoWays, setWay, wayOf } from './Check';
 import { hasCourse, hrefOf, myBranch, nextOf, outlineOf, ownLessons, started } from './course';
 import { Far, Path } from './Path';
 import { useCourse } from './useCourse';
@@ -30,7 +31,7 @@ function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
   const mark = (k: boolean) => { recall(c.id, k); setShow(false); setI(i + 1); if (i + 1 === ids.length) onDone?.(); };
   return <div className="panel p-5"><p className="text-soft">Card {i + 1} of {ids.length}</p><p className="mt-2 text-lg font-semibold">{c.front}</p>{show ? <><p role="status" className="mt-3 text-lg">{c.back}</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" className="btn btn-main" onClick={() => mark(true)}>I knew it</button><button type="button" className="btn" onClick={() => mark(false)}>Not yet</button></div></> : <button type="button" className="btn btn-main mt-5" onClick={() => setShow(true)}>Say it, then show the answer</button>}</div>;
 }
-export function Today() { const b = myBranch(useGate()); return started(b.code) ? <TodayCourse key={b.code} /> : <Frame><BranchLine /><section className="panel p-5"><h1 className="text-2xl!">{b.name}</h1><p className="text-soft mt-2 prose">Your exam details, syllabus, topics and past papers are on one page. Our lessons for this paper are not written yet.</p><Link className="btn btn-main mt-4" href={hrefOf(b)}>Open my paper</Link></section><p className="mt-6 prose">The tabs above show the lessons, questions and tests that your paper shares with Computer Science.</p></Frame>; }
+export function Today() { const g = useGate(); const b = myBranch(g); const way = wayOf(g); const fresh = !Object.keys(g.done).length && !g.tries.length && !g.last && !g.tests.length; return started(b.code) ? (way === 'check' ? <CheckHome key={b.code} today /> : !way && fresh ? <TwoWays /> : <TodayCourse key={b.code} />) : <Frame><BranchLine /><section className="panel p-5"><h1 className="text-2xl!">{b.name}</h1><p className="text-soft mt-2 prose">Your exam details, syllabus, topics and past papers are on one page. Our lessons for this paper are not written yet.</p><Link className="btn btn-main mt-4" href={hrefOf(b)}>Open my paper</Link></section><p className="mt-6 prose">The tabs above show the lessons, questions and tests that your paper shares with Computer Science.</p></Frame>; }
 function TodayCourse() {
   const g = useGate(); const { b, lessons, has, questions } = useCourse(); const [due, setDue] = useState<string[]>([]); const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
   useEffect(() => { setQ(questions[[...istDate()].reduce((n, c) => n + c.charCodeAt(0), 0) % questions.length]); setDue(CARDS.filter((c) => has.has(c.lesson)).filter((c) => { const x = saved().cards[c.id]; return x && x.due <= istDate(); }).map((c) => c.id)); /* chosen once, so the list stays still while you answer */ }, [has, questions]);
@@ -41,6 +42,7 @@ function TodayCourse() {
     {q && <section className="mt-10"><h2>Question of the day</h2><Question key={q.id} q={q} /></section>}
     <section className="mt-6"><h2>Where you are</h2><dl className="grid sm:grid-cols-3 gap-x-8 gap-y-5 mt-4"><div><dt className="text-soft">Topics finished</dt><dd className="text-2xl font-semibold tabular-nums">{done} of {lessons.length}</dd></div><div><dt className="text-soft">Answered without help</dt><dd className="text-2xl font-semibold tabular-nums">{g.tries.filter((x) => !x.helped).length}</dd></div><div><dt className="text-soft">Accuracy without help</dt><dd className={acc.value === undefined ? 'mt-1' : 'text-2xl font-semibold tabular-nums'}>{acc.value === undefined ? `Not enough answers yet. ${acc.need} more to go.` : `${acc.value}%`}</dd></div></dl>
       <Saving /></section>
+    <p className="mt-8"><button type="button" className="a min-h-11 text-left" onClick={() => { setWay('check'); scrollTo(0, 0); }}>Already studied this? Check what you know instead</button></p>
     <Exam name={b.name} code={b.code} /></Frame>;
 }
 function Saving() {
@@ -54,7 +56,7 @@ export function Learn() {
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
     <section className="panel p-5 mt-6">{next ? <><p className="text-soft">{done ? 'Next stop' : 'First stop'}, about {next.minutes} minutes</p><h2 className="mt-1">{next.title}</h2><Link className="btn btn-main mt-4" href={at(next.slug)}>{g.last === next.slug ? 'Continue' : 'Start the lesson'}</Link></> : <><h2>{hasCourse(b.code) ? 'You have finished the whole path' : 'You have finished all lessons that are ready'}</h2><p className="mt-1">Now take the timed tests and the past papers.</p><Link className="btn btn-main mt-4" href="/gate-preparation/tests/">Open the tests</Link></>}</section>
     {!hasCourse(b.code) && <p className="mt-6 prose">{ownLessons(b.code) ? `Your course is being written. ${ownLessons(b.code)} lessons of its own are ready, and the others are shared with Computer Science. More parts follow.` : 'These are the lessons that your paper shares with Computer Science. Lessons of its own are not written yet.'}</p>}
-    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p></Frame>;
+    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time. If you know some topics already, <Link className="a" href="/gate-preparation/check/">take a check</Link> and tick them all at once.</p></Frame>;
 }
 const STATUS = ['All', 'Not tried', 'Got wrong', 'Saved'] as const; const KINDS = ['All', 'Choose one', 'Choose many', 'Number'] as const;
 export function Practice() {
