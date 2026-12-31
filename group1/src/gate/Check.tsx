@@ -27,13 +27,6 @@ const ask = (slug: string, n: number): Q => { const t = ALL.find((l) => l.slug =
 const titleOf = (slug: string) => ALL.find((l) => l.slug === slug)!.title;
 type Item = { slug: string; q: Q; subject: Subject };
 type Job = { name: string; key: string; items: Item[]; whole: boolean; n: number };
-/** The first question for a new student: from the beginning, or straight to the check? */
-export function TwoWays() {
-  const card = 'panel p-5 text-left block w-full hover:border-main';
-  return <Frame><BranchLine /><header><h1>How do you want to begin?</h1><p className="text-soft mt-2 prose">You can change this at any time.</p></header><div className="grid sm:grid-cols-2 gap-4 mt-6">
-    <button type="button" className={card} onClick={() => { setWay('learn'); scrollTo(0, 0); }}><span className="block text-xl font-semibold">Learn from the beginning</span><span className="block mt-2">One lesson after another, from zero. You follow a path and always see your next stop.</span><span className="a inline-flex items-center min-h-11 mt-2">Show me the first lesson</span></button>
-    <button type="button" className={card} onClick={() => { setWay('check'); scrollTo(0, 0); }}><span className="block text-xl font-semibold">I already studied, check me</span><span className="block mt-2">Short checks without hints. You see which topics you know and which to read again.</span><span className="a inline-flex items-center min-h-11 mt-2">Check what I know</span></button></div></Frame>;
-}
 export function CheckHome({ today = false }: { today?: boolean }) {
   const g = useGate(); const { b, subjects } = useCourse(); const [job, setJob] = useState<Job | null>(null); const [run, setRun] = useState(0);
   const start = (j: Job) => { setJob(j); setRun((x) => x + 1); scrollTo(0, 0); };

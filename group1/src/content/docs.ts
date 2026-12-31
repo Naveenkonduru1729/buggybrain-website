@@ -18,6 +18,7 @@ export const DOCS: Doc[] = [
   { id: 'notes-circuits', exam: 'gate', branch: 'EC', title: 'GATE EC: notes of our own lessons', by: 'BuggyBrain', url: '/pdf/notes-circuits.pdf', kind: 'own' },
   { id: 'notes-ee', exam: 'gate', branch: 'EE', title: 'GATE EE: notes of our own lessons', by: 'BuggyBrain', url: '/pdf/notes-ee.pdf', kind: 'own' },
   { id: 'notes-in', exam: 'gate', branch: 'IN', title: 'GATE IN: notes of our own lessons', by: 'BuggyBrain', url: '/pdf/notes-in.pdf', kind: 'own' },
+  { id: 'notes-me', exam: 'gate', branch: 'ME', title: 'GATE ME: notes of our own lessons', by: 'BuggyBrain', url: '/pdf/notes-me.pdf', kind: 'own' },
   { id: 'notes-da', exam: 'gate', branch: 'DA', title: 'GATE DA: notes of all lessons', by: 'BuggyBrain', url: '/pdf/notes-da.pdf', kind: 'own' },
   ...BRANCHES.filter((b) => b.code !== 'CS').flatMap((b): Doc[] => { const c = b.code.toLowerCase(); const x = { exam: 'gate' as const, branch: b.code }; return [
     ...[{ ...x, id: `guide-${c}`, title: `GATE ${b.code}, ${b.name}: our guide`, by: 'BuggyBrain', url: `/pdf/guide-${c}.pdf`, kind: 'own' as const }],

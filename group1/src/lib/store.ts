@@ -108,7 +108,8 @@ async function sync() {
   save();
 }
 /** Where a student lands after signing in: the page with their saved progress. */
-export const SAVED = '/my-performance/';
+/** Where a student lands after signing in: the GATE road map with all progress. */
+export const SAVED = '/gate-preparation/';
 let started = false; let syncedFor = ''; let joining: Promise<void> | null = null;
 let arrival: string | null = null;
 /** Why the student landed here from an email link: 'recovery' to choose a new password, 'expired' if the link no longer works. */

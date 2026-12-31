@@ -1,7 +1,7 @@
 'use client';
 import { BranchLine } from './Branches';
-import { CheckHome, TwoWays, setWay, wayOf } from './Check';
-import { hasCourse, hrefOf, myBranch, nextOf, outlineOf, ownLessons, started } from './course';
+import { CheckHome, setWay, wayOf } from './Check';
+import { hasCourse, myBranch, nextOf, outlineOf, ownLessons } from './course';
 import { Far, Path } from './Path';
 import { useCourse } from './useCourse';
 import Link from 'next/link';
@@ -18,11 +18,11 @@ import { LABS } from './labs';
 import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './store';
 import { Tracer } from './Tracer';
 import type { Answer, Lesson, Mode } from './types';
-const NAV = [['/gate-preparation/', 'Today'], ['/gate-preparation/learn/', 'Learn'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests'], ['/gate-preparation/tools/', 'Tools']] as const;
+const NAV = [['/gate-preparation/', 'Learn'], ['/gate-preparation/today/', 'Today'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tests/', 'Tests'], ['/gate-preparation/tools/', 'Tools']] as const;
 const at = (slug: string) => `/gate-preparation/learn/${slug}/`;
 export function Frame({ children, bare = false }: { children: ReactNode; bare?: boolean }) {
   const path = usePathname() ?? '';
-  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-1 max-[22rem]:text-sm min-[22rem]:px-1.5 min-[26rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
+  return <div className="gate" lang="en">{!bare && <nav aria-label="GATE Preparation" className="noprint flex gap-1 border-b border-line mb-7">{NAV.map(([href, label]) => { const on = href === '/gate-preparation/' ? path === href || path.startsWith('/gate-preparation/learn/') : path.startsWith(href); return <Link key={href} href={href} aria-current={on ? 'page' : undefined} className={`inline-flex items-center min-h-12 px-1 max-[22rem]:text-sm min-[22rem]:px-1.5 min-[26rem]:px-3.5 border-b-3 -mb-px ${on ? 'border-main font-semibold' : 'border-transparent text-soft hover:text-ink'}`}>{label}</Link>; })}</nav>}
     {!bare && isTe() && <p lang="te" className="text-soft mb-5">గేట్ పరీక్ష ఇంగ్లీష్‌లో ఉంటుంది, కాబట్టి ఈ పాఠాలు ప్రస్తుతం ఇంగ్లీష్‌లో ఉన్నాయి.</p>}{children}</div>;
 }
 function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
@@ -31,7 +31,7 @@ function Cards({ ids, onDone }: { ids: string[]; onDone?: () => void }) {
   const mark = (k: boolean) => { recall(c.id, k); setShow(false); setI(i + 1); if (i + 1 === ids.length) onDone?.(); };
   return <div className="panel p-5"><p className="text-soft">Card {i + 1} of {ids.length}</p><p className="mt-2 text-lg font-semibold">{c.front}</p>{show ? <><p role="status" className="mt-3 text-lg">{c.back}</p><div className="mt-5 flex flex-wrap gap-3"><button type="button" className="btn btn-main" onClick={() => mark(true)}>I knew it</button><button type="button" className="btn" onClick={() => mark(false)}>Not yet</button></div></> : <button type="button" className="btn btn-main mt-5" onClick={() => setShow(true)}>Say it, then show the answer</button>}</div>;
 }
-export function Today() { const g = useGate(); const b = myBranch(g); const way = wayOf(g); const fresh = !Object.keys(g.done).length && !g.tries.length && !g.last && !g.tests.length; return started(b.code) ? (way === 'check' ? <CheckHome key={b.code} today /> : !way && fresh ? <TwoWays /> : <TodayCourse key={b.code} />) : <Frame><BranchLine /><section className="panel p-5"><h1 className="text-2xl!">{b.name}</h1><p className="text-soft mt-2 prose">Your exam details, syllabus, topics and past papers are on one page. Our lessons for this paper are not written yet.</p><Link className="btn btn-main mt-4" href={hrefOf(b)}>Open my paper</Link></section><p className="mt-6 prose">The tabs above show the lessons, questions and tests that your paper shares with Computer Science.</p></Frame>; }
+export function Today() { const g = useGate(); const b = myBranch(g); return wayOf(g) === 'check' ? <CheckHome key={b.code} today /> : <TodayCourse key={b.code} />; }
 function TodayCourse() {
   const g = useGate(); const { b, lessons, has, questions } = useCourse(); const [due, setDue] = useState<string[]>([]); const [q, setQ] = useState<(typeof QUESTIONS)[number] | null>(null);
   useEffect(() => { setQ(questions[[...istDate()].reduce((n, c) => n + c.charCodeAt(0), 0) % questions.length]); setDue(CARDS.filter((c) => has.has(c.lesson)).filter((c) => { const x = saved().cards[c.id]; return x && x.due <= istDate(); }).map((c) => c.id)); /* chosen once, so the list stays still while you answer */ }, [has, questions]);
@@ -50,13 +50,15 @@ function Saving() {
   return <p role="status" className="text-soft mt-5 prose">{s === 'device' ? <>Your progress is kept on this device. <Link className="a" href="/account/">Sign in</Link> to keep it in your account and use it on any device.</> : s === 'saved' ? '✓ Your progress is saved in your account.' : s === 'saving' ? 'Saving to your account…' : 'Could not reach your account. Your work is safe on this device, and we will try again.'}</p>;
 }
 const Exam = ({ name, code }: { name: string; code: string }) => <section className="mt-10 border-t border-line pt-6"><h2>About the exam</h2><p className="mt-2"><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/how-it-works/">New to GATE? See how it works</Link></p><p className="mt-1 prose">You are preparing for GATE {EXAM.year}, {code === 'CS' ? 'Computer Science' : name}. Its dates and rules are not announced yet. Until they are, this site uses the {EXAM.rulesFrom} rules: {EXAM.questions} questions, {EXAM.marks} marks, {EXAM.minutes} minutes.</p><p className="mt-3 flex flex-wrap gap-x-6"><a className="a inline-flex items-center min-h-11" href={EXAM.url} target="_blank" rel="noreferrer">Official exam pattern</a><a className="a inline-flex items-center min-h-11" href={EXAM.syllabus.replace('CS_', `${code}_`)} target="_blank" rel="noreferrer">Official syllabus</a><a className="a inline-flex items-center min-h-11" href={EXAM.papers} target="_blank" rel="noreferrer">Official past papers</a></p><p className="text-soft">Checked on {longDate(EXAM.checked)}. BuggyBrain is not connected with GATE or any IIT.</p></section>;
+/** The road map. It is the first page of GATE, also after signing in. */
 export function Learn() {
   const g = useGate(); const { b, lessons, subjects } = useCourse(); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
-  return <Frame><header><h1>{done ? 'Your path' : 'The road from zero to GATE'}</h1><p className="text-soft mt-2">{b.name}</p></header>
+  return <Frame><BranchLine /><header><h1>{done ? 'Your path' : 'The road from zero to GATE'}</h1></header>
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
     <section className="panel p-5 mt-6">{next ? <><p className="text-soft">{done ? 'Next stop' : 'First stop'}, about {next.minutes} minutes</p><h2 className="mt-1">{next.title}</h2><Link className="btn btn-main mt-4" href={at(next.slug)}>{g.last === next.slug ? 'Continue' : 'Start the lesson'}</Link></> : <><h2>{hasCourse(b.code) ? 'You have finished the whole path' : 'You have finished all lessons that are ready'}</h2><p className="mt-1">Now take the timed tests and the past papers.</p><Link className="btn btn-main mt-4" href="/gate-preparation/tests/">Open the tests</Link></>}</section>
-    {!hasCourse(b.code) && <p className="mt-6 prose">{ownLessons(b.code) ? `Your course is being written. ${ownLessons(b.code)} lessons of its own are ready, and the others are shared with Computer Science. More parts follow.` : 'These are the lessons that your paper shares with Computer Science. Lessons of its own are not written yet.'}</p>}
-    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time. If you know some topics already, <Link className="a" href="/gate-preparation/check/">take a check</Link> and tick them all at once.</p></Frame>;
+    {!hasCourse(b.code) && <p className="mt-6 prose">{ownLessons(b.code) ? `Your course is being written. ${ownLessons(b.code)} lessons of its own are ready, and the others are shared with Computer Science. More parts follow.` : 'These are the lessons that your paper shares with Computer Science. Lessons of its own are not written yet.'} <Link className="a" href={`/gate-preparation/papers/${b.code.toLowerCase()}/`}>Open my paper</Link> for its syllabus, plan and past papers.</p>}
+    <section className="mt-6 border-y border-line py-4"><h2 className="text-lg!">Already studied this?</h2><p className="mt-1 prose">Short checks show which topics you know. Then you can tick them all at once.</p><Link className="btn mt-3" href="/gate-preparation/check/">Check what I know</Link></section>
+    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p><Saving /></Frame>;
 }
 const STATUS = ['All', 'Not tried', 'Got wrong', 'Saved'] as const; const KINDS = ['All', 'Choose one', 'Choose many', 'Number'] as const;
 export function Practice() {

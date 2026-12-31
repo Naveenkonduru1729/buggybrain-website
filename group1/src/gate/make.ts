@@ -62,3 +62,10 @@ export const IN = {
   op: [INSYL, ['University Physics Volume 3, a free OpenStax textbook', 'https://openstax.org/details/books/university-physics-volume-3']] as [string, string][],
   sp: [INSYL, ['Instrumental Analysis by David Harvey, a free LibreTexts textbook', 'https://chem.libretexts.org/Bookshelves/Analytical_Chemistry/Instrumental_Analysis_(LibreTexts)']] as [string, string][],
 };
+const MESYL: [string, string] = ['Official GATE 2027 ME syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf'];
+export const ME = {
+  st: [MESYL, ['Mechanics Map, a free textbook for statics and dynamics', 'https://mechanicsmap.psu.edu/']] as [string, string][],
+  mm: [MESYL, ['Engineering Mechanics for Structures by Louis Bucciarelli, a free MIT textbook', 'https://ocw.mit.edu/courses/1-050-solid-mechanics-fall-2004/resources/mit1_050_f24_coursetextbook_pdf/']] as [string, string][],
+  vb: [MESYL, ['Engineering Dynamics, a free MIT course', 'https://ocw.mit.edu/courses/2-003sc-engineering-dynamics-fall-2011/']] as [string, string][],
+  ds: [MESYL, ['Elements of Mechanical Design, a free MIT course', 'https://ocw.mit.edu/courses/2-72-elements-of-mechanical-design-spring-2009/']] as [string, string][],
+};
