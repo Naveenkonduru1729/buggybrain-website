@@ -64,6 +64,8 @@ export const IN = {
 };
 const MESYL: [string, string] = ['Official GATE 2027 ME syllabus', 'https://gate2027.iitm.ac.in/static/doc/GATE2027_Syllabus/ME_GATE2027_Syllabus.pdf'];
 export const ME = {
+  th: [MESYL, ['Introduction to Engineering Thermodynamics by Claire Yu Yan, a free textbook', 'https://pressbooks.bccampus.ca/thermo1/']] as [string, string][],
+  pr: [MESYL, ['Thermodynamics and Propulsion, free lecture notes from MIT', 'https://web.mit.edu/16.unified/www/FALL/thermodynamics/notes/node3.html']] as [string, string][],
   fl: [MESYL, ['Basics of Fluid Mechanics by Genick Bar-Meir, a free textbook', 'https://open.umn.edu/opentextbooks/textbooks/basics-of-fluid-mechanics']] as [string, string][],
   gd: [MESYL, ['Fundamentals of Compressible Flow Mechanics by Genick Bar-Meir, a free textbook', 'https://open.umn.edu/opentextbooks/textbooks/fundamentals-of-compressible-flow-mechanics']] as [string, string][],
   ht: [MESYL, ['A Heat Transfer Textbook by Lienhard and Lienhard, free to download', 'https://ahtt.mit.edu/']] as [string, string][],
