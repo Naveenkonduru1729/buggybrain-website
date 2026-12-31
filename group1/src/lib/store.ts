@@ -28,6 +28,8 @@ export const useProgress = () => useSyncExternalStore(subscribe, () => data, () 
 /** Today's date in India, YYYY-MM-DD. */
 export const istDate = (d = new Date()) => new Date(d.getTime() + 330 * 60000).toISOString().slice(0, 10);
 export const addDays = (iso: string, n: number) => new Date(Date.parse(iso) + n * 864e5).toISOString().slice(0, 10);
+/** The time of day in India, the same on the server and in the browser. */
+export const clock = (iso: string) => new Date(iso).toLocaleTimeString(isTe() ? 'te-IN' : 'en-IN', { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }).replace(/\s/g, ' ');
 export const longDate = (iso: string) => new Date(iso + 'T00:00:00Z').toLocaleDateString(isTe() ? 'te-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export function useToday() { const [t, set] = useState<string | null>(null); useEffect(() => { set(istDate()); }, []); return t; }
 export const dayNumber = (iso: string) => Math.floor(Date.parse(iso) / 864e5);

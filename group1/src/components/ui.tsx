@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
-import { drop, longDate, put, toggle, useProgress, type Kind } from '@/lib/store';
+import { clock, drop, istDate, longDate, put, toggle, useProgress, type Kind } from '@/lib/store';
 import { articleHref } from '@/lib/articles';
 import type { Article } from '@/content/news';
 import type { Mcq } from '@/content/lessons';
@@ -29,7 +29,7 @@ export function ArticleRow({ a }: { a: Article }) {
   return <article className="py-4 first:pt-0">
     <h3 className="text-lg"><Link href={articleHref(a.slug)} className="hover:underline underline-offset-4">{!read && <span className="inline-block size-2 rounded-full bg-tangedu mr-2 align-middle"><span className="sr-only">Unread: </span></span>}{t(a.title)}</Link></h3>
     <p className="text-soft mt-0.5">{t(a.summary)}</p>
-    <div className="flex flex-wrap items-center gap-x-5 text-[.95rem] text-soft"><time dateTime={a.date}>{longDate(a.date)}</time><span>{t(a.category)}</span><a className="a inline-flex items-center min-h-11" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}{a.official ? t(' (official)') : ''}</a>
+    <div className="flex flex-wrap items-center gap-x-5 text-[.95rem] text-soft"><time dateTime={a.date}>{longDate(a.date)}</time>{a.at && <time dateTime={a.at}>{t('Added {d}, {h}', { d: longDate(istDate(new Date(a.at))), h: clock(a.at) })}</time>}<span>{t(a.category)}</span><a className="a inline-flex items-center min-h-11" href={a.source.url} target="_blank" rel="noreferrer">{a.source.name}{a.official ? t(' (official)') : ''}</a>
       <button type="button" className="min-h-11 hover:text-ink" onClick={() => read ? drop('read', a.slug) : put('read', a.slug)}>{t(read ? 'Mark unread' : 'Mark read')}</button><Save kind="bookmark" id={`news:${a.slug}`} /></div>
   </article>;
 }
