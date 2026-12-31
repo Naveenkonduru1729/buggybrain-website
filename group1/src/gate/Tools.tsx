@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
+import { Scoreboard } from '@/components/Scoreboard';
 import { longDate, useToday } from '@/lib/store';
 import { calc } from './calc';
 import { LESSONS, QUESTIONS } from './lessons';
@@ -18,7 +19,7 @@ export const PAPERS: { id: string; name: string; paper: string; key: string }[] 
   { id: '2024-1', name: 'GATE 2024, CS paper 1', paper: `${D}2024/CS124S5.pdf`, key: `${D}2024/CS1FinalAnswerKey.pdf` }, { id: '2024-2', name: 'GATE 2024, CS paper 2', paper: `${D}2024/CS224S6.pdf`, key: `${D}2024/CS2FinalAnswerKey.pdf` },
   { id: '2023', name: 'GATE 2023, CS', paper: `${D}2023/cs_2023.pdf`, key: `${D}Answer_keys2023/CS_ANS_GATE2023.pdf` }, { id: '2022', name: 'GATE 2022, CS', paper: `${D}2022/cs_2022.pdf`, key: `${D}Answer_keys2022/cs_2022.pdf` }, { id: '2021', name: 'GATE 2021, CS', paper: `${D}2021/cs_2021.pdf`, key: `${D}Answer_keys2021/cs_merged_2021.pdf` },
 ];
-const LIST = [['formulas', 'Formulas', 'The rule and the short facts of every lesson, on one page.'], ['planner', 'Study planner', 'Say how much time you have. Get a plan, week by week.'], ['charts', 'My charts', 'See which subjects are strong and which need work.'], ['papers', 'Past papers', 'The official papers and answer keys, and a place for your marks.'], ['library', 'Library', 'Free books and courses for each subject.'], ['calculator', 'Calculator', 'Powers, roots and logarithms. It is also inside every test.']] as const;
+const LIST = [['formulas', 'Formulas', 'The rule and the short facts of every lesson, on one page.'], ['planner', 'Study planner', 'Say how much time you have. Get a plan, week by week.'], ['charts', 'My charts', 'See which subjects are strong and which need work.'], ['papers', 'Past papers', 'The official papers and answer keys, and a place for your marks.'], ['library', 'Library', 'Free books and courses for each subject.'], ['mistakes', 'Mistakes notebook', 'Every question you got wrong, ready to try again.'], ['scoreboard', 'Scoreboard', 'See where you stand in the timed tests. You choose if others see you.'], ['calculator', 'Calculator', 'Powers, roots and logarithms. It is also inside every test.']] as const;
 const Page = ({ title, text, children }: { title: string; text: string; children: ReactNode }) => <Frame><Link className="a noprint inline-flex items-center min-h-11" href="/gate-preparation/tools/">All tools</Link><header><h1>{title}</h1><p className="text-soft mt-2 prose">{text}</p></header>{children}</Frame>;
 export function Tools() { return <Frame><header><h1>Tools</h1><p className="text-soft mt-2 prose">Everything beside the lessons and tests.</p></header><div className="panel rows mt-6">{LIST.map(([k, t, d]) => <Link key={k} href={`/gate-preparation/tools/${k}/`} className="block p-5"><span className="a text-lg font-semibold">{t}</span><span className="block text-soft mt-1">{d}</span></Link>)}</div></Frame>; }
 
@@ -32,6 +33,7 @@ export function Calculator() {
     <div className="grid grid-cols-5 gap-1.5 mt-1">{KEYS.map((k) => <button key={k} type="button" aria-label={SAY[k]} className="h-11 rounded-lg border border-line bg-sunk font-semibold" onClick={() => put(k)}>{k.replace('(', k.length > 1 ? '' : '(')}</button>)}</div>
     <div className="grid grid-cols-3 gap-1.5 mt-1.5"><button type="button" className="btn px-2!" onClick={() => { setS(''); setOut(null); }}>Clear</button><button type="button" className="btn px-2!" onClick={() => { setS((x) => x.replace(/( mod |√\(|ln\(|log₂?\(|.)$/u, '')); setOut(null); }}>Delete</button><button type="submit" className="btn btn-main" aria-label="Equals">=</button></div></form>;
 }
+export const GateBoard = () => <Page title="GATE scoreboard" text="The ranking in the GATE timed tests."><div className="mt-4"><Scoreboard exam="gate" /></div></Page>;
 export const CalculatorPage = () => <Page title="Calculator" text="It works out powers before × and ÷, and these before + and −. The real exam has its own calculator on the screen, and its buttons look different."><div className="mt-6"><Calculator /></div><p className="prose mt-4 text-soft">Examples: 2^10, √(144), log₂(1024), 17 mod 5, 5!</p></Page>;
 
 export function Formulas() {

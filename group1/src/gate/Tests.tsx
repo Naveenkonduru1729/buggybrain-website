@@ -2,10 +2,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { longDate } from '@/lib/store';
+import { ShareScore } from '@/components/Share';
 import { db } from '@/lib/supabase';
 import { blank, keyText } from './mark';
 import { Code, Fields, Solution } from './Question';
-import { addTest, useGate } from './store';
+import { keepWrong } from './Mistakes';
+import { addTest, change, useGate } from './store';
 import { SUBJECTS } from './syllabus';
 import { Calculator } from './Tools';
 import type { Answer, Q } from './types';
@@ -27,7 +29,7 @@ export function Tests() {
   const top = () => scrollTo(0, 0);
   const start = async (x: Row) => { setBusy(true); setErr(''); try { const paper = await db.rpc<Paper | null>('gt_paper', { p_slug: x.slug }); if (!paper) throw new Error('This test is not available.'); const l: Live = { paper, end: Date.now() + paper.minutes * 60000, a: {}, review: [], at: 0 }; keep(l); setLive(l); setReady(null); top(); } catch (e) { setErr((e as Error).message); } setBusy(false); };
   const problem = err && <p role="alert" className="mt-4 rounded-xl bg-badbg text-bad px-4 py-3">{err}</p>;
-  if (live) return <Frame bare><Run live={live} save={(l) => { setLive(l); keep(l); }} finish={async (l) => { const r = await db.rpc<Graded>('gt_grade', { p_slug: l.paper.slug, p_answers: clean(l.a) }); keep(null); addTest(name(l.paper.slug), Number(r.score), Number(r.max)); setDone({ live: l, r }); setLive(null); top(); }} /></Frame>;
+  if (live) return <Frame bare><Run live={live} save={(l) => { setLive(l); keep(l); }} finish={async (l) => { const r = await db.rpc<Graded>('gt_grade', { p_slug: l.paper.slug, p_answers: clean(l.a) }); keep(null); addTest(name(l.paper.slug), Number(r.score), Number(r.max)); const missed = l.paper.questions.flatMap((q) => { const x = r.items.find((i) => i.id === q.id); return x && Number(x.got) <= 0 && !blank(l.a[q.id]) ? [full(q, x)] : []; }); if (missed.length) change((g) => ({ notes: keepWrong(g, missed) })); setDone({ live: l, r }); setLive(null); top(); }} /></Frame>;
   if (done) return <Frame><Result {...done} close={() => { setDone(null); top(); }} /></Frame>;
   if (ready) return <Frame><h1>{ready.title}</h1><p className="text-soft mt-2">{ready.questions} questions, {ready.marks} marks, {ready.minutes} minutes</p>
     <ul className="prose list-disc pl-5 mt-5 space-y-1"><li>The clock starts when you open the test. At zero it finishes by itself.</li><li>Choose one: a wrong answer loses a third of its marks.</li><li>Choose every right answer: you need all of them. There are no part marks and nothing is taken away.</li><li>Type a number: nothing is taken away for a wrong answer.</li><li>If the page closes, open it again on this device. Your answers stay, and the clock keeps running.</li></ul>
@@ -36,7 +38,8 @@ export function Tests() {
   return <Frame><header><h1>GATE tests</h1><p className="text-soft mt-2 prose">Timed tests with GATE marking. There is one test for each subject, and a full mock test. You can start without an account.</p></header>
     {problem}{err && <button type="button" className="btn mt-3" onClick={load}>Try again</button>}{!list && !err && <p role="status" className="mt-6">Loading tests…</p>}
     {list && <div className="panel rows mt-6">{list.map((x) => { const mine = g.tests.filter((r) => r.lesson === name(x.slug)); return <article key={x.slug} className="p-5"><h2>{x.title}</h2><p className="mt-1">{x.about}</p><p className="text-soft mt-1">{x.questions} questions, {x.marks} marks, {x.minutes} minutes</p><p className={`mt-1 ${mine.length ? 'font-semibold' : 'text-soft'}`}>{mine.length ? `Taken ${mine.length === 1 ? 'once' : `${mine.length} times`}. Best: ${Math.max(...mine.map((r) => r.score))} of ${x.marks}. Last: ${mine[mine.length - 1].score}, on ${longDate(mine[mine.length - 1].at)}.` : 'Not taken yet'}</p><button type="button" className="btn btn-main mt-4" onClick={() => { setReady(x); top(); }}>{mine.length ? 'Take it again' : 'Start test'}</button></article>; })}{!list.length && <p className="p-5">No test is ready yet.</p>}</div>}
-    <section className="mt-10"><h2>Real GATE papers</h2><p className="mt-2 prose">When you have finished the full mock test, take a real paper with a clock.</p><Link className="a inline-flex items-center min-h-11 mt-1" href="/gate-preparation/tools/papers/">Past papers</Link></section></Frame>;
+    <section className="mt-10"><h2>Real GATE papers</h2><p className="mt-2 prose">When you have finished the full mock test, take a real paper with a clock.</p><Link className="a inline-flex items-center min-h-11 mt-1" href="/gate-preparation/tools/papers/">Past papers</Link></section>
+    <section className="mt-8"><h2>Scoreboard</h2><p className="mt-2 prose">Sign in before a test to collect points. You decide if other students can see you.</p><Link className="a inline-flex items-center min-h-11 mt-1" href="/gate-preparation/tools/scoreboard/">Open the scoreboard</Link></section></Frame>;
 }
 function Run({ live, save, finish }: { live: Live; save: (l: Live) => void; finish: (l: Live) => Promise<void> }) {
   const { paper, a, review, at } = live; const [now, setNow] = useState(() => Date.now()); const [sure, setSure] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const sent = useRef(false); const head = useRef<HTMLHeadingElement>(null);
@@ -63,6 +66,6 @@ function Result({ live, r, close }: { live: Live; r: Graded; close: () => void }
   return <><h1>{Number(r.score)} of {r.max} marks</h1><p className="text-soft mt-2">{paper.title}. This is a practice test. It is not a GATE score or a rank.</p>
     <dl className="grid grid-cols-2 sm:grid-cols-4 gap-5 mt-6">{([['Right', right], ['Wrong', paper.questions.length - right - none], ['Not answered', none], ['Marks lost', Number(lost.toFixed(2))]] as const).map(([k, v]) => <div key={k}><dt className="text-soft">{k}</dt><dd className="text-2xl font-semibold tabular-nums">{v}</dd></div>)}</dl>
     {parts.length > 1 && <section className="mt-9"><h2>Marks by subject</h2><table className="table mt-3 max-w-xl"><thead><tr><th scope="col">Subject</th><th scope="col">Your marks</th><th scope="col">Of</th></tr></thead><tbody>{parts.map((x) => <tr key={x.title}><td>{x.title}</td><td className="tabular-nums">{Number(x.got.toFixed(2))}</td><td className="tabular-nums">{x.max}</td></tr>)}</tbody></table></section>}
-    <button type="button" className="btn mt-6" onClick={close}>Back to tests</button><h2 className="mt-10">Every question, with its solution</h2>
+    <div className="mt-6 flex flex-wrap gap-3"><ShareScore a={Number(r.score)} b={Number(r.max)} test={paper.title} path="/gate-preparation/tests/" /><Link className="btn" href="/gate-preparation/tools/scoreboard/">Scoreboard</Link>{paper.questions.length > right + none && <Link className="btn" href="/gate-preparation/tools/mistakes/">Practise my mistakes</Link>}<button type="button" className="btn" onClick={close}>Back to tests</button></div><h2 className="mt-10">Every question, with its solution</h2>
     <div className="rows">{paper.questions.map((q, i) => { const x = row(q.id); const f = full(q, x); const got = Number(x.got); return <article key={q.id} className="py-6" aria-label={`Question ${i + 1}`}><p className="text-soft"><strong className="text-ink">Question {i + 1}.</strong> {KIND[q.kind]}, {q.marks} {q.marks === 1 ? 'mark' : 'marks'}</p><p className="mt-1 text-lg prose">{q.stem}</p>{q.code && <div className="mt-3"><Code>{q.code}</Code></div>}<div className="mt-4"><Fields q={f} value={a[q.id]} set={() => {}} locked /></div><p className={`mt-3 font-semibold ${got > 0 ? 'text-ok' : 'text-bad'}`}>{blank(a[q.id]) ? 'Not answered: 0' : got > 0 ? `✓ Right: +${q.marks}` : `✗ Wrong: ${got}`}. The answer is {keyText(f)}.</p><details className="mt-2"><summary className="a min-h-11 inline-flex items-center">See the solution</summary><div className="mt-2"><Solution q={f} /></div></details></article>; })}</div></>;
 }

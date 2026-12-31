@@ -39,6 +39,7 @@ export function Home() {
         {done > 0 && <div className="mt-5"><div className="h-1.5 rounded-full bg-sunk overflow-hidden" aria-hidden="true"><div className="h-full rounded-full bg-tangedu" style={{ width: `${(done / LESSONS.length) * 100}%` }} /></div><p className="text-soft mt-2">{t('You have finished {a} of {b} lessons', { a: done, b: LESSONS.length })}</p></div>}
       </section>
       <DailyLine />
+      {today && days > 0 && new Date(today + 'T00:00:00Z').getUTCDay() === 0 && <Link href="/my-performance/week/" className="mt-4 flex items-center justify-between gap-4 rounded-2xl border border-line bg-panel px-5 py-4"><span className="font-semibold">{t('Your weekly report is ready')}</span><span className="a">{t('Open')}</span></Link>}
       <section aria-label={t('GATE Preparation')} className="panel mt-5 p-5 sm:p-7">
         <p className="font-semibold">{t('GATE Computer Science')}</p>
         <p className="text-soft">{t(gdone >= OUTLINE.length ? 'You finished every lesson. Revise this one' : gdone ? 'Your next lesson' : 'Start from zero. Lessons are in English')}</p>

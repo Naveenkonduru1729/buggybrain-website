@@ -7,7 +7,7 @@ import { LESSONS, lessonBySlug } from '@/content/lessons';
 import { PAPERS, lessonsIn, paperBySlug, unitCount } from '@/content/syllabus';
 import { NOTIFICATION } from '@/content/group1';
 import { isTe, nameOf, t } from '@/lib/lang';
-import { drop, put, useProgress } from '@/lib/store';
+import { drop, istDate, put, useProgress } from '@/lib/store';
 
 const Source = () => <p className="text-soft mt-8 text-[.95rem]">{t('Outline paraphrased from Annexure-II of the notification. Checked on 30 December 2026.')} <a className="a" href={NOTIFICATION.url} target="_blank" rel="noreferrer">{t('Notification 02/2024')}</a></p>;
 export function Course() {
@@ -44,6 +44,6 @@ export function LessonView({ slug }: { slug: string }) {
       : <div className="reading space-y-[2.2em]">{parts.map(([t, body]) => <section key={t}><h2 className="mb-2">{t}</h2>{body}</section>)}</div>}
     <section className="mt-10"><h2 className="mb-4">{t('Practice questions')}</h2><Quiz items={l.mcqs} tag="lq" /></section>
     <section className="mt-10"><h2 className="mb-2">{t('Sources')}</h2><List items={l.refs} /><p className="text-soft mt-2 text-[.95rem]">{t('Written with AI help and awaiting review by a subject expert. If you find an error, trust the source.')}</p><Report about={`Lesson: ${l.title}`} /></section>
-    <div className="noprint mt-8 flex flex-wrap gap-3"><button type="button" className={`btn ${done ? '' : 'btn-main'}`} onClick={() => done ? drop('lesson', slug) : put('lesson', slug)}>{t(done ? 'Finished. Mark as not finished' : 'Mark lesson as finished')}</button><Link className="btn" href={`/learn/${next.slug}/`}>{t('Next')}: {nameOf(next)}</Link></div>
+    <div className="noprint mt-8 flex flex-wrap gap-3"><button type="button" className={`btn ${done ? '' : 'btn-main'}`} onClick={() => done ? drop('lesson', slug) : put('lesson', slug, { d: istDate() })}>{t(done ? 'Finished. Mark as not finished' : 'Mark lesson as finished')}</button><Link className="btn" href={`/learn/${next.slug}/`}>{t('Next')}: {nameOf(next)}</Link></div>
   </article>;
 }

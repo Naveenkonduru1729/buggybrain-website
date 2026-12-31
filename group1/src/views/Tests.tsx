@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Chips, EnglishOnly, Err, Head, Report } from '@/components/ui';
 import { Waiting } from '@/components/Facts';
+import { Scoreboard } from '@/components/Scoreboard';
+import { ShareScore } from '@/components/Share';
 import { DailyQuiz } from '@/components/DailyQuiz';
 import { DailyTests, answersHref, testName } from '@/components/Daily';
 import { db } from '@/lib/supabase';
@@ -18,7 +20,7 @@ export function Tests() {
   const tries = (slug: string) => p.results.filter((r) => r.slug === slug); const today = istDate();
   const rows = (list ?? []).filter((x) => !(x.slot && x.day === today && !tries(x.slug).length)).filter((x) => show === 'All' || (show === 'Attempted') === tries(x.slug).length > 0); const seen = more ? rows : rows.slice(0, 12);
   return <><Head title="Group 1 mock tests" te="గ్రూప్ 1 మాక్ టెస్టులు">{t('Two short tests every day, and longer papers for any time. You can start without an account.')}</Head>
-    <DailyTests />
+    <DailyTests /><p className="mt-3"><Link className="a inline-flex items-center min-h-11" href="/mock-tests/scoreboard/">{t('Scoreboard')}</Link></p>
     <section className="mt-10"><h2 className="mb-3">{t('All tests')}</h2><Chips label="Show" options={SHOW} value={show} set={setShow} />
       {err && <Err>{err} <button type="button" className="underline min-h-11" onClick={load}>{t('Try again')}</button></Err>}{!list && !err && <Waiting>{t('Loading tests…')}</Waiting>}
       {list && !rows.length && <p className="mt-4">{t(show === 'Attempted' ? 'You have not taken a test yet.' : 'You have taken every test here.')}</p>}
@@ -27,6 +29,7 @@ export function Tests() {
     <section id="quiz" className="mt-12"><h2>{t('Daily quiz')}</h2><p className="text-soft mt-1 mb-5">{t('Five new questions every day. There is more practice at the end of every lesson.')} <Link className="a" href="/course/">{t('Open the course')}</Link></p><DailyQuiz /></section>
     <section className="mt-12"><h2>{t('Previous papers')}</h2><p className="text-soft mt-1">{t('See what the last three Group 1 papers asked most, and how to practise with them.')}</p><Link className="btn mt-4" href="/group-1/papers/">{t('Open previous papers')}</Link></section></>;
 }
+export const Group1Board = () => <div><Link className="a inline-flex items-center min-h-11" href="/mock-tests/">{t('Back to tests')}</Link><Head title="Group 1 scoreboard" te="గ్రూప్ 1 స్కోర్‌బోర్డ్">{t('The ranking in the Group 1 tests.')}</Head><Scoreboard exam="g1" /></div>;
 /* The key of one test, with the student's own choices when they have taken it. */
 export function Answers() {
   const p = useProgress(); const [slug, setSlug] = useState<string | null>(null); const [open, setOpen] = useState(false); const [at, setAt] = useState(0); const [key, setKey] = useState<{ title: string; items: Item[] } | null>(null); const [err, setErr] = useState('');
@@ -90,7 +93,7 @@ function ResultView({ g, title, earlier, again }: { g: Graded; title: string; ea
   return <><Head title={t('You scored {a} of {b}', { a: Number(g.score), b: Number(g.max) })}>{title}. {diff !== null && (diff === 0 ? t('The same as your last attempt. ') : t(diff > 0 ? '{n} more than your last attempt. ' : '{n} less than your last attempt. ', { n: Math.abs(diff) }))}{t(g.saved ? 'Saved to your account.' : 'Saved on this device.')}</Head>
     <dl className="panel grid grid-cols-2 sm:grid-cols-5">{[['Correct', g.correct], ['Incorrect', g.incorrect], ['Not attempted', g.unattempted], ['Accuracy', acc === null ? t('None yet') : `${acc}%`], ['Time taken', clock(g.seconds ?? 0)]].map(([k, v]) => <div key={k} className="p-4"><dt className="text-soft">{t(String(k))}</dt><dd className="text-xl font-bold">{v}</dd></div>)}</dl>
     <h2 className="mt-8 mb-2">{t('By subject')}</h2><Bars rows={subj.map((s) => { const x = g.items.filter((i) => i.subject === s); return [s, x.filter((i) => i.chosen === i.correct).length, x.length]; })} />
-    <div className="flex flex-wrap gap-3 mt-6"><button type="button" className="btn btn-main" onClick={again}>{t('Take it again')}</button><Link className="btn" href="/my-performance/">{t('My performance')}</Link></div>
+    <div className="flex flex-wrap gap-3 mt-6"><button type="button" className="btn btn-main" onClick={again}>{t('Take it again')}</button><ShareScore a={Number(g.score)} b={Number(g.max)} test={title} path="/mock-tests/" />{g.incorrect > 0 && <Link className="btn" href="/my-performance/mistakes/">{t('Practise my mistakes')}</Link>}<Link className="btn" href="/mock-tests/scoreboard/">{t('Scoreboard')}</Link><Link className="btn" href="/my-performance/">{t('My performance')}</Link></div>
     <h2 className="mt-10 mb-3">{t('Solutions')}</h2><Solutions items={g.items} /></>;
 }
 export const Bars = ({ rows }: { rows: [string, number, number][] }) => <dl className="space-y-3">{rows.map(([s, c, n]) => <div key={s} className="grid grid-cols-[1fr_auto] gap-x-4"><dt>{t(s)}</dt><dd className="tabular-nums text-soft">{t('{a} of {b} correct', { a: c, b: n })}</dd><div aria-hidden="true" className="col-span-2 h-2 rounded-full bg-sunk overflow-hidden"><div className="h-full bg-link" style={{ width: `${(c / n) * 100}%` }} /></div></div>)}</dl>;

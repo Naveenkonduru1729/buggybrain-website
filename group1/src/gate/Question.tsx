@@ -25,14 +25,14 @@ export function Question({ q, n }: { q: Q; n?: number }) {
   const check = () => { if (empty) return setAsk(true); setAsk(false); const r = isRight(q, a); setOk(r); addTry(q.id, r, hints > 0 || open); };
   const again = () => { setA(undefined); setHints(0); setOpen(false); setOk(null); setRound(round + 1); };
   return <article className="py-7" aria-label={n ? `Question ${n}` : 'Question'}>
-    <p className="text-soft">{n && <strong className="text-ink">Question {n}. </strong>}{KIND[q.kind]}, {q.marks} {q.marks === 1 ? 'mark' : 'marks'}, level {q.level}</p>
+    <p className="text-soft">{n && <strong className="text-ink">Question {n}. </strong>}{KIND[q.kind]}, {q.marks} {q.marks === 1 ? 'mark' : 'marks'}{q.level > 0 && `, level ${q.level}`}</p>
     <p className="mt-1 text-lg prose">{q.stem}</p>{q.code && <div className="mt-3"><Code>{q.code}</Code></div>}
     <div className="mt-4"><Fields key={round} q={q} value={a} set={(x) => { setA(x); setAsk(false); }} locked={ok !== null} /></div>
     {ok !== null && <p role="status" className={`mt-4 rounded-xl px-4 py-3 ${ok ? 'bg-okbg text-ok' : 'bg-badbg text-bad'}`}><strong>{ok ? '✓ Right.' : '✗ Not yet.'}</strong> {ok ? (hints || open ? 'You used help, so this is counted separately.' : 'You solved it on your own.') : 'Read the solution, then try once more.'}</p>}
     {ask && <p role="status" className="mt-3">Answer first, then check. You can also open a hint.</p>}
     {hints > 0 && <ol className="mt-4 space-y-2">{q.hints.slice(0, hints).map((h, i) => <li key={h} className="prose"><strong>{HINTS[i]}:</strong> {h}</li>)}</ol>}
     <div className="mt-4 flex flex-wrap gap-3">{ok === null ? <button type="button" className="btn btn-main" onClick={check}>Check answer</button> : <button type="button" className="btn" onClick={again}>Try again</button>}
-      {ok === null && hints < 4 && !open && <button type="button" className="btn" onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'Give me a hint'}</button>}
+      {ok === null && hints < 4 && !open && q.hints[0] && <button type="button" className="btn" onClick={() => setHints(hints + 1)}>{hints ? 'Next hint' : 'Give me a hint'}</button>}
       <button type="button" className="btn" aria-expanded={open || ok !== null} onClick={() => setOpen(!open)} hidden={ok !== null}>{open ? 'Hide solution' : 'Show solution'}</button>
       <button type="button" className="btn" aria-pressed={saved} onClick={() => change((x) => ({ saved: saved ? x.saved.filter((s) => s !== q.id) : [...x.saved, q.id] }))}>{saved ? 'Saved' : 'Save'}</button></div>
     {(open || ok !== null) && <div className="mt-4"><Solution q={q} /></div>}

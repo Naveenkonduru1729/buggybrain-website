@@ -6,7 +6,7 @@ import { auth, currentUser, db, loadSession, onAuth, type User } from './supabas
 export type Kind = 'lesson' | 'bookmark' | 'read' | 'word' | 'day' | 'library' | 'english';
 export type Item = { id: string; subject: string; topic: string; difficulty: string; stem: string; options: string[]; reference: string; correct: number; chosen: number | null; explanation: string };
 export type Graded = { total: number; max: number; score: number; correct: number; incorrect: number; unattempted: number; items: Item[]; saved: boolean; seconds?: number };
-export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string }[]; picks?: Record<string, number | null> };
+export type Result = { slug: string; title: string; at: string; score: number; max: number; correct: number; incorrect: number; unattempted: number; seconds: number; topics: { s: string; t: string; ok: boolean; done: boolean }[]; mistakes: { stem: string; answer: string; why: string; s: string; o?: string[]; c?: number }[]; picks?: Record<string, number | null> };
 type Data = { items: Record<Kind, Record<string, Record<string, unknown>>>; results: Result[]; owner?: string };
 
 const KEY = 'bb.progress';
@@ -53,7 +53,7 @@ export function toResult(g: Graded, slug: string, title: string, at: string, sec
   return { slug, title, at, seconds, score: Number(g.score), max: Number(g.max), correct: g.correct, incorrect: g.incorrect, unattempted: g.unattempted,
     picks: Object.fromEntries(g.items.map((i) => [i.id, i.chosen])),
     topics: g.items.map((i) => ({ s: i.subject, t: i.topic, ok: i.chosen === i.correct, done: i.chosen !== null })),
-    mistakes: g.items.filter((i) => i.chosen !== null && i.chosen !== i.correct).map((i) => ({ stem: i.stem, answer: i.options[i.correct], why: i.explanation, s: i.subject })) };
+    mistakes: g.items.filter((i) => i.chosen !== null && i.chosen !== i.correct).map((i) => ({ stem: i.stem, answer: i.options[i.correct], why: i.explanation, s: i.subject, o: i.options, c: i.correct })) };
 }
 export function addResult(r: Result) { boot(); data = { ...data, results: [r, ...data.results].slice(0, 100) }; if (!data.items.day[istDate()]) put('day', istDate()); else save(); }
 export function clearDevice() { data = blank(); save(); }
