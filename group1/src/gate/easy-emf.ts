@@ -140,4 +140,28 @@ for k in sorted(f, key=f.get)[:4]:
   words: [['mode', 'one allowed pattern of the field'], ['cut-off frequency', 'below it a mode cannot travel'], ['TE, TM', 'no E or no H along the pipe'], ['guide wavelength λ_g', 'the wavelength along the pipe'], ['group speed', 'the speed of the energy, cF'], ['numerical aperture', 'sine of the largest entry angle of a fibre'], ['single-mode fibre', 'a thin core with V < 2.405']],
   ask: [['A pipe has a = 3 cm and is filled with air. What is the cut-off of TE₁₀?', '5 GHz.'], ['f_c = 4 GHz. Does a wave with 3 GHz travel in this mode?', 'No, it is below the cut-off.'], ['F = 0.6. What are v_g and v_p?', '1.8 × 10⁸ and 5 × 10⁸ m/s.']],
 },
+antennas: {
+  parts: [
+    { h: 'From the cable into space', p: ['On a cable the wave is held between two conductors. An antenna lets it go. At the source it looks like a resistor: it takes power and gives nothing back, because the power is radiated. The value of this resistor is the radiation resistance.', 'In a far receiver the same kind of antenna does the opposite. It catches a little of the power that passes.'] },
+    { h: 'Directivity and gain', p: ['Imagine an antenna that sends equally in all directions. It is called isotropic and cannot be built, but it is a good measure. With the power P the power density at the distance r is P/(4πr²), because 4πr² is the area of the sphere.', 'Real antennas prefer some directions. The directivity D says how many times stronger the best direction is than this average. The gain is G = efficiency × D. An antenna does not create power. What is more in one direction is missing in another.', 'So S = P_t G_t/(4πr²). Example: 5 W and G = 12 give at 2 km 60/(4π × 4 × 10⁶) = 1.19 µW/m².'] },
+    { h: 'Directivity from a pattern', p: ['Let U(θ, φ) be the radiated power per solid angle. The average of U is ∫U dΩ/(4π), with dΩ = sin θ dθ dφ. So D = 4πU_max/∫U dΩ.', 'Example: U = cos²θ in the upper half, and 0 below. ∫U dΩ = 2π∫cos²θ sin θ dθ from 0 to π/2 = 2π/3. So D = 4π/(2π/3) = 6. The program checks it.'], code: r`from math import sin, cos, pi
+n = 10000; h = (pi / 2) / n
+total = sum(2 * pi * cos(t)**2 * sin(t) * h
+            for t in ((k + 0.5) * h for k in range(n)))
+print(round(4 * pi * 1 / total, 3))`, lang: 'py', out: '6.0\n' },
+    { h: 'Dipole and monopole', p: ['A dipole is a wire that is fed in the middle. If its length l is much shorter than λ, the radiation resistance is 80π²(l/λ)², which is very small. Then most of the power heats the wire. So antennas are usually about as long as λ/2. The half-wave dipole has 73 Ω and D = 1.64.', 'A quarter-wave rod above a conducting ground is a monopole. The ground acts like a mirror, so the field above is that of a half-wave dipole. But only the upper half is radiated. So the resistance is half, 36.5 Ω, and D is twice as large, 3.28.'], pic: r`   dipole λ/2           monopole λ/4
+
+       |
+       |                     |
+     o                       |
+     o                  ___o_|______ ground
+       |                     :
+       |                     :  mirror image` },
+    { h: 'The receiver: formula of Friis', p: ['A receiving antenna takes power from the area A_e = G_r λ²/(4π), its effective area. Multiply with the power density: P_r = P_t G_t G_r (λ/(4πr))².', 'Example: P_t = 2 W, both gains 50, λ = 0.1 m, r = 5 km. λ/(4πr) = 1.59 × 10⁻⁶. P_r = 2 × 2500 × 2.53 × 10⁻¹² = 12.7 nW. All gains are ratios and not dB. Twice the distance gives a quarter of the power, -6 dB.', 'A dish with the diameter d has G = η(πd/λ)², where η is the share of the area that is used well.'] },
+    { h: 'Arrays', p: ['Several equal antennas in a line add their waves. In the direction θ, measured from the line, the phase between neighbours is ψ = βd cos θ + α. d is the distance and α the phase step of the supply. Where ψ = 0, all waves add up.', 'With α = 0 this is at θ = 90°, across the line: broadside. With α = -βd it is at θ = 0, along the line: end-fire. So a beam can be turned without moving anything, only by changing α.', 'The sum of N waves has the size |sin(Nψ/2)/sin(ψ/2)|. It is 0 first at ψ = 2π/N. For N = 4, d = λ/2 and α = 0 this means π cos θ = π/2, so θ = 60°.'] },
+    { h: 'Near and far', p: ['Close to an antenna there are strong fields that do not travel away. Near a small dipole they fall with 1/r³ and 1/r². The radiated field falls only with 1/r, so at a distance only this one is left. The far field begins at about 2d²/λ, with the largest size d of the antenna. All formulas above are for the far field.'] },
+  ],
+  words: [['isotropic', 'sends equally in all directions, exists only on paper'], ['directivity D', 'best direction divided by the average'], ['gain G', 'efficiency × D'], ['radiation resistance', 'the resistor that stands for the radiated power'], ['effective area', 'the area from which a receiver takes power'], ['broadside, end-fire', 'beam across or along the line of an array'], ['far field', 'where the field falls with 1/r']],
+  ask: [['D = 20 and the efficiency is 90%. What is the gain?', '18.'], ['At 1 km a receiver gets 8 nW. What does it get at 2 km?', '2 nW.'], ['Why has a monopole twice the directivity of a dipole?', 'It radiates only into the upper half.']],
+},
 };
