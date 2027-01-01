@@ -501,4 +501,221 @@ for name, d in (("two ways", 2.5), ("one way", 5)):
   words: [['consolidation', 'clay becomes thinner because water leaves it'], ['compression index C_c', 'how much e falls when the stress grows ten times'], ['preconsolidation pressure', 'the largest effective stress of the past'], ['OCR', 'σ_c′ divided by σ₀′'], ['drainage path d', 'the longest way of the water'], ['time factor T_v', 'c_v t/d²'], ['degree of consolidation U', 'part of the final settlement that is done']],
   ask: [['A clay layer of 6 m lies between two layers of sand. What is d?', '3 m.'], ['The final settlement is 150 mm, and U = 60%. How far has it sunk?', '90 mm.'], ['A sample 2 cm thick needs 5 minutes. How long does one of 4 cm need, with the same drainage?', 'Four times as long, 20 minutes.']],
 },
+shearstrength: {
+  parts: [
+    { h: 'Soil fails by sliding', p: ['Pour dry sand on the floor. It makes a hill, and its sides never become steeper than a certain angle. Then grains slide down. A slope, a wall and a foundation fail in the same way: one part of the soil slides along another. So we ask how large the shear stress on a plane may become. This limit is the shear strength τ_f.'] },
+    { h: 'Friction and cohesion', p: ['Two things hold the soil on the plane. The first is friction. It grows with the stress σ that presses the two sides together, like a book on a table. The second is cohesion c, which acts without any pressure. Coulomb put both together: τ_f = c + σ tan φ. φ is the friction angle.', 'Only grains rub on each other, not water. So the law is right with the effective stress σ′ = σ - u, and with the values c′ and φ′. Clean sand has c = 0. Example: c′ = 15 kN/m², φ′ = 25°, σ′ = 80 kN/m²: τ_f = 15 + 80 × 0.466 = 52 kN/m².'] },
+    { h: 'On which plane does it break?', p: ['In the ground the stress is different in each direction. σ₁ is the largest and σ₃ the smallest. All planes together form the circle of Mohr. The soil fails when the circle grows so large that it touches the line of Coulomb.', 'The triangle in the picture gives sin φ = radius/(distance of the centre + c cot φ). Sort this, and σ₁ = σ₃N + 2c√N, with N = tan²(45° + φ/2). The angle at the centre is 90° + φ, and angles in the circle are twice as large as in the soil. So the soil slides on a plane at 45° + φ/2 to the plane of σ₁.'], pic: r`   shear stress
+    |
+    |                               ......
+    |                          .....
+    |                    ......ooo
+    |              ......         ooo
+    |         .....  o               o
+    |   ......      o                 o
+    |...           o                   o
+    +--------------o---------+---------o-------> σ
+                   σ₃     centre       σ₁
+   dots: c + σ tan φ,  o: the circle` },
+    { h: 'The triaxial test', p: ['A cylinder of soil stands in water. The water presses on it from all sides with σ₃. Then a rod presses on its top until it breaks. The extra stress of the rod is the deviator stress, so σ₁ = σ₃ + deviator.', 'Two tests give two equations. Example: σ₃ = 50 gives σ₁ = 210, and σ₃ = 150 gives σ₁ = 510 kN/m². Subtract: 300 = 100N, so N = 3 and φ = 30°. Then 210 = 150 + 2c√3, so c = 17 kN/m².'] },
+    { h: 'Does the water have time to leave?', p: ['If the cylinder is loaded slowly, water can leave, and no extra pore pressure appears. This is the drained test CD. In the test CU the sample first consolidates, and then it is loaded fast while u is measured. In the test UU the water can never leave.', 'In a saturated UU test more side pressure only raises u, and σ′ stays the same. So all circles have the same size, and φ_u = 0. The strength is one number, c_u. If the cylinder stands in the air, σ₃ = 0, and it breaks at q_u. The radius of the circle is half of it, so c_u = q_u/2.', 'Use the undrained strength for a fast load on clay. Use c′ and φ′ for sand and for the long time.'] },
+    { h: 'A test with measured pore pressure', p: ['CU test on a clay with c′ = 0: σ₃ = 200, deviator 150, pore pressure 80 kN/m². Take u away from both stresses. The circle only moves to the left and keeps its size.'], code: r`from math import asin, degrees
+s3, dev, u = 200, 150, 80
+a3, a1 = s3 - u, s3 + dev - u
+phi = degrees(asin((a1 - a3) / (a1 + a3)))
+print("effective", a3, a1)
+print("phi", round(phi, 1), "degrees")
+print("plane at", round(45 + phi / 2, 1), "degrees")`, lang: 'py', out: 'effective 120 270\nphi 22.6 degrees\nplane at 56.3 degrees\n' },
+    { h: 'Dense sand, loose sand, earthquakes', p: ['In dense sand the grains lock into each other. To slide, they must climb over each other. So the volume grows, and the strength has a peak. Loose sand falls closer together while it slides.', 'If loose, fine sand is full of water and an earthquake shakes it, it wants to become denser, but the water cannot leave so fast. u grows until σ′ = 0. Then the strength is gone, and houses sink into the ground. This is liquefaction.'] },
+  ],
+  words: [['shear strength τ_f', 'the largest shear stress on a plane'], ['cohesion c', 'strength without pressure on the plane'], ['friction angle φ', 'tan φ is the friction coefficient of the soil'], ['deviator stress', 'σ₁ - σ₃'], ['undrained', 'the water has no time to leave'], ['c_u', 'undrained strength of clay, q_u/2'], ['liquefaction', 'loose wet sand loses all strength when it is shaken']],
+  ask: [['Sand has φ = 30°, so N = 3, and σ₃ = 60 kN/m². What is σ₁ at failure?', '180 kN/m².'], ['A clay cylinder breaks at q_u = 110 kN/m². What is c_u?', '55 kN/m².'], ['A bank is put on soft clay in one week. Drained or undrained?', 'Undrained. The water has no time to leave.']],
+},
+soilstress: {
+  parts: [
+    { h: 'The load spreads', p: ['A column presses on the ground. Directly below it the stress is large. Deeper down more and more soil helps to carry, so each m² gets less. For the settlement of a soft layer 5 m below, we must know how much of the load arrives there. This lesson finds the extra stress σ_z. The weight of the soil itself comes on top of it.'] },
+    { h: 'The quick rule: 2 to 1', p: ['Assume that the load spreads to each side by 1 m for 2 m of depth. At the depth z a footing with the sides B and L has grown by z/2 on each of its four sides. So the area is (B + z)(L + z), and σ_z = Q/((B + z)(L + z)). The total force stays the same.', 'Example: 720 kN on 1.5 m × 1.5 m. Directly below the footing 320 kN/m². 1.5 m deeper 720/9 = 80 kN/m². This is a mean value. The rule is simple, and for a first check it is good enough.'], pic: r`             | Q
+             v
+         +-------+
+   ------|   B   |------
+        /         \
+       /           \      z
+      /             \
+     /    B + z      \
+    v v v v v v v v v v` },
+    { h: 'Boussinesq', p: ['In 1885 Boussinesq solved the exact problem: one point load Q on an elastic ground that is the same everywhere and has no end. At the depth z and the sideways distance r: σ_z = (3Q/(2πz²)) × 1/(1 + (r/z)²)^(5/2).', 'Directly below the load r = 0, and 3/(2π) = 0.4775. So σ_z = 0.4775Q/z². Twice the depth means a quarter of the stress. The stiffness E does not appear in the formula.'] },
+    { h: 'Loads add up', p: ['The ground is treated as elastic, so the stresses of several loads are added. This is superposition. Example: two columns with 800 kN each stand 3 m apart. What is σ_z 3 m below the first one? The program adds both. The neighbour brings less than a fifth of the other, because r = z.'], code: r`from math import pi
+def point(Q, z, r):
+    return 3*Q / (2*pi*z*z) / (1 + (r/z)**2)**2.5
+own = point(800, 3, 0)
+other = point(800, 3, 3)
+print("own column  ", round(own, 1))
+print("neighbour   ", round(other, 1))
+print("together    ", round(own + other, 1), "kN/m2")`, lang: 'py', out: 'own column   42.4\nneighbour    7.5\ntogether     49.9 kN/m2\n' },
+    { h: 'Round tanks and walls', p: ['A real footing is not a point. Cut it into small pieces and add them with an integral. For a round area with the radius R and the pressure q, below its middle: σ_z = q[1 - 1/(1 + (R/z)²)^(3/2)]. A tank with R = 2 m and q = 120 kN/m² gives at z = 2 m: 120 × (1 - 1/2.83) = 77.6 kN/m².', 'A long wall is a line load q in kN/m. Below it σ_z = 2q/(πz). It falls only with 1/z, not with 1/z², because the load can spread to two sides only.'] },
+    { h: 'Any shape', p: ['Newmark drew rings and rays so that each field brings the same stress to the point below the centre. You draw the plan of the building on the chart, with its scale chosen so that the depth z fits. The point that you ask for lies on the centre. Then count the covered fields N: σ_z = I × N × q, with I often 0.005.', 'For rectangles there are tables for the point below a corner. For the middle of a rectangle cut it into four equal parts that meet there, and take four times the corner value of one part.'] },
+    { h: 'How deep must we look?', p: ['The zone in which σ_z is more than 10% of q is called the pressure bulb. Under a square footing it reaches about 2B down, under a long strip about 6B. So a wide building feels soft layers that a small footing never feels. So the bore holes must be deeper for a wide building.'] },
+  ],
+  words: [['σ_z', 'extra vertical stress from the load'], ['2:1 rule', 'the load spreads 1 to the side for 2 down'], ['Boussinesq', 'exact stress under a point load on elastic ground'], ['superposition', 'stresses of several loads are added'], ['Newmark chart', 'count covered fields to find σ_z'], ['pressure bulb', 'the zone that still feels 10% of the load']],
+  ask: [['A point load gives 90 kN/m² at 1 m directly below. What does it give at 3 m?', '90/9 = 10 kN/m².'], ['600 kN stand on 2 m × 2 m. What is σ_z at 3 m with the 2:1 rule?', '600/25 = 24 kN/m².'], ['A plan covers 50 fields, I = 0.005, q = 100 kN/m². What is σ_z?', '25 kN/m².']],
+},
+earthpressure: {
+  parts: [
+    { h: 'Why a wall falls', p: ['Earth behind a wall pushes sideways, because its grains want to slide down. The push grows with the depth, as in water, but it is weaker, because friction holds the grains. An engineer needs the whole force and the height at which it acts. With them he can test whether the wall tips over or slides away.'] },
+    { h: 'Three cases', p: ['The sideways pressure is K times the vertical stress γz. K depends on what the wall does. If it does not move at all, the earth is at rest, and K₀ = 1 - sin φ. If it gives way a little, the soil follows and its friction starts to hold. The push falls to its smallest value, the active pressure. If the wall is pressed into the earth, the soil resists until it breaks. This is the largest value, the passive pressure.'] },
+    { h: 'The numbers K', p: ['In the active case the vertical stress is σ₁ and the sideways stress is σ₃. Soil that fails has σ₁ = Nσ₃ with N = (1 + sin φ)/(1 - sin φ). So K_a = 1/N = (1 - sin φ)/(1 + sin φ). In the passive case the two change their places, and K_p = N = 1/K_a. This is the theory of Rankine, for a smooth, upright wall.', 'For φ = 30°: K_a = 1/3, K₀ = 0.5, K_p = 3. So the passive pressure is nine times the active one.'] },
+    { h: 'The force on the wall', p: ['The pressure p = K_aγz grows along a straight line. Its picture is a triangle with the base K_aγH. The force for each metre of the wall is the area, P = ½K_aγH², and it acts at the centroid, H/3 above the bottom.', 'A load q on the ground behind the wall adds K_aq at every depth. This is a rectangle with the force K_aqH at H/2. Example: H = 6 m, γ = 18 kN/m³, φ = 30°, q = 12 kN/m². 108 kN at 2 m and 24 kN at 3 m. Together 132 kN at (216 + 72)/132 = 2.18 m.'], pic: r`      q = 12 kN/m2
+      v v v v v v
+   |#|----------------
+   |#|->|      |\
+   |#|->|      | \
+   |#|->|   +  |  \
+   |#|->|      |   \     H = 6 m
+   |#|->|      |    \
+   |#|->|      |     \
+   -----+------+------+
+         4      36  kN/m2` },
+    { h: 'Water is worse than earth', p: ['If water stands behind the wall, the soil is lighter, and we use γ′. But the water itself pushes with its full pressure γ_w z. It has no friction, so its K is 1. The program compares a wall of 4 m, dry and full of water. So walls have drain holes.'], code: r`H, Ka, gw = 4, 1/3, 10
+dry = 0.5 * Ka * 18 * H**2
+soil = 0.5 * Ka * (20 - gw) * H**2
+water = 0.5 * gw * H**2
+print("dry", round(dry, 1), "kN")
+print("wet", round(soil, 1), "+", round(water, 1), "=", round(soil + water, 1), "kN")`, lang: 'py', out: 'dry 48.0 kN\nwet 26.7 + 80.0 = 106.7 kN\n' },
+    { h: 'Clay can stand alone for a while', p: ['Cohesion helps the soil to hold itself: p_a = K_aγz - 2c√K_a. Near the top this is negative. Soil and wall cannot pull each other for long, so a crack opens, down to z_c = 2c/(γ√K_a).', 'Below it the soil pushes. Down to twice this depth the pull above and the push below are equal. So a vertical cut can stand without a wall up to 2z_c. Example: c = 15 kN/m², γ = 18 kN/m³, φ = 0: z_c = 1.67 m, and the cut may be 3.3 m deep. When rain fills the crack, this is no longer safe.'] },
+    { h: 'Testing the wall', p: ['The wall of 6 m without the load q gets 108 kN at 2 m. It weighs 300 kN for each metre, and its weight acts 1.8 m from the front edge, the toe. Turning over: 300 × 1.8 = 540 against 108 × 2 = 216. The safety is 2.5, which is good.', 'Sliding: with the friction 0.5 the ground holds 150 kN against 108 kN. This is only 1.39, below the wanted 1.5. So this wall needs to be heavier or must go deeper into the ground. All checks must be passed, not only one.'] },
+  ],
+  words: [['active pressure', 'the smallest push, when the wall gives way'], ['passive pressure', 'the largest resistance, when the wall is pushed in'], ['pressure at rest', 'when the wall does not move'], ['K_a', '(1 - sin φ)/(1 + sin φ)'], ['surcharge q', 'a load on the ground behind the wall'], ['tension crack', 'crack at the top of clay, 2c/(γ√K_a) deep'], ['toe', 'the front lower edge of a wall']],
+  ask: [['K_a = 1/3, γ = 18 kN/m³, H = 4 m. What is the active force for each metre?', '½ × 1/3 × 18 × 16 = 48 kN.'], ['At which height does the force of a surcharge act?', 'At half of the height of the wall.'], ['K_a = 0.25. What is K_p?', '4.']],
+},
+slopes: {
+  parts: [
+    { h: 'What holds a hill?', p: ['Each piece of soil in a slope is pulled down by its weight. The strength of the soil along the sliding plane holds it. The safety factor is F = what holds/what drives. If F falls to 1, the slope comes down. Nothing needs to change on the surface. Often it is enough that rain raises the water pressure.'] },
+    { h: 'A long slope of dry sand', p: ['Look at a block with the weight W on a plane with the angle β. Along the slope W sin β pulls, and W cos β presses on the plane. Friction holds with W cos β tan φ. So F = tan φ/tan β. W is gone, so the height of the slope and the thickness of the layer do not count.', 'Example: φ = 34° and β = 25°: F = 0.675/0.466 = 1.45.'], pic: r`                          _.-'
+                     .-[W]
+                 _.-'   |
+             _.-'       |  weight
+         _.-'           v
+     _.-'  ) β
+   -'-------------------------
+   pulls W sin β,  holds W cos β tan φ` },
+    { h: 'The same slope after rain', p: ['Now water flows along the slope, up to its surface. The saturated soil pulls with γ_sat. But the water carries a part of the pressure on the plane, so friction gets only γ′. So F = (γ′/γ_sat) × tan φ/tan β. γ′ is about half of γ_sat.', 'With 10 and 20 kN/m³ our slope falls from 1.45 to 0.72. It slides. So water must be led away from hill roads by drains.', 'If a slope lies completely under still water, both sides have γ′, and F is the same as for dry sand.'] },
+    { h: 'A little cohesion', p: ['With cohesion F = (c + γz cos²β tan φ)/(γz sin β cos β) for a plane at the depth z. Near the surface c is large compared with the weight, so a thin layer stands well. Deeper down the weight wins. The program takes c = 10 kN/m², γ = 19 kN/m³, φ = 25°, β = 30°. In this soil a layer of more than 6.3 m slides, although β is larger than φ and dry sand could not stand at all.'], code: r`from math import radians, sin, cos, tan
+c, g, phi, b = 10, 19, radians(25), radians(30)
+for z in (1, 3, 6.32, 10):
+    hold = c + g * z * cos(b)**2 * tan(phi)
+    pull = g * z * sin(b) * cos(b)
+    print(z, "m: F =", round(hold / pull, 2))`, lang: 'py', out: '1 m: F = 2.02\n3 m: F = 1.21\n6.32 m: F = 1.0\n10 m: F = 0.93\n' },
+    { h: 'Clay slides on a circle', p: ['In clay the sliding plane is curved, nearly a part of a circle. Take moments about its centre. The weight W of the sliding part has the arm x. The cohesion c acts along the arc L with the arm R. So for φ = 0: F = cLR/(Wx).', 'Example: c = 35 kN/m², L = 22 m, R = 15 m, W = 1300 kN/m, x = 7 m. F = 11,550/9100 = 1.27. We must try many circles, because the smallest F is the true one. If there is friction too, the sliding part is cut into upright slices, and their forces are added.'] },
+    { h: 'Taylor’s number', p: ['Taylor calculated many slopes and put the results into a table. His stability number is S_n = c/(FγH), and it depends only on φ and the angle of the slope. So we do not need to try circles. Example: S_n = 0.1, c = 24 kN/m², γ = 20 kN/m³, and F shall be 1.5. H = 24/(1.5 × 20 × 0.1) = 8 m.'] },
+    { h: 'Sheet piles and dams', p: ['If there is no room for a slope, steel sheets are driven into the ground. Behind them acts the active pressure, and in front of their foot the passive one. A high sheet wall gets an anchor near its top. All sideways forces must balance, so anchor = active - passive. Example: 180 - 110 = 70 kN for each metre. With anchors every 3 m each one holds 210 kN.', 'An earth dam has its own danger. If the lake is emptied quickly, the water inside the soil is still there, but the water outside no longer presses on the slope. So then the side of the lake may slide.'] },
+  ],
+  words: [['safety factor F', 'holding divided by driving'], ['long slope', 'a slope that slides on a plane parallel to its surface'], ['seepage', 'water that flows through the soil'], ['slip circle', 'the curved plane on which clay slides'], ['stability number S_n', 'c/(FγH), from a table'], ['sheet pile', 'steel sheet driven into the ground as a wall'], ['quick lowering', 'emptying a lake faster than the soil can drain']],
+  ask: [['tan φ = 0.7 and tan β = 0.5, dry sand. What is F?', '1.4.'], ['A dry sand slope of 5 m is safe. Is one of 50 m with the same angle safe too?', 'Yes, its height does not count.'], ['Why does a slope slide after heavy rain?', 'The pore pressure lowers the friction, and the wet soil is heavier.']],
+},
+shallowfound: {
+  parts: [
+    { h: 'How much can the ground carry?', p: ['Put your heel on soft ground. It sinks, and beside it the ground comes up. The soil has slid away to the side along a curved plane. A house on weak soil can fail in the same way. The pressure at which this happens is the ultimate bearing capacity q_u. From it we find how wide a footing must be.'], pic: r`                 | load
+                 v
+   ___        +-----+        ___
+      ''--..__|#####|__..--''      ground lifts
+       \       \   /       /
+        \       \ /       /
+         '-._    v    _.-'
+             '-.___.-'      sliding plane` },
+    { h: 'Terzaghi’s three parts', p: ['Three things work against the sliding. The cohesion along the plane gives cN_c. The soil beside the footing, down to its depth D, presses on the sliding part with γD, which gives γDN_q. The weight of the sliding soil itself gives ½γBN_γ, with the width B. So for a long strip q_u = cN_c + γDN_q + ½γBN_γ.', 'The numbers N_c, N_q and N_γ depend only on φ and grow quickly with it. For a square footing the formula is 1.3cN_c + γDN_q + 0.4γBN_γ.'] },
+    { h: 'Gross, net and safe', p: ['Before the footing was built, the soil at the depth D already carried γD. This part is not new. So the net capacity is q_nu = q_u - γD. Only the net part is uncertain, so only it is divided by the safety factor, usually 3. Then γD is added again: q_safe = q_nu/F + γD.'] },
+    { h: 'A full example, and water', p: ['A strip has B = 2 m, D = 1.5 m, c = 10 kN/m², γ = 18 kN/m³ and φ = 30°. Terzaghi’s numbers are N_c = 37.2, N_q = 22.5, N_γ = 19.7. In the second line the ground water has risen to the bottom of the footing. Then the soil below is lighter, and the last part uses γ′ = 9. If the water rises up to the surface, the middle part also uses γ′. Water deeper than B below the footing changes nothing.'], code: r`def strip(below):            # unit weight below the footing
+    qu = 10 * 37.2 + 18 * 1.5 * 22.5 + 0.5 * below * 2 * 19.7
+    net = qu - 18 * 1.5
+    return round(qu), round(net / 3 + 18 * 1.5)
+print("qu, safe:", *strip(18))
+print("with water:", *strip(9))`, lang: 'py', out: 'qu, safe: 1334 463\nwith water: 1157 404\n' },
+    { h: 'Clay under a fast load', p: ['The water in clay has no time to leave, so φ = 0. Then N_c = 5.7, N_q = 1 and N_γ = 0, and q_u = 5.7c + γD for a strip. B does not appear. So a wider footing on clay carries more load, but not more pressure. On sand it also carries more pressure.', 'Skempton found that deeper footings in clay carry more: N_c = 5(1 + 0.2D/B)(1 + 0.2B/L), with D/B not above 2.5. A square footing with D = B has N_c = 7.2.'] },
+    { h: 'A load that is not in the middle', p: ['If the load stands e away from the middle, one edge is pressed more. Meyerhof’s rule is simple: use only the part of the footing that has the load in its middle. Its width is B′ = B - 2e. Example: B = 2.5 m, L = 3 m, e = 0.25 m. B′ = 2 m, so the footing counts as 2 m × 3 m.'] },
+    { h: 'Dense and loose soil', p: ['Dense sand and stiff clay fail suddenly, and the ground lifts on the side. This is general shear failure. Loose soil first becomes denser under the footing and sinks a lot, and no clear plane forms. This is local failure. For it we use only ⅔ of c and ⅔ of tan φ.'] },
+  ],
+  words: [['ultimate bearing capacity q_u', 'pressure at which the soil slides away'], ['net capacity q_nu', 'q_u - γD'], ['safe capacity', 'net capacity/F + γD'], ['N_c, N_q, N_γ', 'numbers that depend on φ'], ['strip footing', 'a long footing under a wall'], ['effective width B′', 'B - 2e for a load off the middle'], ['local failure', 'loose soil sinks a lot before it slides']],
+  ask: [['A strip on the surface of clay with c = 30 kN/m². What is q_u after Terzaghi?', '5.7 × 30 = 171 kN/m².'], ['q_nu = 360, γD = 20 kN/m², F = 3. What is the safe pressure?', '120 + 20 = 140 kN/m².'], ['Why is N_γ not important in clay under a fast load?', 'φ = 0, so N_γ = 0.']],
+},
+settlement: {
+  parts: [
+    { h: 'Strong enough, but too low', p: ['A footing can be far from sliding away and still sink too much. Then doors jam, and walls crack. If the whole house sinks evenly by 30 mm, little happens. If one column sinks by 30 mm and the next one not at all, the walls between them are bent and crack. So we look at the largest settlement and at the difference between the columns.'] },
+    { h: 'Three parts', p: ['The settlement has three parts: S = S_i + S_c + S_s. S_i comes at once, because the soil changes its shape like rubber. S_c is the consolidation, which needs time, because water must leave the clay. S_s is a slow creeping that follows. In sand nearly all comes at once. In clay S_c is mostly the largest part.', 'For the first part S_i = qB(1 - ν²)I/E. q is the pressure, B the width, and I a number for the shape and the stiffness of the footing. ν tells how much a body becomes wider when it is pressed. For saturated clay under a fast load ν = 0.5. Example: q = 120 kN/m², B = 2.5 m, E = 20,000 kN/m², I = 0.8: 120 × 2.5 × 0.75 × 0.8/20,000 = 9 mm.'] },
+    { h: 'The plate load test', p: ['We can also ask the soil itself. In the pit of the later footing a steel plate of 300 to 750 mm is loaded step by step, and its settlement is measured. Then we calculate from the small plate to the large footing, at the same pressure.'], pic: r`          load
+           ||
+           vv
+   ----+   ||   +----       +---- footing B_f ----+
+       |  ====  |           |#####################|
+       +--------+           |                     |
+         (    )             (                     )
+          '--'               \                   /
+      feels little            '-.             .-'
+      soil                       '-._______.-'
+                                feels much soil` },
+    { h: 'From the plate to the footing in clay', p: ['The stressed zone under a footing is about 2B deep. If B is 5 times larger, the zone is 5 times deeper. We assume that the clay is equally stiff everywhere. So the settlement is also 5 times larger: S_f/S_p = B_f/B_p.'] },
+    { h: 'From the plate to the footing in sand', p: ['Sand becomes stiffer with the depth, because the weight above presses its grains together. The large footing reaches this stiffer sand. So it sinks more than the plate, but not in proportion. Terzaghi and Peck found from tests S_f/S_p = [B_f(B_p + 0.3)/(B_p(B_f + 0.3))]², with the widths in metres.', 'For very wide footings this goes to [(B_p + 0.3)/B_p]². With a plate of 0.3 m it is 4. So by this formula no footing on sand sinks more than 4 times as much as this plate.'], code: r`def sand(Bf, Bp=0.3):
+    return (Bf * (Bp + 0.3) / (Bp * (Bf + 0.3)))**2
+for B in (1, 2, 4, 20):
+    print(B, "m: clay", round(8 * B / 0.3, 1), "mm, sand", round(8 * sand(B), 1), "mm")`, lang: 'py', out: '1 m: clay 26.7 mm, sand 18.9 mm\n2 m: clay 53.3 mm, sand 24.2 mm\n4 m: clay 106.7 mm, sand 27.7 mm\n20 m: clay 533.3 mm, sand 31.1 mm\n' },
+    { h: 'What the plate cannot see', p: ['In the program the plate sank 8 mm. But the plate only feels the soil about 2 × 0.3 = 0.6 m deep. If soft clay lies 3 m below, the plate does not notice it, and the building will. So a plate test never replaces a bore hole. And it is short, so it does not show the slow consolidation of clay.', 'The bearing capacity also changes with the size. On clay it is the same as for the plate. For sand on the surface it grows with B_f/B_p.'] },
+    { h: 'Limits and help', p: ['Indian practice allows about 50 mm for a footing on sand and 75 mm on clay. Two columns 6 m apart may differ by about 6000/300 = 20 mm. The pressure that we finally allow is the smaller one of two: safe against sliding, and small enough for the settlement.', 'If the ground is soft and uneven, one thick plate under the whole house, a raft, bridges the weak places. Long buildings are cut by joints, or the soil is loaded with earth before the work starts.'] },
+  ],
+  words: [['immediate settlement', 'comes at once with the load'], ['differential settlement', 'difference between two points'], ['angular distortion', 'this difference divided by the distance'], ['plate load test', 'loading a small steel plate on the soil'], ['allowable pressure', 'safe against sliding and against too much settlement'], ['raft', 'one foundation plate under the whole house']],
+  ask: [['Clay: a 0.3 m plate sinks 5 mm. How far does a 1.8 m footing sink at the same pressure?', '30 mm.'], ['Two columns stand 5 m apart. One sinks 10 mm more. What is the angular distortion?', '10/5000 = 1/500.'], ['How deep does a plate of 0.6 m feel the soil?', 'About 1.2 m.']],
+},
+piles: {
+  parts: [
+    { h: 'When the upper soil is too weak', p: ['A bridge stands in a river with 10 m of soft mud. No footing can rest on the mud. So long piles of concrete or steel go through it. A pile carries in two ways: with its tip, which stands on the soil below, and along its side, where the soil holds it by friction. If the tip stands on rock, we speak of an end bearing pile. If the side carries most of the load, it is a friction pile.'] },
+    { h: 'One pile in clay', p: ['The load at failure is Q_u = q_b A_b + f_s A_s. A_b = πd²/4 is the area of the tip, and A_s = πdL the area of the side.', 'For a deep footing in clay N_c grows only up to 9, so the tip carries 9c_u. Along the side the clay sticks with αc_u. α is about 1 for soft clay. It is only 0.3 to 0.5 for stiff clay, because a gap forms while the pile goes in.', 'Example: d = 0.5 m, L = 12 m, c_u = 60 kN/m² along the side with α = 0.5, and 100 kN/m² at the tip. Side: 30 × 18.85 = 565 kN. Tip: 900 × 0.196 = 177 kN. Together 742 kN, and with a safety of 2.5 the pile may carry 297 kN.'], pic: r`        | Q
+        v
+      +---+
+     ^|   |^     side: α c_u
+     ^|   |^     on π d L
+     ^|   |^
+     ^|   |^
+      +---+
+       ^^^       tip: 9 c_u on π d²/4` },
+    { h: 'Piles in sand', p: ['In sand the side holds by friction. The sand presses on the pile with Kσ_v′, so f_s = Kσ_v′ tan δ. δ is the friction angle between pile and sand. The tip carries σ_v′N_q. Both grow with the depth, but tests show that they stop growing at about 15 to 20 diameters. So calculate with a constant value below this depth.'] },
+    { h: 'A group of piles', p: ['Several piles stand under one thick plate. If they stand close together, the clay between them moves down with them. Then the group acts like one large block with the outline of the group. Its side is outline × L × c_u, and its tip is 9c_u × area.', 'The group carries the smaller one of two values: n single piles, or the block. The efficiency is the group load divided by n single piles. The program takes 3 × 3 piles with d = 0.5 m and L = 12 m in soft clay, c_u = 30 kN/m² and α = 1.'], code: r`from math import pi
+d, L, c, n = 0.5, 12, 30, 9
+single = 9 * c * pi * d*d / 4 + c * pi * d * L
+for s in (0.75, 1.0, 1.5):
+    b = 2 * s + d                  # side of the block
+    block = c * 4 * b * L + 9 * c * b*b
+    group = min(n * single, block)
+    print(s, "m:", round(group), "kN, efficiency", round(group / (n * single), 2))`, lang: 'py', out: '0.75 m: 3960 kN, efficiency 0.71\n1.0 m: 5288 kN, efficiency 0.95\n1.5 m: 5567 kN, efficiency 1.0\n' },
+    { h: 'When friction pulls down', p: ['New earth is filled around a pile, or ground water is pumped away. Then the upper soil sinks for years, more than the pile. It rubs on the pile and pulls it down. This is negative skin friction. It is not a help but an extra load: αc_u times the side area in the sinking layer. Example: 3 m of sinking clay with αc_u = 20 kN/m² and d = 0.5 m bring 20 × π × 0.5 × 3 = 94 kN.'] },
+    { h: 'What the hammer tells', p: ['A hammer with the weight W falls by H on the pile, and the pile goes down by S. In hard ground S is small, so the pile carries much. Work of the hammer = load × way, with a part C for losses and a safety of 6: Q = WH/(6(S + C)). C is 2.5 cm for a drop hammer. Example: 25 kN fall 120 cm, S = 0.8 cm: 3000/(6 × 3.3) = 152 kN.', 'The result is only rough, above all in clay. The best way is a load test on a real pile.'] },
+    { h: 'Special piles', p: ['Driven piles press the soil aside. In loose sand they make it denser, so a group can carry more than n single piles. Bored piles are made in a hole, without shaking the houses nearby. In black cotton soil, which swells and shrinks, under-reamed piles have a wide bulb at their foot that holds them in the quiet soil below.'] },
+  ],
+  words: [['end bearing pile', 'carries mostly with its tip'], ['friction pile', 'carries mostly along its side'], ['α', 'the part of c_u that sticks to the pile'], ['block failure', 'the group sinks as one large pile'], ['group efficiency', 'group load divided by n single piles'], ['negative skin friction', 'sinking soil pulls the pile down'], ['under-reamed pile', 'bored pile with a wide foot']],
+  ask: [['c_u at the tip is 80 kN/m², the tip has 0.2 m². What does the tip carry?', '9 × 80 × 0.2 = 144 kN.'], ['6 piles carry 300 kN each, the block 1500 kN. What does the group carry?', '1500 kN.'], ['Why can negative friction be dangerous?', 'It is an extra load, and the help of the friction in this layer is lost.']],
+},
+siteinvest: {
+  parts: [
+    { h: 'Look before you build', p: ['All other parts of a building are made by people who know their strength. The ground is not. Under one corner there may be rock, and under the next an old river bed with mud. So holes are drilled before the plan is finished, and samples go to a laboratory.', 'How deep? Until the extra stress from the building is small. This is about 1.5 to 2 times its width.'] },
+    { h: 'A good sample', p: ['To measure the strength of clay we need a piece that is not disturbed. A steel tube is pressed into the soil. Its wall pushes some soil away, and this disturbs the sample. The area ratio compares the ring of the wall with the sample: A_r = (D₂² - D₁²)/D₁², with the outer diameter D₂ and the inner diameter D₁. For clay it should be below about 10%. So the tube must have a thin wall.'] },
+    { h: 'The standard penetration test', p: ['Sand falls out of a tube, so it is tested in the hole. A hammer of 63.5 kg falls 750 mm on a rod with a thick tube at its end. We count the blows for three steps of 150 mm. The first step goes through soil that the drilling has disturbed. So it does not count. N is the number of blows for the last 300 mm.', 'Example: 8, 10 and 12 blows give N = 22. The thick tube has D₂ = 50.8 mm and D₁ = 35 mm, so A_r is 111%. Its sample shows the kind of soil, but not its strength.'], pic: r`      [####]  63.5 kg
+        ||    falls 750 mm
+     ===++===
+   -----||-----  ground
+       |||
+       |||  hole
+       |||
+       +|+
+        |   150 mm   8 blows, not counted
+        |   150 mm  10 blows  \
+        |   150 mm  12 blows  /  N = 22` },
+    { h: 'Two corrections', p: ['Deep sand is pressed together by the weight above. So it gives a higher N than the same sand near the surface. The first correction is N′ = C_N × N with C_N = 0.77 log₁₀(2000/σ′), σ′ in kN/m².', 'Fine sand under water cannot drain so fast. If it is dense, each blow causes suction in the pores, and N becomes too high. So if N′ is above 15: N″ = 15 + ½(N′ - 15). Keep this order.'], code: r`from math import log10
+N, s = 22, 150
+N1 = 0.77 * log10(2000 / s) * N
+N2 = 15 + (N1 - 15) / 2 if N1 > 15 else N1
+print("weight correction", round(N1, 1))
+print("water correction ", round(N2, 1))`, lang: 'py', out: 'weight correction 19.1\nwater correction  17.0\n' },
+    { h: 'Rock, cone and sound waves', p: ['From rock a round core is drilled. RQD is the total length of all pieces longer than 100 mm, divided by the length drilled. Short pieces show cracks. Example: in 1.5 m there are 1.2 m of long pieces: RQD = 80%.', 'In the cone test CPT a steel cone is pressed slowly into the ground, and its resistance is measured all the time. It shows thin layers that other tests miss, but it gives no sample. In very soft clay a cross of four blades, the vane, is turned to find c_u.', 'Sound waves run faster in rock than in soil. At a large distance the wave that took the way through the rock arrives first. From this distance D the depth follows: (D/2)√((V₂ - V₁)/(V₂ + V₁)).'] },
+    { h: 'Making the ground better', p: ['Loose sand is shaken until it is dense. Soft clay is loaded with a hill of earth before the house is built, so that it sinks now and not later. Vertical drains let its water out faster, because the way becomes short. They hardly change the final settlement.', 'Lime or cement makes clay stronger. Columns of stones carry a part of the load. Cement milk, pressed into gaps, makes the soil tight, which is called grouting. And sometimes it is cheapest to dig the bad soil out.'] },
+  ],
+  words: [['bore hole', 'a drilled hole that shows the layers'], ['undisturbed sample', 'soil that is taken out without a change'], ['area ratio A_r', 'ring of the tube wall divided by the sample'], ['SPT', 'test that counts hammer blows, gives N'], ['CPT', 'a cone is pressed into the ground'], ['RQD', 'share of core pieces longer than 100 mm'], ['grouting', 'pressing cement into the gaps of the soil']],
+  ask: [['SPT: 4, 7 and 9 blows. What is N?', '16.'], ['N′ = 27 in fine sand under water. What is N″?', '15 + 6 = 21.'], ['Which method would you choose for loose sand, and which for soft clay?', 'Shaking for the sand, a load of earth with drains for the clay.']],
+},
 };
