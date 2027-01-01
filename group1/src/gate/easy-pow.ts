@@ -140,4 +140,158 @@ for step in range(1, 7):
   words: [['slack bus', 'fixed voltage, supplies the losses'], ['PQ bus', 'a load, P and Q are known'], ['PV bus', 'a generator, P and |V| are known'], ['flat start', 'the first guess: 1 per unit and 0° everywhere'], ['Jacobian', 'the matrix of derivatives in Newton’s method'], ['DC load flow', 'a linear short cut with only P and δ']],
   ask: [['A bus has only a load. Which two values are wanted?', '|V| and δ.'], ['A grid has 9 buses, 2 of them PV and 1 slack. How large is J?', '16 - 2 = 14 rows.'], ['DC load flow: δ₁ = 0.05, δ₂ = 0 and X = 0.1. What is P₁₂?', '0.5 per unit.']],
 },
+dispatch: {
+  parts: [
+    { h: 'Who should make the next megawatt?', p: ['Several stations can supply a city. Each has its own fuel and its own efficiency. The load is given. How should it be divided so that the whole fuel cost is as small as possible? The answer is surprisingly simple, and it does not ask which station is cheaper on average.'] },
+    { h: 'Cost and incremental cost', p: ['The fuel cost per hour of a station is often written as C = a + bP + cP², with the power P in MW. The constant a must be paid even at P = 0.', 'For the decision only the change counts: what does the next MW cost? This is the derivative dC/dP = b + 2cP, the incremental cost, in rupees per MWh. It rises with P, because a station becomes less efficient near its limit.'] },
+    { h: 'The rule of equal incremental cost', p: ['Assume that the next MW costs 28 at station 1 and 31 at station 2. Then let station 1 make 1 MW more and station 2 make 1 MW less. This saves about 3. It can be repeated until both incremental costs are equal. Then no shift helps any more.', 'So at the optimum dC₁/dP₁ = dC₂/dP₂ = λ, and P₁ + P₂ = load. λ is the cost of one more MWh in the whole system.'], pic: r`   dC/dP
+      |        1  /        . 2
+      |         /      .
+    λ |-------/----.--------- same height
+      |     / |.   |
+      |   / . |    |
+      +-------+----+---------- P
+             P1    P2` },
+    { h: 'Example', p: ['dC₁/dP₁ = 15 + 0.1P₁ and dC₂/dP₂ = 18 + 0.05P₂. The load is 330 MW. 15 + 0.1P₁ = 18 + 0.05(330 - P₁) gives 0.15P₁ = 19.5. So P₁ = 130 MW, P₂ = 200 MW, and λ = 28.', 'The program tries all divisions in steps of 1 MW. It also shows that equal halves would cost 92 rupees more per hour.'], code: r`def cost(p1, load=330):
+    p2 = load - p1
+    return 15*p1 + 0.05*p1**2 + 18*p2 + 0.025*p2**2
+best = min(range(331), key=cost)
+print(best, 330 - best, round(cost(165) - cost(best), 1))`, lang: 'py', out: '130 200 91.9\n' },
+    { h: 'Limits', p: ['A station cannot give more than its maximum. If the rule asks for more, set it to its limit and divide the rest among the others with the same rule.', 'If station 1 may give only 100 MW, station 2 must give 230 MW. Then λ = 18 + 11.5 = 29.5. The incremental cost of station 1 is only 25, but it cannot give more.'] },
+    { h: 'Losses on the lines', p: ['A distant station must send more than arrives. Let P_L be the losses. If station i makes 1 MW more, only 1 - ∂P_L/∂P_i arrive. So its true price is higher by the penalty factor L_i = 1/(1 - ∂P_L/∂P_i). The rule becomes L_i × dC_i/dP_i = λ for all stations, and the sum of all P_i is the load plus P_L.', 'Example: P_L = 0.0004P₁² and P₁ = 150. ∂P_L/∂P₁ = 0.12, so L₁ = 1/0.88 = 1.136. A station next to the city causes no loss and has L = 1.'] },
+    { h: 'Which stations run at all?', p: ['The rule divides the load among stations that are already running. Before this, the operator must decide which ones to start. This is unit commitment. Starting a cold station costs money and time, and some must run for several hours once they are on. So the plan is made for a whole day.'] },
+  ],
+  words: [['incremental cost', 'dC/dP, the cost of the next MW'], ['λ', 'the common incremental cost at the optimum'], ['penalty factor', 'makes the cost higher for stations that cause losses'], ['unit commitment', 'the decision which stations run'], ['P_L', 'the losses on the lines'], ['economic dispatch', 'dividing the load at the lowest cost']],
+  ask: [['C = 200 + 5P + 0.02P². What is the incremental cost at P = 100?', '5 + 0.04 × 100 = 9.'], ['Two stations have the incremental costs 20 and 26. What should be done?', 'More from the first, less from the second.'], ['∂P_L/∂P = 0.2. What is the penalty factor?', '1/0.8 = 1.25.']],
+},
+vfcontrol: {
+  parts: [
+    { h: 'Two values that must be held', p: ['In the whole country the frequency should be 50 Hz, and at every socket the voltage should be near 230 V. Two different quantities control them. Real power P acts on the frequency, and reactive power Q acts on the voltage.'] },
+    { h: 'Why Q moves the voltage', p: ['If a current flows through a line with R + jX, the voltage falls by about (RP + XQ)/V. On large lines X is much larger than R. So the term with Q decides.', 'A coil takes Q, and a capacitor gives Q. Motors need Q. If it must come from a far station, the voltage falls on the way. So Q should be made near the place where it is used. Shunt capacitors raise the voltage at heavy load. Shunt reactors lower it at light load.'] },
+    { h: 'Correcting the power factor', p: ['A load has P and Q₁ = P tan φ₁. We want only Q₂ = P tan φ₂ from the grid. The capacitor delivers the difference: Q_C = P(tan φ₁ - tan φ₂).', 'Example: 400 kW from cos φ = 0.7 to 0.95. The tangents are 1.020 and 0.329. Q_C = 400 × 0.691 = 277 kVAr. Each of three capacitors in star delivers ωCV² with the phase voltage. In delta they get √3 times the voltage, so C/3 is enough.', 'Q goes with V². When the voltage is low and help is needed most, a capacitor gives less.'], pic: r`             P
+      o-------------->+
+       \  )φ2         |  Q2 from the grid
+        \     .       |
+         \        .   +
+          \           |  Q_C from the
+           \          |  capacitor
+            \ S1      |
+              --------+` },
+    { h: 'Capacitors in series', p: ['The largest power of a line is V²/X. A capacitor in series takes away a part of X: V²/(X_L - X_C). With X_C = 25% of X_L the limit rises by the factor 1/0.75 = 1.33.'] },
+    { h: 'What happens when the load grows', p: ['At the first moment the turbines do not know it. The extra power comes from the rotating masses, so they become slower, and the frequency falls. The governor of each turbine notices this and opens the valve. The fall per MW is called the droop R. Also, many motors need less power at a lower frequency. This is the damping D.', 'Together Δf = -ΔP/(D + 1/R). With several machines all 1/R are added.', 'Example: 500 MW with a droop of 5%, so 2.5 Hz for 500 MW, 1/R = 200 MW/Hz. D = 10 MW/Hz. The load grows by 100 MW: Δf = -100/210 = -0.48 Hz.'] },
+    { h: 'Back to 50 Hz', p: ['The droop stops the fall but leaves an error, like a controller with only a P part. A second, slower control with an integrator brings the frequency back to 50 Hz. The program shows both: without and with the integrator.'], code: r`def run(Ki, load=100, M=100, D=10, Kp=200):   # MW, Hz
+    f = s = 0.0; dt = 0.001
+    for _ in range(100000):                  # 100 s
+        s += -Ki * f * dt                    # integrator
+        power = -Kp * f + s                  # governor
+        f += (power - load - D * f) / M * dt
+    return round(f, 3) + 0
+print(run(0), run(20))`, lang: 'py', out: '-0.476 0.0\n' },
+    { h: 'Devices that help', p: ['A transformer with a tap changer alters its ratio step by step. It moves Q from one side to the other but does not make any. An SVC is a combination of switched capacitors and controlled reactors. A STATCOM is an electronic converter that gives or takes Q smoothly, and it still works at low voltage.', 'Several regions are connected. Each one watches the power on the lines to its neighbours and the frequency, so that it covers its own changes of load.'] },
+  ],
+  words: [['droop R', 'how far the frequency falls per MW'], ['damping D', 'the load needs less power at a lower frequency'], ['shunt capacitor', 'delivers Q and raises the voltage'], ['shunt reactor', 'takes Q and lowers the voltage'], ['series compensation', 'a capacitor in series lowers X'], ['tap changer', 'alters the ratio of a transformer in steps'], ['secondary control', 'brings the frequency back to 50 Hz']],
+  ask: [['A load has P = 50 kW and Q = 50 kVAr. Which Q_C gives cos φ = 1?', '50 kVAr.'], ['A 300 MW machine has a droop of 4% at 50 Hz. By how much does f fall from no load to full load?', '2 Hz.'], ['The voltage falls to 90%. How much Q does a capacitor still give?', '81%.']],
+},
+symcomp: {
+  parts: [
+    { h: 'When the three phases differ', p: ['In a balanced system one phase is enough for the calculation. But a fault, such as one wire on the ground, makes the three phases different. Then this short cut fails. In 1918 Fortescue found a way out: every unbalanced set of three phasors is the sum of three balanced sets. Each of them can again be treated with one phase.'] },
+    { h: 'The three sets', p: ['Positive sequence: three equal phasors with the normal order a, b, c. Negative sequence: three equal phasors with the order a, c, b. Zero sequence: three equal phasors without any angle between them.', 'Short form: a = 1∠120° turns a phasor by 120°. a² turns by 240°, a³ = 1, and 1 + a + a² = 0.'], pic: r`   positive (1)   negative (2)   zero (0)
+
+        a              a          a b c
+        |              |          ^ ^ ^
+       / \            / \         | | |
+      c   b          b   c        | | |` },
+    { h: 'The formulas', p: ['Write the sum for each phase: V_a = V₀ + V₁ + V₂, V_b = V₀ + a²V₁ + aV₂, V_c = V₀ + aV₁ + a²V₂.', 'To find V₀, add all three. The terms with V₁ and V₂ vanish, because 1 + a + a² = 0. So V₀ = (V_a + V_b + V_c)/3. To find V₁, first multiply V_b by a and V_c by a², then add: V₁ = (V_a + aV_b + a²V_c)/3. In the same way V₂ = (V_a + a²V_b + aV_c)/3.'] },
+    { h: 'Example', p: ['Phase c has failed: V_a = 100∠0°, V_b = 100∠-120°, V_c = 0. The program finds the sizes 33.3, 66.7 and 33.3 V. Their phasor sum gives V_a = 100 V again.'], code: r`from cmath import rect, pi
+a = rect(1, 2 * pi / 3)
+Va, Vb, Vc = 100, 100 * a**2, 0
+V0 = (Va + Vb + Vc) / 3
+V1 = (Va + a * Vb + a**2 * Vc) / 3
+V2 = (Va + a**2 * Vb + a * Vc) / 3
+print([round(abs(v), 1) for v in (V0, V1, V2)])
+print(round(abs(V0 + V1 + V2), 1))`, lang: 'py', out: '[33.3, 66.7, 33.3]\n100.0\n' },
+    { h: 'What the sets mean', p: ['The negative sequence in a motor makes a field that turns backwards. It brakes and heats the rotor.', 'The zero sequence needs a way back. By Kirchhoff the neutral current is I_a + I_b + I_c = 3I₀. Without a neutral or a ground connection I₀ must be 0. Line voltages are differences, so they never contain a zero sequence.'] },
+    { h: 'Three separate circuits', p: ['In a symmetrical network each sequence has its own circuit. Only the positive one has a source, because generators make only the normal order. Lines and transformers have Z₁ = Z₂. The zero sequence has other values, because its current returns through the ground. For lines Z₀ is about 2 to 3.5 times Z₁.', 'If an impedance Z_n lies between neutral and ground, 3I₀ flows through it. The voltage is 3I₀Z_n. So in the circuit for I₀ it counts as 3Z_n.'] },
+    { h: 'Transformers and the zero sequence', p: ['Delta winding: the three equal currents can go round inside the triangle, but they can never leave through the lines. Star with grounded neutral: they can flow, if the other side allows it. Star without ground: they cannot flow.', 'So for a transformer with a grounded star and a delta, the star side sees a way to ground, and the delta side is open.'] },
+  ],
+  words: [['positive sequence', 'the normal order a, b, c'], ['negative sequence', 'the order a, c, b'], ['zero sequence', 'three equal phasors in step'], ['a', 'a turn by 120°'], ['sequence circuit', 'the circuit for one of the three sets'], ['neutral current', '3I₀']],
+  ask: [['I_a = 6 A, I_b = I_c = 0. What is I₀?', '2 A.'], ['A motor has no neutral wire. What is I₀?', '0.'], ['Z_n = 0.1. What counts in the zero sequence circuit?', '0.3.']],
+},
+faults: {
+  parts: [
+    { h: 'Too much current', p: ['A branch falls on a line, or the insulation of a cable breaks. The current finds a short way, and it becomes many times larger than normal. The engineer must know this current before it happens. The switches must be able to break it, and the protection must recognise it.'] },
+    { h: 'The balanced fault', p: ['If all three phases are shorted together, the system stays balanced. One phase is enough, and only the positive sequence exists: I = E/X₁, where X₁ is the Thevenin reactance at this place and E the voltage before, about 1 per unit.', 'Example: X₁ = 0.25 on 100 MVA gives 4 per unit, so 400 MVA. At 11 kV the base current is 100/(√3 × 11) = 5.25 kA, so 21 kA flow. Such faults are rare but usually severe.'] },
+    { h: 'One line to ground', p: ['This is the most frequent fault. Phase a touches the ground, and I_b = I_c = 0. The formulas of the symmetrical components then give I₀ = I₁ = I₂ = I_a/3. Three equal currents mean that the three sequence circuits are in series. So I₀ = E/(Z₀ + Z₁ + Z₂ + 3Z_f) and I_f = 3I₀. Z_f is the impedance of the fault itself.'], pic: r`   LG:   E --[Z1]--[Z2]--[Z0]--[3Zf]--   series
+
+   LL:   E --[Z1]--[Zf]--[Z2]--          without Z0
+
+   LLG:  E --[Z1]--+--[Z2]------+
+                   +--[Z0+3Zf]--+        parallel` },
+    { h: 'The other two', p: ['Line to line: no ground takes part, so there is no zero sequence. I₁ = E/(Z₁ + Z₂ + Z_f), and the fault current is √3 I₁. With Z₁ = Z₂ it is 0.866 times the balanced one.', 'Two lines to ground: the negative and the zero circuit are parallel. I₁ = E/(Z₁ + Z₂ ∥ (Z₀ + 3Z_f)).', 'To remember: series for one line to ground, without zero for line to line, parallel for two lines to ground.'] },
+    { h: 'All four compared', p: ['X₁ = X₂ = 0.25 and X₀ = 0.1 per unit, E = 1, Z_f = 0. Three-phase: 4. One line to ground: 3/0.6 = 5. Line to line: √3/0.5 = 3.46. The program finds also the ground current 3I₀ for two lines to ground.', 'Here the fault to ground is the worst one, because X₀ is smaller than X₁. This is usual near a grounded generator.'], code: r`X1, X2, X0 = 0.25, 0.25, 0.1
+print("LLL", 1 / X1)
+print("LG ", round(3 / (X1 + X2 + X0), 2))
+print("LL ", round(3**0.5 / (X1 + X2), 2))
+I1 = 1 / (X1 + X2 * X0 / (X2 + X0))
+I0 = I1 * X2 / (X2 + X0)                # current divider
+print("LLG", round(3 * I0, 2))`, lang: 'py', out: 'LLL 4.0\nLG  5.0\nLL  3.46\nLLG 6.67\n' },
+    { h: 'The first moments', p: ['The reactance of a generator seems to grow during a fault: X″ in the first cycles, then X′, and at the end X_d. So the current is largest at the beginning.', 'In addition there is a direct current part that dies out. It depends on the moment of the fault and is largest if the voltage is just passing 0. Together the first peak can reach about 1.8√2 times the RMS value.'] },
+    { h: 'With the Z-bus matrix', p: ['For a large grid the computer uses the Z-bus. A balanced fault at bus k gives I_f = V_k/Z_kk. The voltage at another bus i falls by Z_ik I_f. Example: Z₂₂ = 0.2, Z₁₂ = 0.05 and a fault at bus 2: I_f = 5, and bus 1 still has 1 - 0.25 = 0.75.', 'If currents are too large for the switches, coils in series, called reactors, limit them.'] },
+  ],
+  words: [['LG, LL, LLG, LLL', 'the kinds of faults: lines and ground'], ['fault MVA', 'base power divided by X per unit'], ['Z_f', 'the impedance of the fault itself'], ['X″, X′, X_d', 'reactance of a machine at first, later and at the end'], ['DC offset', 'a direct current part that dies out'], ['reactor', 'a coil that limits the current']],
+  ask: [['X₁ = 0.1 on 50 MVA. What is the three-phase fault power?', '500 MVA.'], ['X₁ = X₂ = 0.2 and X₀ = 0.2. What is the LG current?', '3/0.6 = 5 per unit.'], ['Which sequence is missing in a line-to-line fault?', 'The zero sequence.']],
+},
+protection: {
+  parts: [
+    { h: 'Switch off only the sick part', p: ['If lightning or a tree causes a fault, the line must be switched off within a fraction of a second. But only this line, so that the rest keeps its light. Three devices work together. Current and voltage transformers make small copies of the large values. The relay decides. The circuit breaker opens.', 'Often the fault disappears when the current is off for a moment. So many breakers close again automatically after less than a second.'] },
+    { h: 'Overcurrent relay', p: ['It acts if the current is larger than its pick-up value. The plug setting multiplier PSM says how many times larger it is: PSM = (fault current/CT ratio)/pick-up current. A larger PSM gives a shorter time. The time of the curve is multiplied by the time setting TMS.', 'Example: CT 300/5, pick-up 5 A, fault 2400 A. The relay sees 2400/60 = 40 A, so PSM = 8. The program uses a standard curve, t = 0.14/(PSM^0.02 - 1), with TMS = 0.3.', 'Relays near the source get longer times. So the relay nearest to the fault acts first, and the others are a reserve.'], code: r`def time(fault, ratio=300/5, pickup=5, tms=0.3):
+    psm = fault / ratio / pickup
+    return psm, round(tms * 0.14 / (psm ** 0.02 - 1), 2)
+for fault in [600, 2400, 6000]:
+    print(fault, *time(fault))`, lang: 'py', out: '600 2.0 3.01\n2400 8.0 0.99\n6000 20.0 0.68\n' },
+    { h: 'Differential protection', p: ['What goes in must come out. The relay compares the currents at both ends of a transformer, a generator or a bus. If they differ, there is a fault inside. It is fast and exact.', 'The current transformers are never perfectly equal. So the relay acts only if the difference is larger than, for example, 10% of the mean current. This is called percentage bias. When a transformer is switched on, a large magnetising current flows on one side only. It contains much second harmonic, and the relay uses this to stay quiet.'] },
+    { h: 'Distance protection', p: ['On long lines the relay measures V/I. This is the impedance up to the fault, so it shows the distance. Zone 1 covers about 80 to 90% of the line and acts at once. Zone 2 reaches beyond the end of the line and waits a little. The last part is not in zone 1, because a small error could switch off the next line.', 'Example: 80 km with 0.35 Ω/km are 28 Ω. Zone 1 with 80% is set to 22.4 Ω.'], pic: r`   relay
+   [A]===============[B]==============[C]
+   |-- zone 1: 80% --|
+   |-- zone 2: about 120% ---|  waits
+
+   impedance: circle round 0, no direction
+   mho      : circle through 0, has a direction
+   reactance: looks only at X, for short lines` },
+    { h: 'Breaking the current', p: ['When the contacts open, the air between them becomes hot and conducts: an arc. Alternating current helps, because it passes 0 a hundred times per second. At a zero the arc goes out. Then it must not light again.', 'But now the voltage returns, and because of L and C of the line it swings. Its peak can reach twice the peak of the phase voltage. So the gap must become strong faster than the voltage rises.'] },
+    { h: 'Example for the returning voltage', p: ['33 kV line voltage. The peak of the phase voltage is 33√2/√3 = 26.9 kV, and the possible peak is 53.9 kV. With L = 10 mH and C = 0.01 µF the frequency is 1/(2π√(LC)) = 15.9 kHz. The peak comes after half a period, π√(LC) = 31.4 µs. The average rise is 53.9/31.4 = 1.7 kV/µs.'] },
+    { h: 'Kinds of breakers', p: ['The arc is cooled and blown out in oil, by compressed air, in the gas SF₆ (high voltages) or in vacuum (middle voltages). A breaker that closes on a fault meets the first high peak. Its making capacity is therefore 2.55 times the breaking current.', 'A Buchholz relay protects transformers with oil: gas bubbles show a fault inside.'] },
+  ],
+  words: [['CT', 'current transformer, makes a small copy of the current'], ['PSM', 'current at the relay divided by its pick-up value'], ['TMS', 'time setting of the relay'], ['differential relay', 'compares the currents in and out'], ['distance relay', 'measures V/I up to the fault'], ['recovery voltage', 'the voltage over the open breaker'], ['arc', 'hot gas that conducts between the contacts']],
+  ask: [['CT 100/5, pick-up 5 A, fault 600 A. What is the PSM?', '30/5 = 6.'], ['Why does zone 1 not cover the whole line?', 'A small error would switch off the next line too.'], ['When does the arc go out?', 'When the alternating current passes 0.']],
+},
+pstability: {
+  parts: [
+    { h: 'In step or not', p: ['All generators of a grid turn in step. Each is held by the electrical power like by a spring. If a fault takes this spring away for a moment, the turbine still pushes, and the rotor becomes faster. Does it come back after the fault? Or does it lose its step and must be switched off? That is the question of transient stability.'] },
+    { h: 'Push and hold', p: ['The turbine gives P_m. The grid takes P_e = P_max sin δ, with P_max = EV/X. In balance both are equal: sin δ₀ = P_m/P_max. Example: P_m = 0.8 and P_max = 2 give δ₀ = 23.6°.', 'If the load is raised slowly, the limit is δ = 90°. Behind it P_e falls when δ grows, and nothing holds the rotor.'] },
+    { h: 'The swing equation', p: ['The rotor is a heavy mass. H is its energy at full speed divided by its rating, in MJ/MVA, which is the same as seconds. Usual values are 2 to 9. From Newton’s law for rotation follows (2H/ω_s) d²δ/dt² = P_m - P_e, in per unit, with δ in radians.', 'If P_m > P_e, δ grows faster and faster. H is large in heavy machines, and they react slowly.'] },
+    { h: 'Equal areas', p: ['Draw P against δ. During a fault P_e is small, often 0. The area between P_m and P_e is the energy that the rotor gains. After the fault P_e is larger than P_m, and the area there is the energy that it loses. The rotor turns back when both areas are equal.', 'The last possible angle is δ_max = 180° - δ₀. Behind it P_e is again below P_m. So the machine stays in step if the area up to δ_max is large enough.'], pic: r`     P
+     |           . ' ' .
+     |        .'  lost   '.
+     |      .  :           .
+   Pm|-----/---:------------\----
+     |   /|gain|             \
+     |  / |    |              \
+     +----+----+--------------+--- δ
+         δ0   δ_cr          δ_max` },
+    { h: 'The critical angle', p: ['Assume P_e = 0 during the fault and the same line after it. Gain: P_m(δ_cr - δ₀). Loss: ∫(P_max sin δ - P_m) dδ from δ_cr to π - δ₀. Put them equal: cos δ_cr = (π - 2δ₀) sin δ₀ - cos δ₀, with δ₀ in radians.', 'For the example the right side is 0.0109, so δ_cr = 89.4°. The fault must end before this angle.'] },
+    { h: 'The critical time', p: ['With P_e = 0 the acceleration is constant: δ = δ₀ + ω_sP_mt²/(4H). So t_cr = √(4H(δ_cr - δ₀)/(ω_sP_m)). With H = 5 s, 50 Hz and δ_cr - δ₀ = 1.148 rad this is √(0.0914) = 0.30 s.', 'The program solves the swing equation for a fault of 0.29 s and one of 0.32 s.'], code: r`from math import sin, asin, pi, degrees
+def top(fault, Pm=0.8, Pmax=2, H=5, ws=100*pi):
+    d, v, t, dt, best = asin(Pm / Pmax), 0.0, 0.0, 1e-4, 0
+    while t < 2 and d < pi:
+        Pe = 0 if t < fault else Pmax * sin(d)
+        v += ws / (2 * H) * (Pm - Pe) * dt
+        d += v * dt; t += dt; best = max(best, d)
+    return "out of step" if d >= pi else round(degrees(best))
+print(top(0.20), top(0.29), top(0.32))`, lang: 'py', out: '76 130 out of step\n' },
+    { h: 'How to help', p: ['Faster breakers are the best help, because the gained area becomes smaller. Also useful: more parallel lines or series capacitors, which raise P_max after the fault, a strong field control, and closing the breaker again automatically.', 'Two machines on one place swing together. Their H values are added after both are changed to the same base: H × S/S_b.'] },
+  ],
+  words: [['load angle δ', 'the angle between the rotor and the grid'], ['H', 'energy of the rotor divided by its rating, in seconds'], ['swing equation', 'Newton’s law for the rotor'], ['equal area criterion', 'gained energy = lost energy'], ['critical clearing angle δ_cr', 'the last angle at which the fault may end'], ['critical clearing time', 'the longest allowed fault']],
+  ask: [['P_m = 0.5 and P_max = 1. What is δ₀?', '30°.'], ['A 100 MVA machine has H = 6. What energy is in its rotor?', '600 MJ.'], ['Does a shorter fault make the gained area larger or smaller?', 'Smaller.']],
+},
 };
