@@ -94,4 +94,150 @@ for K in [50, 119, 121]:
   words: [['stable', 'all closed-loop poles have a negative real part'], ['Routh table', 'finds the number of poles on the right without solving'], ['first column', 'its sign changes count the poles on the right'], ['auxiliary equation', 'made from the row above a row of zeros'], ['marginally stable', 'single poles on the imaginary axis, none on the right'], ['characteristic polynomial', 'the numerator of 1 + GH']],
   ask: [['s³ + 5s² + 4s + K. For which K is it stable?', '0 < K < 20.'], ['The first column is 1, 4, -3, -2, 6. How many poles lie on the right?', 'Two: from 4 to -3 and from -2 to 6.'], ['Why is s³ + 2s + 5 not stable?', 'The term with s² is missing.']],
 },
+rootlocus: {
+  parts: [
+    { h: 'What the gain does to the poles', p: ['In a closed loop with the open loop K G₀(s), the poles are the roots of 1 + K G₀(s) = 0. They decide speed, overshoot and stability. If the gain K changes, all of them move at the same time.', 'The root locus is the set of all places that the closed-loop poles pass while K grows from 0 to infinity. With a few rules it can be drawn without solving the equation.'] },
+    { h: 'Beginning and end', p: ['Write G₀ = Z(s)/P(s). Then the equation is P(s) + K Z(s) = 0. For K = 0 only P(s) = 0 is left, so the branches start at the open-loop poles. For very large K the term Z(s) decides, so they end at the open-loop zeros.', 'With n poles and m zeros there are n branches. m of them find a zero, and the other n - m run to infinity. The coefficients are real, so complex roots come in pairs, and the picture is symmetrical about the real axis.'] },
+    { h: 'The angle condition', p: ['1 + K G₀(s) = 0 means G₀(s) = -1/K. This is a negative real number, so its angle is 180°. This one condition decides if a point s belongs to the locus.', 'On the real axis it is easy to test. A pole or zero to the left of the point gives the angle 0°, and one to the right gives 180°. Complex pairs cancel. So a point of the real axis belongs to the locus if the number of real poles and zeros to its right is odd.', 'K follows from the size: K = 1/|G₀(s)| = (product of the distances to the poles)/(product of the distances to the zeros).'] },
+    { h: 'The way to infinity', p: ['Far away, all poles and zeros look like one point, the centroid σ = (sum of poles - sum of zeros)/(n - m). There G₀ is about 1/(s - σ)^(n - m). Its angle must be 180° or an odd multiple. So the asymptotes leave σ with the angles (2q + 1) × 180°/(n - m), q = 0, 1, 2, …', 'For n - m = 2 the angles are 90° and 270°. For n - m = 3 they are 60°, 180° and 300°, so two branches enter the right half, and for a large K the loop is unstable.'] },
+    { h: 'Break points', p: ['If two branches meet on the real axis, they leave it there. Between two poles, K is 0 at both ends and has its maximum at the meeting point. So write K = -1/G₀(s) and solve dK/ds = 0. Use only solutions that lie on the locus.'] },
+    { h: 'A full example', p: ['G = K/(s(s + 1)(s + 5)). The poles are 0, -1 and -5, and there is no zero. On the real axis the locus covers -1 to 0 and everything left of -5. The centroid is -6/3 = -2, with the angles 60°, 180° and 300°.', 'K = -(s³ + 6s² + 5s), so 3s² + 12s + 5 = 0 and s = -0.47 or -3.53. Only -0.47 lies on the locus.', 'The imaginary axis: s³ + 6s² + 5s + K = 0. The Routh test gives the border 6 × 5 = 30. There 6s² + 30 = 0, so ω = √5 = 2.24 rad/s. The loop is stable for 0 < K < 30.'], pic: r`                      jω
+                      | /
+                      |/
+                      *   K = 30, ω = 2.24
+                     /|
+                    | |
+   <-----x        x-+-x-----------
+        -5       -1 | 0
+                    | |
+                     \|
+                      *
+                      |\
+                      | \ ` },
+    { h: 'Reading K at a point', p: ['G = K/(s(s + 2)). Does s = -1 + j2 belong to the locus? The angle from the pole 0 is 180° - arctan 2, and from the pole -2 it is arctan 2. Together 180°, so yes. The distances are √5 and √5, so K = 5.', 'Check: s² + 2s + 5 = 0 has the roots -1 ± j2.'], code: r`def G0(s): return 1 / (s * (s + 2))
+s = -1 + 2j
+g = G0(s)
+print(abs(g.imag) < 1e-12 and g.real < 0)  # angle 180?
+print(round(1 / abs(g), 3))                # K`, lang: 'py', out: 'True\n5.0\n' },
+  ],
+  words: [['root locus', 'the ways of the closed-loop poles while K grows'], ['branch', 'the way of one pole'], ['angle condition', 'the angle of G₀ is 180° at each point of the locus'], ['centroid', 'the point where the asymptotes start'], ['asymptote', 'the line that a branch follows far away'], ['break point', 'where two branches leave or enter the real axis']],
+  ask: [['G₀ has 4 poles and 1 zero. How many branches go to infinity?', '3.'], ['G₀ = 1/(s(s + 8)). Where do the branches leave the real axis?', 'At -4, in the middle between the poles.'], ['G₀ = (s + 2)/(s(s + 6)). Does -4 belong to the locus?', 'To its right lie 0 and -2. Two is even, so no.']],
+},
+bodeplot: {
+  parts: [
+    { h: 'A curve over a million to one', p: ['If a sine wave enters a stable linear system, a sine wave with the same frequency ω comes out. Its size is multiplied by |G(jω)|, and its phase is shifted by the angle of G(jω). A Bode plot shows both over the frequency.', 'The frequencies may go from 1 to 1,000,000. On a normal axis nothing would be seen at the small ones. So the axis is logarithmic: each factor of 10, called a decade, has the same length.'] },
+    { h: 'Decibels', p: ['The gain is given as 20 log₁₀|G| in decibels (dB). So a factor of 10 is 20 dB, 100 is 40 dB, 2 is about 6 dB, and 1/√2 is -3 dB. A gain of 1 is 0 dB.', 'The reason is the rule log(ab) = log a + log b. A transfer function is a product of simple factors. In dB their curves are added, and the phases are added too.'] },
+    { h: 'The simple factors', p: ['Constant K: a flat line at 20 log K. The factor 1/s has the size 1/ω. Ten times the ω gives a tenth, so the line falls with 20 dB per decade and passes 0 dB at ω = 1. Its phase is -90°.', 'A pole 1/(1 + s/a) has the size 1/√(1 + ω²/a²). Far below a it is 1, so 0 dB. Far above a it is a/ω, so it falls with 20 dB per decade. Both lines meet at the corner ω = a. There the true value is -3 dB, and the phase is -45°. In all, the phase goes from 0 to -90°.', 'A zero 1 + s/a does the opposite: +20 dB per decade and up to +90°.'] },
+    { h: 'Drawing a plot', p: ['First write every factor as 1 + s/a. G = 1000/((s + 1)(s + 10)) = 100/((1 + s)(1 + s/10)). Start on the left: 20 log 100 = 40 dB, flat. At ω = 1 the slope becomes -20, so at ω = 10 the line is at 20 dB. There it becomes -40, so at ω = 100 it is at -20 dB.', 'The program shows the true values. The lines are wrong by about 3 dB at the corners and almost exact elsewhere.'], code: r`from math import log10
+for w, line in [(0.1, 40), (1, 40), (10, 20), (100, -20)]:
+    g = 1000 / ((1j*w + 1) * (1j*w + 10))
+    print(w, line, round(20 * log10(abs(g)), 1))`, lang: 'py', out: '0.1 40 40.0\n1 40 36.9\n10 20 16.9\n100 -20 -20.0\n', pic: r`    dB
+    40 |--------.
+       |         \  -20 dB per decade
+    20 |          \
+       |           \
+     0 |            \  -40 dB per decade
+       |             \
+   -20 |              \
+       +--------+---+---+---- ω (log)
+                1  10  100` },
+    { h: 'Integrators at the left', p: ['A factor 1/s^N gives the initial slope -20N dB per decade. So the left end of the plot shows the type N of an open loop.', 'For type 1 the first line is K/ω if all other factors are written as 1 + s/a. It reaches 0 dB at ω = K, and this K is the error constant K_v. If the line bends before, extend it.'] },
+    { h: 'From the plot back to G', p: ['A plot falls with -20 from the left, becomes flat at 4 rad/s, and falls again with -20 from 60 rad/s. So there is 1/s, a zero at 4 and a pole at 60: G = K(1 + s/4)/(s(1 + s/60)).', 'One point gives K. If the first line has 26 dB at ω = 0.5, then K/0.5 = 20, because 20 log 20 = 26. So K = 10.'] },
+    { h: 'Special cases', p: ['Two complex poles with the damping ζ cause a slope of -40 above ω_n. For ζ < 0.707 there is a peak with the height 1/(2ζ√(1 - ζ²)) at ω_n√(1 - 2ζ²).', 'A zero on the right, 1 - s/a, has the same size as 1 + s/a but the phase of a pole. A delay e^(-sT) leaves the gain at 0 dB and gives the phase -ωT in radians. Both can be seen only in the phase plot.'] },
+  ],
+  words: [['decibel (dB)', '20 log₁₀ of a gain'], ['decade', 'a factor of 10 in frequency'], ['corner frequency', 'where the slope of the line changes'], ['slope', 'dB per decade'], ['phase', 'the shift of the sine wave'], ['type', 'the number of factors 1/s in the open loop'], ['non-minimum phase', 'a system with a zero on the right or a delay']],
+  ask: [['What is a gain of 0.01 in dB?', '-40 dB.'], ['G = 80/(s + 8). What are the gain at low frequencies and the corner?', '10, which is 20 dB, and 8 rad/s.'], ['What is the phase of 1/(s(1 + s/3)) at ω = 3 rad/s?', '-90° - 45° = -135°.']],
+},
+nyquistcrit: {
+  parts: [
+    { h: 'Testing without danger', p: ['If a loop is closed and unstable, a machine can be damaged. So we want to know the answer before. The open loop can often be measured safely: send in sine waves and note size and phase of the answer. The Nyquist criterion tells from these data if the closed loop will be stable. It also works with delays, where the Routh table fails.'] },
+    { h: 'The dangerous point -1', p: ['GH is the gain once round the loop, before the subtraction. Assume GH(jω) = -1 at some ω. Then a sine wave comes back with the same size and the opposite sign. It is subtracted, so it is really added with the right sign. The wave keeps itself alive without any input.', 'So 1 + GH = 0 belongs to -1 in the plane of GH. The Nyquist plot draws the complex number G(jω)H(jω) for all ω, and we look at how it passes -1.'] },
+    { h: 'The criterion', p: ['P is the number of open-loop poles on the right, and Z the number of closed-loop poles on the right. N is the number of turns of the plot round -1, counted against the clock. Then N = P - Z.', 'The reason: 1 + GH has its zeros at the closed-loop poles and its poles at the open-loop poles. If s goes round the whole right half plane with the clock, each zero inside turns the value of 1 + GH once round 0 with the clock. Each pole turns it once against the clock. Turns of 1 + GH round 0 are turns of GH round -1.', 'Stable means Z = 0, so N = P. If the open loop is stable, P = 0, and the plot must not go round -1. Some books count with the clock. Then N = Z - P.'] },
+    { h: 'How far from the danger?', p: ['The gain margin GM: find the frequency where the phase is -180°. There, GM = 1/|GH|. It says by which factor the gain may grow until the loop is unstable.', 'The phase margin PM: find the frequency ω_gc where |GH| = 1. There, PM = 180° + phase. It says how much phase may still be lost. In usual systems with P = 0 both margins must be positive (GM in dB).'], pic: r`   where?              what do we read?
+
+   phase is -180°      |GH|  = 1/GM
+   |GH| is 1           phase = -180° + PM
+
+   Both margins ask: how far is GH from -1?` },
+    { h: 'Example: gain margin', p: ['GH = 5/(s(s + 2)(s + 3)). Multiply out: s³ + 5s² + 6s. With s = jω it is -5ω² + j(6ω - ω³). The phase of GH is -180° if the imaginary part is 0, so ω² = 6. Then GH = 5/(-5 × 6) = -1/6. So GM = 6, which is 15.6 dB.', 'The Routh test says the same: s³ + 5s² + 6s + K is stable for K < 30, and 30/5 = 6.'] },
+    { h: 'Example: phase margin and delay', p: ['For the same loop a program finds |GH| = 1 at ω_gc = 0.756 rad/s. The phase there is -90° - arctan(0.756/2) - arctan(0.756/3) = -124.8°. So PM = 55°.', 'A delay T adds the phase -ωT in radians. The loop can take PM/ω_gc, with PM in radians: 0.963/0.756 = 1.27 s.'], code: r`from cmath import phase
+from math import pi, degrees
+GH = lambda w: 5 / (1j*w * (1j*w + 2) * (1j*w + 3))
+a, b = 0.1, 2.0                 # |GH| falls from a to b
+for _ in range(50):
+    m = (a + b) / 2
+    if abs(GH(m)) > 1: a = m
+    else: b = m
+PM = pi + phase(GH(a))
+print(round(a, 3), round(degrees(PM), 1), round(PM / a, 2))`, lang: 'py', out: '0.756 55.2 1.27\n' },
+    { h: 'What the margins tell', p: ['A plot that passes near -1 means that the closed loop is stable but swings strongly. For second-order systems PM in degrees is about 100 × ζ, up to ζ = 0.6. So a phase margin of 50° means ζ ≈ 0.5 and an overshoot of about 16%.', 'If the phase never reaches -180°, as with one or two poles, the gain margin is infinite. If P is not 0, too little gain can also make the loop unstable.'] },
+  ],
+  words: [['Nyquist plot', 'GH(jω) drawn in the complex plane for all ω'], ['P', 'open-loop poles on the right'], ['Z', 'closed-loop poles on the right'], ['N', 'turns round -1 against the clock'], ['gain margin', '1/|GH| where the phase is -180°'], ['phase margin', '180° + phase where |GH| = 1'], ['ω_gc', 'the frequency where |GH| = 1']],
+  ask: [['Where the phase is -180°, |GH| = 0.25. By which factor may the gain grow?', 'By 4, about 12 dB.'], ['P = 1, and the plot goes once round -1 against the clock. Is the closed loop stable?', 'Yes. Z = P - N = 0.'], ['At |GH| = 1 the phase is -140°. What is the phase margin?', '40°.']],
+},
+compensators: {
+  parts: [
+    { h: 'One knob is not enough', p: ['A large gain makes the error small, but it lowers the phase margin, and the output swings. A small gain is calm but not exact. With the gain alone we can only choose a compromise. A compensator is a small transfer function in front of the plant that changes the loop in a useful range of frequencies.'] },
+    { h: 'The three parts of PID', p: ['P, proportional: the output is K_p e. It reacts at once. But to give a constant output it needs a constant error, so usually an error remains.', 'I, integral: the output is K_i∫e dt. It grows as long as an error exists, so in the end the error for a step is 0. But it reacts late and turns the phase by -90°. This lowers the margin.', 'D, derivative: the output is K_d de/dt. It looks at how fast the error changes and brakes in time. This adds damping. It cannot remove a constant error, and it makes noise larger.'], pic: r`            +--[ K_p   ]--+
+            |             |
+   e ---->--+--[ K_i/s ]--+--(+)---> to the plant
+            |             |
+            +--[ K_d s ]--+` },
+    { h: 'P against PI', p: ['The program controls the plant x′ = -x + u to the wish 1. With K_p = 4 alone, the end value is 4/(1 + 4) = 0.8. With K_i = 2 in addition it reaches 1.'], code: r`def end(Kp, Ki, dt=0.001):
+    x = s = 0.0
+    for _ in range(20000):          # 20 seconds
+        e = 1 - x
+        s += e * dt                 # integral of e
+        x += (-x + Kp * e + Ki * s) * dt
+    return round(x, 3)
+print(end(4, 0), end(4, 2))`, lang: 'py', out: '0.8 1.0\n' },
+    { h: 'Design with PD', p: ['The plant is 1/(s(s + 2)), and the controller K_p + K_d s, with unity feedback. We want ω_n = 5 rad/s and ζ = 0.6.', 'The characteristic equation is s² + 2s + K_d s + K_p = 0, so s² + (2 + K_d)s + K_p = 0. Compare with s² + 2ζω_n s + ω_n². K_p = 25 and 2 + K_d = 6, so K_d = 4. K_p sets the speed, and K_d sets the damping.'] },
+    { h: 'Lead: more phase', p: ['A real circuit cannot build a pure derivative. The lead compensator (1 + aTs)/(1 + Ts) with a > 1 does nearly the same in a limited range. Its zero -1/(aT) lies nearer to 0 than its pole -1/T.', 'Between the two corners it adds positive phase. The maximum is in the middle on the logarithmic axis, at ω = 1/(T√a), with sin φ = (a - 1)/(a + 1). If this is placed near ω_gc, the phase margin grows. The gain rises by √a there, so the bandwidth also grows.', 'Example: (1 + 0.4s)/(1 + 0.1s). a = 4, sin φ = 3/5, so φ = 36.9° at ω = 1/(0.1 × 2) = 5 rad/s. The corners are 2.5 and 10, and √(2.5 × 10) = 5.'] },
+    { h: 'Lag: more accuracy', p: ['The lag compensator (1 + Ts)/(1 + bTs) with b > 1 has its pole nearer to 0. At low frequencies its gain is 1, and at high frequencies it is 1/b. So the total gain can be raised by b without changing much near ω_gc. The steady-state error becomes smaller, almost as with a PI controller.', 'The price is a slower response. Quick test for a given (s + z)/(s + p): z < p is lead, and z > p is lag.'] },
+    { h: 'Finding the numbers in practice', p: ['If no formula of the plant is known, Ziegler and Nichols gave a recipe. Use only K_p and raise it until the output swings steadily. This gain is K_u, and the period is P_u. Then take K_p = 0.6K_u, T_i = P_u/2 and T_d = P_u/8, where T_i = K_p/K_i and T_d = K_d/K_p. These are starting values.', 'If a valve is already fully open, the I part must be stopped. Otherwise it goes on growing and causes a large overshoot later. This is called integral wind-up.'] },
+  ],
+  words: [['compensator', 'a transfer function added to improve the loop'], ['PID', 'proportional, integral and derivative parts'], ['lead', 'zero nearer to 0, adds phase, makes the loop faster'], ['lag', 'pole nearer to 0, improves the accuracy'], ['K_u, P_u', 'gain and period of the steady swinging'], ['wind-up', 'the integral grows while the actuator is at its limit']],
+  ask: [['Is (s + 8)/(s + 1) lead or lag?', 'Lag. The pole -1 is nearer to 0.'], ['A lead has a = 3. What is its largest phase?', 'sin φ = 2/4, so 30°.'], ['Which part of a PID removes the last constant error?', 'The I part.']],
+},
+statespace: {
+  parts: [
+    { h: 'What must be known about now', p: ['To predict the flight of a ball, its position is not enough. Its speed is needed too. But with both, the earlier way of the ball does not matter. Such a smallest set of numbers that describes the present fully is called the state.', 'In a circuit the state consists of the capacitor voltages and the coil currents, because these cannot jump and they store energy. An equation of order n needs n state variables. A transfer function shows only input and output. The state shows also the inside, and several inputs are no problem.'] },
+    { h: 'The two equations', p: ['x is the column of the state variables, u the input and y the output. x′ = Ax + Bu says how the state changes. y = Cx + Du says what is measured. A, B, C and D are matrices.', 'Example: y″ + 3y′ + 2y = u. Choose x₁ = y and x₂ = y′. Then x₁′ = x₂ and x₂′ = -2x₁ - 3x₂ + u. This form, with the coefficients in the last row, is called companion form.'], pic: r`   | x1' |   |  0   1 | | x1 |   | 0 |
+   |     | = |        | |    | + |   | u
+   | x2' |   | -2  -3 | | x2 |   | 1 |
+
+   y = | 1  0 | x` },
+    { h: 'To the transfer function', p: ['Apply the Laplace transform with zero initial state: sX = AX + BU. So (sI - A)X = BU and X = (sI - A)⁻¹BU. Therefore G(s) = C(sI - A)⁻¹B + D.', 'The inverse contains 1/det(sI - A). So the poles are the roots of det(sI - A) = 0, and these are the eigenvalues of A. For a 2 × 2 matrix, det(sI - A) = s² - (trace)s + det A.', 'In the example the trace is -3 and the determinant 2. s² + 3s + 2 = 0 gives the poles -1 and -2, and G = 1/(s² + 3s + 2), as expected.'] },
+    { h: 'The solution in time', p: ['For one variable x′ = ax has the solution e^(at)x(0). For a matrix it is x(t) = e^(At)x(0), where e^(At) is the inverse Laplace transform of (sI - A)⁻¹. It is called the state transition matrix.', 'In the example the first entry of (sI - A)⁻¹ is (s + 3)/((s + 1)(s + 2)) = 2/(s + 1) - 1/(s + 2). So the first entry of e^(At) is 2e^(-t) - e^(-2t).', 'Two checks: at t = 0, e^(At) must be I, and here 2 - 1 = 1. Its derivative at 0 must be A, and here -2 + 2 = 0. Do not take e to the power of each entry. This is right only for a diagonal matrix.'] },
+    { h: 'Controllable and observable', p: ['Controllable: the input can bring the state from any point to any other. For two states the test is det[B, AB] ≠ 0. Observable: the initial state can be found from the output. The test is that the matrix with the rows C and CA has a determinant that is not 0.', 'In the example B = (0, 1) and AB = (1, -3). The determinant is 0 × (-3) - 1 × 1 = -1, so it is controllable. C = (1, 0) and CA = (0, 1) give 1, so it is observable.', 'If a pole and a zero cancel in G(s), at least one of the two properties is missing. A part of the system is then hidden.'] },
+    { h: 'Moving the poles', p: ['If all states are measured, use u = -Kx. Then x′ = (A - BK)x, and the new poles are the eigenvalues of A - BK. If the system is controllable, they can be placed anywhere, as long as complex ones come in pairs.', 'Example: we want the poles -4 and -5, so s² + 9s + 20. With u = -k₁x₁ - k₂x₂ the equation becomes s² + (3 + k₂)s + (2 + k₁). So k₁ = 18 and k₂ = 6.'], code: r`def poles(a, b, c, d):            # eigenvalues of a 2 x 2
+    t, det = a + d, a * d - b * c
+    r = (t * t - 4 * det) ** 0.5
+    return (t + r) / 2, (t - r) / 2
+k1, k2 = 18, 6
+print(poles(0, 1, -2, -3), poles(0, 1, -2 - k1, -3 - k2))`, lang: 'py', out: '(-1.0, -2.0) (-4.0, -5.0)\n' },
+  ],
+  words: [['state', 'the smallest set of numbers that describes the present'], ['A, B, C, D', 'the matrices of the state equations'], ['companion form', 'A with the coefficients of the equation in one row'], ['eigenvalues of A', 'the poles of the system'], ['e^(At)', 'the state transition matrix'], ['controllable', 'the input can reach every state'], ['observable', 'the output reveals the initial state']],
+  ask: [['A has the rows (0, 1) and (-12, -7). What are the poles?', 's² + 7s + 12 = 0, so -3 and -4.'], ['How many state variables does a circuit with one coil and two independent capacitors have?', '3.'], ['A is diagonal with -1 and -4, and B = (0, 1). Is the system controllable?', 'No. The input never reaches the first state.']],
+},
+ctlindustry: {
+  parts: [
+    { h: 'From formula to factory', p: ['A PID formula gives a number. In a factory this number must move something, such as a valve, a motor or a heater, and it must do so for many years. This lesson describes the usual devices and the usual ways to connect loops. In the exam these questions are mostly short and ask for facts.'] },
+    { h: 'Control valves', p: ['A control valve changes the opening in a pipe. In the narrow place the pressure difference ΔP turns into speed, and ΔP is proportional to density × speed². So the flow goes with the square root: Q = C_v √(ΔP/SG). C_v describes the size of the valve. SG is the density compared with water.', 'Example: C_v = 10 and ΔP = 9 give 30 units of water. With an oil of SG = 0.81 the flow is 10 × √(9/0.81) = 33.3 units. To double the flow, ΔP must be four times as large.'] },
+    { h: 'Valve curves and safety', p: ['The lift x goes from 0 (closed) to 1 (open). In a linear valve the flow is proportional to x. In an equal percentage valve Q = Q_min R^x, so equal steps of x multiply the flow by equal factors. A quick opening valve gives most of the flow at the beginning.', 'Many valves are moved by air pressure against a spring. If the air is lost, the spring wins. "Air to open" therefore means fail closed, which is right for fuel gas. "Air to close" means fail open, which is right for cooling water. Always ask what is safe without air.'], code: r`R = 50                      # equal percentage valve
+q = [R ** (i / 4) for i in range(5)]
+print([round(v, 1) for v in q])
+print([round(b / a, 2) for a, b in zip(q, q[1:])])`, lang: 'py', out: '[1.0, 2.7, 7.1, 18.8, 50.0]\n[2.66, 2.66, 2.66, 2.66]\n' },
+    { h: 'Motors for positions', p: ['A stepper motor turns by a fixed angle for each electrical pulse. Step angle = 360°/(steps per turn). With 200 steps per turn it is 1.8°, and 2.5 turns need 500 pulses. It needs no sensor, as long as the load is not too heavy and no step is lost.', 'A servo motor measures its position and corrects it in a closed loop. It is used if the load changes or the movement must be fast.'] },
+    { h: 'On-off control', p: ['A fridge switches its motor only on or off. With a single limit it would switch all the time. So there are two limits, and between them the state is kept. The temperature then swings a little between the limits. It is cheap, and good enough if the plant is slow.'] },
+    { h: 'Connecting loops', p: ['Cascade: an outer, slow controller does not move the valve itself. It gives the goal to an inner, fast controller. For a heater the outer loop controls the temperature and the inner one the steam flow. If the steam pressure changes, the inner loop corrects the flow before the temperature notices.', 'Feed-forward: a disturbance is measured, and the controller acts before the output changes. It cannot see its own mistakes, so it is used together with feedback.', 'Ratio control: one flow is measured, and the other one follows in a fixed ratio, such as air to fuel in a burner.'], pic: r`   goal T             goal F
+    --->[ outer, slow ]--->[ inner, fast ]--> valve
+           ^                  ^                 |
+           |                  +--- flow F ------+
+           +------ temperature T --- heater <---+` },
+    { h: 'The computers', p: ['A PLC is a strong small computer for on-off logic. It reads all inputs, solves its program, writes all outputs, and starts again. One round is called a scan. The program is often drawn as a ladder diagram, where contacts in series mean AND, and contacts in parallel mean OR.', 'A DCS consists of many controllers spread over a plant and joined by a network. It suits continuous processes, such as a refinery. SCADA watches and commands places that are far away, such as pumps and pipelines.'] },
+  ],
+  words: [['C_v', 'a number for the size of a valve'], ['fail closed', 'the valve closes when the air is lost'], ['stepper motor', 'turns by a fixed angle per pulse'], ['cascade', 'an outer loop gives the goal to an inner loop'], ['feed-forward', 'acts on a measured disturbance before the output changes'], ['PLC', 'a strong computer for on-off logic'], ['SCADA', 'watches and commands distant places']],
+  ask: [['A valve passes 12 units at ΔP = 4. What does it pass at ΔP = 9?', '12 × 3/2 = 18 units.'], ['Which loop of a cascade must be the faster one?', 'The inner one.'], ['In a ladder diagram two contacts are parallel. Which logic is it?', 'OR.']],
+},
 };
