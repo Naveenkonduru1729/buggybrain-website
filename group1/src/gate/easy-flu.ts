@@ -96,4 +96,234 @@ for ratio in (0.25, 0.5, 0.75):
   words: [['ṁ', 'mass per second, ρAV'], ['momentum equation', 'force = mass per second × change of velocity'], ['jet', 'a free beam of water'], ['head', 'energy per weight, a height in metres'], ['efficiency', 'useful power divided by the power put in'], ['Pelton wheel', 'a turbine with cups that turn a jet back'], ['α', 'corrects the energy for uneven speeds in the pipe']],
   ask: [['A jet of 0.002 m² with 15 m/s hits a fixed plate. What is the force?', '1000 × 0.002 × 225 = 450 N.'], ['A turbine uses 3 m³/s and a head of 20 m with 90% efficiency. What is its power, with g = 10 m/s²?', '600 × 0.9 = 540 kW.'], ['The speed falls suddenly from 5 to 1 m/s. What head is lost, with g = 10 m/s²?', '16/20 = 0.8 m.']],
 },
+pipeflow: {
+  parts: [
+    { h: 'What does it cost to push water through a pipe?', p: ['A long water pipe needs a pump, even if it lies level. The water rubs on the wall, and energy becomes heat. The pressure falls along the pipe. This lesson finds how much. The answer depends on whether the flow is calm or wild.'] },
+    { h: 'The Reynolds number', p: ['In laminar flow the water moves in smooth layers. In turbulent flow eddies mix it. The inertia of the water keeps eddies alive, and the viscosity stops them. Their ratio is the Reynolds number Re = ρVd/μ, without a unit. V is the mean speed, d the diameter, μ the viscosity.', 'In a pipe the flow is laminar below about 2300 and turbulent above about 4000. Water with 1 m/s in a pipe of 50 mm has Re = 1000 × 1 × 0.05/0.001 = 50,000. So water in houses is nearly always turbulent, and thick oil is often laminar.'] },
+    { h: 'The laminar case can be calculated', p: ['Take a cylinder of fluid with the radius r and the length L inside the pipe. The pressure pushes with Δp πr², and the friction holds with τ2πrL. So τ = Δp r/(2L): zero in the middle and largest at the wall. This is true for every steady flow.', 'In laminar flow τ = -μ du/dr. Integrate with u = 0 at the wall: u = Δp(R² - r²)/(4μL). This is a parabola, and its mean is half of the largest speed. So V = ΔpR²/(8μL), or Δp = 32μVL/d².', 'With the flow Q = Vπd²/4 this is Δp = 128μQL/(πd⁴). At the same Q half the diameter needs 16 times the pressure.'], pic: r`   laminar             turbulent
+   ==========          ==========
+   --.                 ------.
+   -----.              --------.
+   -------> 2V         ---------> 1.2V
+   -----'              --------'
+   --'                 ------'
+   ==========          ==========` },
+    { h: 'One formula for both', p: ['Engineers write the loss as a height: h_f = f(L/d)V²/(2g), the formula of Darcy and Weisbach. f is the friction factor. Compare it with the laminar result, and f = 64/Re follows.', 'In turbulent flow f comes from measurements, collected in the Moody chart. It depends on Re and on the relative roughness of the wall, ε/d. For a very rough flow only ε/d counts.', 'The program takes oil with μ = 0.08 Pa s and ρ = 850 kg/m³ in 10 m of a 25 mm pipe and uses both ways. Some books use the Fanning factor, which is a quarter of f.'], code: r`mu, rho, d, V, L = 0.08, 850, 0.025, 1.2, 10
+Re = rho * V * d / mu
+f = 64 / Re
+print("Re", round(Re), " f", round(f, 3))
+print(round(32 * mu * V * L / d**2), "Pa")
+print(round(f * L / d * rho * V**2 / 2), "Pa")`, lang: 'py', out: 'Re 319  f 0.201\n49152 Pa\n49152 Pa\n' },
+    { h: 'A turbulent example', p: ['Water flows with 1.5 m/s through 200 m of a 100 mm pipe, f = 0.02. h_f = 0.02 × 2000 × 2.25/19.62 = 4.59 m. The flow is 0.0118 m³/s, so the pump needs ρgQh_f = 530 W only for the friction.', 'At a given Q, V goes with 1/d², so h_f goes with Q²/d⁵ if f stays the same. A pipe that is 10% wider has 38% less loss. So a slightly larger pipe often pays.'] },
+    { h: 'Valves, bends and several pipes', p: ['A valve or a bend makes eddies. Its loss is KV²/(2g), with K from a table. It equals the loss of a straight pipe of the length Kd/f.', 'Pipes in a row: the same Q flows through all, and the losses add. Pipes side by side: they begin and end at the same points, so the loss is the same in each, and the flows add. Example: two equal pipes side by side carry Q/2 each. Each loses only a quarter of what one pipe with the whole Q would lose.'] },
+  ],
+  words: [['laminar', 'flow in smooth layers'], ['turbulent', 'flow mixed by eddies'], ['Reynolds number', 'ρVd/μ, inertia compared with viscosity'], ['friction factor f', 'number in the formula of Darcy and Weisbach'], ['head loss h_f', 'lost energy as a height in metres'], ['relative roughness', 'height of the bumps divided by d'], ['loss coefficient K', 'loss of a valve or bend in units of V²/(2g)']],
+  ask: [['Re = 1600. What is f?', '64/1600 = 0.04.'], ['f = 0.02, L = 50 m, d = 0.05 m, V = 2 m/s and g = 10 m/s². What is the loss?', '0.02 × 1000 × 0.2 = 4 m.'], ['Two pipes lie side by side. What is equal in both?', 'The head loss.']],
+},
+boundarylayer: {
+  parts: [
+    { h: 'The slow layer at the wall', p: ['Air flows over a car. Right at the surface it does not move at all, because it sticks to the metal. A little further out it has the full speed U. The thin layer in between is the boundary layer. Outside it friction hardly matters. Inside it everything happens that makes drag.'] },
+    { h: 'How thick is it?', p: ['The slowness spreads from the wall into the flow like heat. In the time t it reaches a distance of about √(νt), with the kinematic viscosity ν. Up to the place x, counted from the front edge, the fluid needs about t = x/U. So δ is proportional to √(νx/U) = x/√Re_x, with Re_x = Ux/ν. The exact calculation for a flat plate gives δ = 5x/√Re_x in laminar flow.', 'Example: air with ν = 1.5 × 10⁻⁵ m²/s and U = 2 m/s. At x = 0.3 m Re_x = 40,000, so δ = 1.5/200 m = 7.5 mm. Four times further back the layer is only twice as thick.', 'Above Re_x of about 5 × 10⁵ the layer becomes turbulent. It is then thicker and rubs more.'], pic: r`   U ->  ------------------------------
+   U ->  ---------------------- _ . - '
+   U ->  ------------- _ . - '
+   U ->  ------ . - '     slow layer
+   U ->  - '              delta
+         ==============================
+         x = 0       plate` },
+    { h: 'Two other thicknesses', p: ['The edge of the layer is not sharp. Two exact measures help. The displacement thickness δ* = ∫(1 - u/U)dy says how far the slow layer pushes the outer flow away. The momentum thickness θ = ∫(u/U)(1 - u/U)dy measures the lost momentum, and this is the drag.', 'Their ratio H = δ*/θ is the shape factor. The program takes u/U = 2η - η² with η = y/δ and adds small slices. The exact values are 1/3, 2/15 and 2.5.'], code: r`n = 10000
+d1 = d2 = 0
+for i in range(n):
+    e = (i + 0.5) / n
+    u = 2 * e - e * e
+    d1 += (1 - u) / n
+    d2 += u * (1 - u) / n
+print(round(d1, 4), round(d2, 4), round(d1/d2, 2))`, lang: 'py', out: '0.3333 0.1333 2.5\n' },
+    { h: 'Drag', p: ['The force on a body is written as F = C_D × ½ρU²A. ½ρU² is the pressure of the stopped flow, and A is the area seen from the front, for a flat plate the wetted area. C_D has no unit and contains the shape. For one side of a laminar plate C_D = 1.328/√Re_L.', 'Example: a car with C_D = 0.3 and A = 2.2 m² at 25 m/s, ρ = 1.2 kg/m³. F = 0.3 × 375 × 2.2 = 248 N, and the power Fv is 6.2 kW. At twice the speed the force is 4 times as large and the power 8 times.'] },
+    { h: 'When the flow leaves the surface', p: ['Behind the widest part of a ball the outer flow slows down, so the pressure rises towards the back. The slow fluid at the wall has little momentum and cannot run against it. It stops and turns back. The flow leaves the surface: this is separation. At this point ∂u/∂y = 0 at the wall.', 'Behind it is a wide wake with low pressure, which pulls the body back. For a ball this pressure drag is much larger than the friction.', 'A turbulent layer brings fast fluid to the wall and separates later. So the wake is smaller. The dimples of a golf ball make the layer turbulent for this reason.'] },
+    { h: 'Very slow motion', p: ['For Re below 1 inertia does not matter. Stokes found for a ball F = 3πμdV. A falling ball gets a steady speed when F equals its weight minus the lift: V = (ρ_b - ρ)gd²/(18μ).', 'Example: a grain of sand of 0.1 mm with 2650 kg/m³ sinks in water with 1650 × 9.81 × 10⁻⁸/0.018 = 0.009 m/s. Re is 0.9, so the formula is just allowed.'] },
+  ],
+  words: [['boundary layer', 'the thin slow layer at a wall'], ['δ', 'its thickness up to 99% of U'], ['displacement thickness δ*', 'how far the outer flow is pushed away'], ['momentum thickness θ', 'measures the lost momentum'], ['drag coefficient C_D', 'drag divided by ½ρU²A'], ['separation', 'the flow leaves the surface'], ['wake', 'the region of eddies behind a body']],
+  ask: [['δ is 3 mm at x = 0.1 m in laminar flow. How thick is it at 0.9 m?', '√9 = 3 times, so 9 mm.'], ['The speed of a car is made 3 times larger. What happens to the power against the drag?', '27 times.'], ['Where does the flow not move at all?', 'Directly at the wall.']],
+},
+similarity: {
+  parts: [
+    { h: 'Testing a ship in a small tank', p: ['Nobody builds a ship only to see if it works. A small model is tested first. But how fast must the model go, and how do we get the real force from the small one? The answer comes from the units alone.'] },
+    { h: 'Groups without a unit', p: ['Nature does not know metres or seconds. So a true law can always be written with quantities that have no unit. Example: on which quantities can the time T of a pendulum depend? On its length l, on g, and perhaps on its mass m. Kilograms appear only in m, so nothing can cancel them, and m drops out. T√(g/l) has no unit. So it must be a fixed number. An experiment or a calculation gives 2π.', 'The theorem of Buckingham counts such groups. With n quantities and m base units, usually kg, m and s, there are n - m groups. For the pendulum 4 - 3 = 1.'] },
+    { h: 'The drag of a ball', p: ['The force F depends on the speed V, the diameter d, the density ρ and the viscosity μ. These are 5 quantities with 3 base units, so 2 groups. To find them, choose three quantities that contain all units and make no group by themselves, here ρ, V and d. Then combine each other quantity with them.', 'F/(ρV²d²) has no unit: N divided by (kg/m³)(m²/s²)(m²) = N. And ρVd/μ, the Reynolds number. So F/(ρV²d²) depends only on Re. Instead of a table with four columns, one single curve is enough, for every ball in every fluid.'] },
+    { h: 'Which group counts?', p: ['Each group compares two forces. Reynolds ρVL/μ: inertia to viscosity. Froude V/√(gL): inertia to weight. Mach V/a: speed to speed of sound. Weber ρV²L/σ: inertia to surface tension.', 'Model and reality behave alike if they have the same shape and the same value of the important group. For pipes, cars and submarines this is Reynolds. Where the water has a free surface with waves, as with ships, dams and rivers, it is Froude.'] },
+    { h: 'A Reynolds model', p: ['A submarine makes 4 m/s. Its model is 10 times smaller and is tested in the same water. VL must be equal, so the model needs 40 m/s. The smaller the model, the faster the flow. This is often not possible, and then air under pressure or another fluid is used.', 'The force goes with ρV²L². V is 10 times larger and L 10 times smaller. So in the same fluid both forces are equal.'] },
+    { h: 'A Froude model', p: ['Let λ be the length of the real thing divided by the length of the model. From the same V/√(gL) follows that speeds go with √λ. Time = length/speed, so it also goes with √λ. A flow is speed × area, so λ^2.5. A force is ρV²L², so λ³ in the same liquid.', 'Example: λ = 25. A ship that makes 10 m/s needs a model speed of 2 m/s. If the model feels 2 N, the real force is 2 × 15,625 = 31 kN. The program lists the factors.'], code: r`lam = 25
+for name, power in [("length", 1), ("speed", 0.5),
+        ("time", 0.5), ("flow", 2.5),
+        ("force", 3), ("power", 3.5)]:
+    print(name, round(lam ** power))`, lang: 'py', out: 'length 25\nspeed 5\ntime 5\nflow 3125\nforce 15625\npower 78125\n' },
+    { h: 'Both at the same time?', p: ['A ship has waves and friction. Froude wants a slow model, and Reynolds a fast one. In the same water both are not possible. So the test is made with the right Froude number. The friction is calculated for the model and subtracted, the rest is scaled with λ³, and then the calculated friction of the real ship is added.'], pic: r`   model 1/25 in the same water
+
+   Froude    wants  V / 5
+   Reynolds  wants  V x 25
+                      |
+   test with Froude, calculate the friction` },
+  ],
+  words: [['group without unit', 'quantities combined so that all units cancel'], ['Buckingham', 'n quantities and m base units give n - m groups'], ['Reynolds number', 'inertia compared with viscosity'], ['Froude number', 'inertia compared with weight'], ['λ', 'real length divided by model length'], ['similar', 'same shape, and forces in the same ratio']],
+  ask: [['A problem has 7 quantities and 3 base units. How many groups are there?', '4.'], ['λ = 16 with the same Froude number. How many times faster is the real ship?', '4 times.'], ['Which number is used for a car in a wind tunnel?', 'Reynolds.']],
+},
+compressible: {
+  parts: [
+    { h: 'When air is no longer like water', p: ['Water keeps its density. Air does too, as long as it moves slowly. But near the speed of sound its density changes strongly, and things happen that seem upside down. A fast gas gets faster where the channel becomes wider.'] },
+    { h: 'The speed of sound', p: ['A small change of pressure travels through a gas with a = √(γRT). T is in kelvin, R = 287 J/(kg K) for air, and γ = c_p/c_v = 1.4. At 288 K, or 15 °C, a = 340 m/s. In cold air sound is slower.', 'The Mach number is M = V/a. For M < 1 the gas in front gets a message that something is coming, and moves aside. For M > 1 it does not. Below about 0.3 the density changes by less than 5%, and the formulas for liquids are good enough.'] },
+    { h: 'Stopping the gas', p: ['If a gas is stopped without losing heat, its energy of motion warms it: c_pT₀ = c_pT + V²/2. T₀ is the stagnation temperature. With c_p = γR/(γ - 1) this becomes T₀/T = 1 + (γ - 1)M²/2.', 'Example: an aircraft flies with 250 m/s in air of 223 K. T₀ = 223 + 62,500/2010 = 254 K at its nose. If nothing is lost, the pressures follow p₀/p = (T₀/T)^(γ/(γ-1)). For air the power is 3.5.'] },
+    { h: 'Why a fast gas needs more room', p: ['The same mass ρAV passes every cut. So dρ/ρ + dV/V + dA/A = 0. Newton gives dp = -ρV dV, and for sound dp = a²dρ. Together dρ/ρ = -M² dV/V. So dA/A = (M² - 1)dV/V.', 'For M < 1 the bracket is negative: a narrower channel makes the gas faster, as with water. For M > 1 it is positive. The density now falls faster than the speed grows, so the gas needs a wider channel to become faster. M = 1 is possible only where dA = 0, in the throat.', 'So a rocket nozzle first becomes narrow and then wide.'], pic: r`   \__                    __/
+      \__             ___/
+   M<1   \___________/   M>1 -->
+   -->       M = 1       faster and
+          ___________    faster
+       __/           \___
+   ___/                  \__
+   /    throat = smallest   \ ` },
+    { h: 'Choking', p: ['A tank with the pressure p₀ empties through a nozzle that only narrows. Lower the outside pressure, and the flow grows, until M = 1 at the exit. There p* = p₀ × (2/(γ + 1))^(γ/(γ-1)) = 0.528p₀ for air, and T* = T₀/1.2. A still lower outside pressure changes nothing, because its message cannot run against the gas. The nozzle is choked.', 'Example: p₀ = 6 bar, outside 1 bar. 0.528 × 6 = 3.17 bar is more than 1 bar. So it is choked, and the gas leaves with 3.17 bar.'] },
+    { h: 'Area and Mach number', p: ['For flow without losses each M belongs to one ratio A/A*, where A* is the area at which M = 1. For air A/A* = (1/M)((1 + 0.2M²)/1.2)³. The program shows that two Mach numbers can have the same area, one below and one above 1.'], code: r`def area(M):
+    return ((1 + 0.2 * M * M) / 1.2) ** 3 / M
+for M in (0.5, 1, 1.5, 2, 3):
+    print(M, round(area(M), 3))`, lang: 'py', out: '0.5 1.34\n1 1.0\n1.5 1.176\n2 1.688\n3 4.235\n' },
+    { h: 'The normal shock', p: ['A gas with M > 1 that meets an obstacle cannot prepare for it. It changes suddenly in a layer thinner than a hair: the normal shock. Behind it M is always below 1. Pressure, density, temperature and entropy are higher. T₀ stays, because no heat is added, but p₀ falls, because energy is wasted.', 'For air M₂² = (1 + 0.2M₁²)/(1.4M₁² - 0.2). Example: M₁ = 2 gives M₂² = 1.8/5.4 = 1/3, so M₂ = 0.577. The pressure becomes 1 + 2.8(M₁² - 1)/2.4 = 4.5 times larger.'] },
+  ],
+  words: [['Mach number M', 'speed divided by the speed of sound'], ['stagnation temperature T₀', 'the temperature of the stopped gas'], ['throat', 'the narrowest place of a nozzle'], ['choked', 'M = 1 in the throat, the flow cannot grow any more'], ['A*', 'the area at which M would be 1'], ['normal shock', 'a sudden change from M > 1 to M < 1']],
+  ask: [['Air flows with M = 3. What is T₀/T?', '1 + 0.2 × 9 = 2.8.'], ['A tank has 10 bar, outside are 8 bar. Is a narrowing nozzle choked?', 'No, because 8 bar is more than 5.28 bar.'], ['What does not change across a normal shock?', 'The stagnation temperature T₀.']],
+},
+conduction: {
+  parts: [
+    { h: 'How heat passes through a wall', p: ['In winter heat leaves a room through the wall. No air passes. The atoms on the warm side shake more and push their neighbours, and so the energy is handed on. This is conduction. We want to know how much heat is lost and how to reduce it.'] },
+    { h: 'Fourier’s law', p: ['The heat flow through each square metre is q = -k dT/dx. The minus sign says that heat flows towards the colder side. k is the thermal conductivity in W/(m K): about 400 for copper, 1 for glass, 0.04 for foam.', 'In steady state the same q passes every layer of a flat wall. So the slope is constant, and the temperature falls in a straight line: Q = kAΔT/L, with the area A and the thickness L.'] },
+    { h: 'Walls are like resistors', p: ['Compare Q = ΔT/(L/(kA)) with Ohm’s law I = V/R. So R = L/(kA) is a thermal resistance. Layers behind each other carry the same Q, so their resistances add.', 'There is also a thin layer of air at each surface. It gives 1/(hA), where h is the surface coefficient. Example for 1 m²: inside 1/8 = 0.125, brick 0.2 m with k = 0.8 gives 0.25, outside 1/25 = 0.04. Together 0.415 m²K/W. At a difference of 30 K 72 W are lost. With 5 cm of foam, 0.05/0.04 = 1.25, only 30/1.665 = 18 W.', 'The value U = 1/ΣR per square metre is called the overall coefficient.'], pic: r`   warm |  brick   | foam | cold air
+   20 --.          |      |
+        | ' - .    |      |
+        |       ' -.      |
+        |          |\     |
+        |          | \    |
+        |          |  \   |
+        |          |   \  |
+        |          |    \ |
+        |          |     '.___ -10
+   the largest drop is in the foam` },
+    { h: 'Pipes', p: ['In a pipe wall the heat spreads over a growing area 2πrL. So Q = -k2πrL dT/dr. Separate and integrate: R = ln(r₂/r₁)/(2πkL). The temperature follows a logarithm, steep inside and flatter outside. For a hollow ball R = (1/r₁ - 1/r₂)/(4πk).'] },
+    { h: 'When insulation makes it worse', p: ['A thicker cover on a wire has two effects. Its own resistance grows, but so does the outer area, and this lowers the resistance 1/(h2πrL) of the surface. The sum is ln(r/r₁)/(2πk) + 1/(2πrh) for one metre. Its derivative is zero at r = k/h, the critical radius. Up to there more insulation loses more heat.', 'The program takes a wire with r₁ = 1 mm, k = 0.15, h = 10 and ΔT = 40 K. So the critical radius is 15 mm. For electric cables this is welcome. Steam pipes are usually thicker than this radius, so there insulation always helps.'], code: r`from math import log, pi
+for mm in (1, 5, 15, 40):
+    r = mm / 1000
+    R = log(r / 0.001) / (2 * pi * 0.15)
+    R += 1 / (10 * 2 * pi * r)
+    print(mm, "mm:", round(40 / R, 1), "W per m")`, lang: 'py', out: '1 mm: 2.5 W per m\n5 mm: 8.2 W per m\n15 mm: 10.2 W per m\n40 mm: 9.3 W per m\n' },
+    { h: 'Heat made inside', p: ['A current in a plate makes the heat q̇ in each cubic metre. In steady state all of it must leave. For a plate of the thickness 2L, cooled equally on both sides, k d²T/dx² = -q̇. So the temperature is a parabola, hottest in the middle: T_max = T_s + q̇L²/(2k), where T_s is the temperature of the surface.', 'Example: q̇ = 2 × 10⁶ W/m³, thickness 20 mm, k = 20 W/(m K). L is 10 mm, so the middle is 2 × 10⁶ × 10⁻⁴/40 = 5 K hotter.'] },
+  ],
+  words: [['conductivity k', 'heat flow per area for a slope of 1 K per metre'], ['thermal resistance', 'temperature difference divided by heat flow'], ['surface coefficient h', 'heat flow per area and kelvin into the air'], ['U', 'overall coefficient, 1/ΣR for one square metre'], ['critical radius', 'k/h, where a covered wire loses most heat'], ['q̇', 'heat made in each cubic metre']],
+  ask: [['A wall of 0.3 m with k = 0.6 W/(m K) has a difference of 20 K between its faces. What is q?', '0.6 × 20/0.3 = 40 W/m².'], ['Three layers have R = 0.1, 0.5 and 0.4 m²K/W. What is q at 25 K?', '25 W/m².'], ['k = 0.2 and h = 8. What is the critical radius of a cable?', '0.025 m = 25 mm.']],
+},
+finslumped: {
+  parts: [
+    { h: 'Two questions about metal parts', p: ['Why does a motorcycle engine have thin ribs? And how long does a hot screw need to cool down? The first question is about steady heat along a thin piece of metal. The second one is about time. Both have an exponential function as the answer.'] },
+    { h: 'The fin', p: ['Air takes heat badly, its h is small. So we give it more area. Ribs, called fins, stick out from the hot surface.', 'Take a slice dx of a fin with the cross-section A and the outline P. Heat flows in by conduction, and a part leaves through the surface P dx to the air. With θ = T - T_air the balance is kA d²θ/dx² = hPθ. So θ″ = m²θ with m = √(hP/(kA)).', 'For a very long fin θ = θ_b e^(-mx), where θ_b is the value at the base. The heat that enters at the base is kAmθ_b = √(hPkA) θ_b. For a fin of the length L whose tip loses nothing, this is multiplied by tanh(mL).'], pic: r`   hot  |====================  tip
+   base |   -->   -->  -> >
+        |====================
+            ^   ^   ^   ^  to the air
+
+   temperature above the air:
+   |.
+   | ' .
+   |     ' - . _
+   |              ' ' - - -
+   +-----------------------> x` },
+    { h: 'Is it a good fin?', p: ['The fin efficiency compares the real heat with the heat of a fin that is as hot as its base everywhere: η = tanh(mL)/(mL). The effectiveness compares the heat with the fin to the heat of the same spot without it.', 'The program takes an aluminium rod: 10 mm thick, 100 mm long, k = 200, h = 25 W/(m² K), base 80 K above the air. The rod gives 34 times more than the bare spot. It follows that fins should be thin and made of a good conductor. They belong on the side with the small h, usually the air side.'], code: r`from math import pi, sqrt, tanh
+d, L, k, h, tb = 0.01, 0.1, 200, 25, 80
+P, A = pi * d, pi * d * d / 4
+m = sqrt(h * P / (k * A))
+Q = sqrt(h * P * k * A) * tb * tanh(m * L)
+print("efficiency", round(tanh(m*L) / (m*L), 2))
+print("with", round(Q, 2), "W")
+print("without", round(h * A * tb, 2), "W")`, lang: 'py', out: 'efficiency 0.86\nwith 5.41 W\nwithout 0.16 W\n' },
+    { h: 'One temperature or many?', p: ['A hot body loses heat at its surface. If heat flows easily inside, the whole body has almost one temperature. The Biot number compares both resistances: Bi = hL_c/k, with the k of the solid and L_c = volume/surface. Below 0.1 one temperature is a good model.', 'L_c is half the thickness for a plate that is cooled on both sides, r/2 for a long rod and r/3 for a ball.'] },
+    { h: 'Cooling down', p: ['For Bi < 0.1 the energy balance is -ρcV dθ/dt = hAθ. θ falls in proportion to itself, so θ = θ₀e^(-t/τ) with the time constant τ = ρcV/(hA) = ρcL_c/h.', 'Example: a steel ball of 12 mm with ρ = 7800 kg/m³, c = 460 J/(kg K), k = 45, h = 60. L_c = 2 mm and Bi = 0.0027, so the model is good. τ = 7800 × 460 × 0.002/60 = 120 s.', 'How long from 500 °C to 100 °C in air of 30 °C? The differences are 470 and 70. t = 120 × ln(470/70) = 228 s. Always use differences to the air, and never the °C values themselves.'] },
+    { h: 'A fast thermometer', p: ['A thermocouple shows its own temperature, not that of the gas. After one τ it has covered 63% of the way, after 3τ 95%. For a fast answer τ must be small, so the wire must be thin.', 'In a thick body the change first reaches only a layer near the surface. Its depth is about √(αt), where α = k/(ρc) is the thermal diffusivity. The Fourier number Fo = αt/L_c² measures how far the change has come.'] },
+  ],
+  words: [['fin', 'a thin piece of metal that gives more area'], ['m', '√(hP/(kA)), how quickly the fin gets colder'], ['fin efficiency', 'real heat compared with a fin as hot as its base'], ['effectiveness', 'heat with the fin divided by heat without it'], ['Biot number', 'hL_c/k, resistance inside compared with outside'], ['L_c', 'volume divided by surface'], ['time constant τ', 'after it 37% of the difference are left']],
+  ask: [['h = 100, L_c = 3 mm and k = 30. Is one temperature a good model?', 'Bi = 0.01, so yes.'], ['τ = 40 s. A part is 200 K hotter than the air. How much is it after 80 s?', '200/e² = 27 K.'], ['On which side of a car radiator are the fins, and why?', 'On the air side, because its h is small.']],
+},
+convection: {
+  parts: [
+    { h: 'Why blowing cools the soup', p: ['At the surface of a hot body the fluid sticks to it. So the heat must cross the first layer by conduction, as in a wall. If the fluid moves, it carries the heat away and keeps this layer thin. This is convection. Newton’s formula is Q = hA(T_wall - T_fluid). The whole difficulty is hidden in h.', 'In forced convection a fan or a pump moves the fluid. In natural convection it moves by itself, because warm fluid is lighter and rises.'] },
+    { h: 'The Nusselt number', p: ['At the wall q = -k dT/dy and also q = hΔT. So h = k/δ_T, if the temperature falls over a layer of about δ_T. The Nusselt number Nu = hL/k says how many times more heat passes than through a resting layer of the thickness L. k belongs to the fluid here, and L is the pipe diameter or the plate length.', 'Experiments give Nu as a function of two other numbers, and from it h = Nu k/L.'] },
+    { h: 'Reynolds and Prandtl', p: ['The Reynolds number says whether the flow is calm or turbulent. The Prandtl number Pr = ν/α = μc/k compares how quickly slowness and heat spread in the fluid. Air has 0.7, water about 7, oil some hundreds or more, liquid metals about 0.01.', 'So Pr compares the two boundary layers: δ/δ_T ≈ Pr^(1/3) in laminar flow. In oil the heat stays in a much thinner layer than the slowness.'] },
+    { h: 'Flow in a pipe', p: ['Laminar and fully formed: Nu is a constant, 3.66 for a fixed wall temperature and 4.36 for a fixed heat flow. The speed does not matter.', 'Turbulent: Nu = 0.023 Re^0.8 Pr^n, with n = 0.4 if the fluid is heated and 0.3 if it is cooled. This is the formula of Dittus and Boelter. So twice the speed gives 2^0.8 = 1.74 times the h.', 'Along the pipe the fluid approaches the wall temperature: ṁc dT = hπd(T_w - T)dx. So the difference falls by the factor e^(-hπdL/(ṁc)). The program heats water from 20 °C in 3 m of a 25 mm pipe with a wall of 80 °C.'], code: r`from math import pi, exp
+d, V, k = 0.025, 1.2, 0.61
+Re, Pr = V * d / 0.8e-6, 5.5
+Nu = 0.023 * Re**0.8 * Pr**0.4
+h = Nu * k / d
+m = 1000 * V * pi * d * d / 4
+out = 80 - 60 * exp(-h * pi * d * 3 / (m * 4180))
+print(round(Re), round(Nu), round(h))
+print("leaves with", round(out, 1), "C")`, lang: 'py', out: '37500 208 5064\nleaves with 43.0 C\n' },
+    { h: 'Natural convection', p: ['Without a fan the lift of warm fluid drives the flow. The Grashof number Gr = gβΔTL³/ν² compares this lift with the viscosity. β says how much the volume grows per kelvin. For a gas β = 1/T with T in kelvin.', 'Ra = Gr × Pr takes the place of Re: Nu goes with Ra^(1/4) in laminar and with Ra^(1/3) in turbulent flow. The h of resting air is only about 5 W/(m² K), and that of flowing water some thousands.'] },
+    { h: 'Boiling', p: ['Heat a surface under water more and more. First the water only moves. Then bubbles rise and stir it, and the heat flow grows very fast. This is nucleate boiling. At the critical heat flux there are so many bubbles that they join to a layer of steam. Steam conducts badly, so the heat flow falls, although the surface is hotter. Later the whole surface is covered: film boiling.', 'If a given power must leave, as from a nuclear fuel rod, passing this point makes the metal suddenly very hot. So machines stay safely below it. A water drop that dances on a very hot pan rides on such a film.'], pic: r`   log q
+     |         critical
+     |            .               .
+     |          .'  '.          .'
+     |        .'      '.      .'
+     |      .' bubbles  '. _ .'  film
+     |   _.'               lowest point
+     | .'  no bubbles      (Leidenfrost)
+     +----------------------------------->
+            wall temperature - 100 C` },
+    { h: 'Condensation', p: ['Steam on a cold wall becomes water. Usually the water forms a film that runs down. The heat must pass through this film, so a thin film is good, and short walls are better than high ones. If the water forms single drops, parts of the wall stay free, and h is 5 to 10 times larger. But this is hard to keep up.'] },
+  ],
+  words: [['convection', 'heat carried by a moving fluid'], ['h', 'heat transfer coefficient, W/(m² K)'], ['Nusselt number Nu', 'hL/k with the k of the fluid'], ['Prandtl number Pr', 'μc/k, compares the spread of slowness and heat'], ['Grashof number Gr', 'lift of warm fluid compared with viscosity'], ['nucleate boiling', 'boiling with single bubbles'], ['critical heat flux', 'the largest heat flow of bubble boiling']],
+  ask: [['Nu = 80, k = 0.6 W/(m K) and d = 40 mm. What is h?', '80 × 0.6/0.04 = 1200 W/(m² K).'], ['Laminar flow in a pipe gets twice as fast. What happens to h far from the inlet?', 'Nothing, Nu stays constant.'], ['Why does film boiling carry little heat?', 'The layer of steam is a bad conductor.']],
+},
+heatexchangers: {
+  parts: [
+    { h: 'Giving heat, but not mixing', p: ['In a car the hot cooling water must give its heat to the air, but the two must not mix. So they flow on two sides of a thin wall. Such a device is a heat exchanger. Usually two things are asked: how large must the wall be, or how warm do the fluids leave?'] },
+    { h: 'The balance', p: ['What the hot side loses, the cold side gains: Q = ṁ_hc_h(T_h1 - T_h2) = ṁ_cc_c(T_c2 - T_c1). The product C = ṁc is the heat that the stream takes per kelvin.', 'Example: oil with C = 2 kW/K cools from 90 to 60 °C, so Q = 60 kW. Water with C = 3 kW/K warms from 20 °C by 20 K to 40 °C.'] },
+    { h: 'Parallel flow and counter flow', p: ['In parallel flow both streams enter at the same end. The difference is large there and becomes small. The cold stream can never leave warmer than the hot one. In counter flow they enter at opposite ends. The difference is more even, and the cold stream may leave warmer than the hot one leaves.'], pic: r`   parallel              counter flow
+
+   90 .                  90 .
+       ' - . _  60            ' - . _  60
+             _  40       40 .
+         _ .                   ' - . _
+   20 .                                20
+
+   differences 70, 20    differences 50, 40` },
+    { h: 'The mean difference', p: ['On a small piece of wall dQ = UΔT dA, with the overall coefficient U. The change of ΔT along the wall is proportional to dQ, so it is proportional to ΔT itself. So ΔT falls like an exponential. Its mean is the logarithmic mean ΔT_lm = (ΔT₁ - ΔT₂)/ln(ΔT₁/ΔT₂), where ΔT₁ and ΔT₂ are the differences at the two ends. Then Q = UA ΔT_lm.', 'If both ends have the same difference, the mean is this difference. The program finds the area for the example above with U = 0.4 kW/(m² K). Counter flow needs less.'], code: r`from math import log
+def lm(a, b):
+    return (a - b) / log(a / b)
+for name, a, b in [("parallel", 90-20, 60-40),
+                   ("counter", 90-40, 60-20)]:
+    t = lm(a, b)
+    print(name, round(t, 1), "K,",
+          round(60 / (0.4 * t), 2), "m2")`, lang: 'py', out: 'parallel 39.9 K, 3.76 m2\ncounter 44.8 K, 3.35 m2\n' },
+    { h: 'The overall coefficient', p: ['The heat passes three resistances in a row: the layer inside, the wall, and the layer outside. For a thin metal wall 1/U = 1/h_i + 1/h_o. With h = 2000 and 500 W/(m² K) U = 1/(0.0005 + 0.002) = 400. So the worse side decides, and improving the better side brings little.', 'After some time dirt covers the wall and adds one more resistance.'] },
+    { h: 'If the outlet temperatures are not known', p: ['Then ΔT_lm cannot be written down. A second method helps. The largest possible heat is Q_max = C_min(T_h1 - T_c1), because the stream with the smaller C could at most reach the inlet temperature of the other one. The effectiveness is ε = Q/Q_max.', 'ε depends only on two numbers: NTU = UA/C_min, the size, and r = C_min/C_max. For counter flow ε = (1 - e^(-NTU(1-r)))/(1 - r e^(-NTU(1-r))). In the example NTU = 0.4 × 3.35/2 = 0.67 and r = 2/3. This gives ε = 0.43, and 0.43 × 2 × 70 = 60 kW, as it must be.'] },
+    { h: 'One side boils or condenses', p: ['While steam condenses, its temperature stays the same. It behaves like a stream with an infinite C, so r = 0. Then ε = 1 - e^(-NTU), and the direction of the flow does not matter. Example: NTU = 1 gives 63%.'] },
+  ],
+  words: [['parallel flow', 'both streams enter at the same end'], ['counter flow', 'the streams run against each other'], ['ΔT_lm', 'logarithmic mean of the differences at the two ends'], ['U', 'overall coefficient for wall and both layers'], ['C', 'mass per second times specific heat'], ['effectiveness ε', 'heat divided by the largest possible heat'], ['NTU', 'UA/C_min, the size of the exchanger']],
+  ask: [['Counter flow: hot 100 to 70 °C, cold 30 to 60 °C. What is ΔT_lm?', 'Both ends have 40 K, so 40 K.'], ['C_h = 5 and C_c = 2 kW/K, inlets 110 and 10 °C. What is Q_max?', '2 × 100 = 200 kW.'], ['Can the cold stream leave warmer than the hot one leaves?', 'Yes, but only in counter flow.']],
+},
+radiation: {
+  parts: [
+    { h: 'Heat without a carrier', p: ['Between the sun and the earth there is empty space. Conduction and convection are not possible there, and still we feel the heat. It comes as electromagnetic waves. Every body sends them out because its charges move with the heat, and it also takes in the waves of others.'] },
+    { h: 'How much is sent out?', p: ['A black body takes in all rays that hit it. It is also the strongest sender: E = σT⁴, with σ = 5.67 × 10⁻⁸ W/(m² K⁴) and T in kelvin. This is the law of Stefan and Boltzmann. Twice the temperature gives 16 times the heat.', 'Real surfaces send only the share ε, the emissivity: E = εσT⁴. Black paint has about 0.95, polished metal about 0.05.', 'Kirchhoff’s law says that the share α that a surface takes in equals ε at the same temperature. Otherwise a body could warm up by itself in a room where everything has the same temperature.'] },
+    { h: 'Which waves?', p: ['The hotter a body is, the shorter are its strongest waves: λ_max T = 2898 µm K, the law of Wien. The sun with 5800 K has its maximum at 0.5 µm, which is visible light. A body at 300 K has it at 9.7 µm, far infrared. So we do not see a warm wall, but a thermal camera does.'] },
+    { h: 'Who sees whom?', p: ['The view factor F₁₂ is the share of the rays from surface 1 that reach surface 2 directly. Two rules are enough for many tasks. All factors from one surface add up to 1, if it is surrounded completely. And A₁F₁₂ = A₂F₂₁.', 'Example: a half ball (1) closed by a flat disc (2). The disc is flat and sees only the half ball, so F₂₁ = 1. F₁₂ = A₂/A₁ = πr²/(2πr²) = 0.5. The other half of its rays falls on the half ball itself: F₁₁ = 0.5.'], pic: r`          . - ~ - .
+       .      1      .
+      /   \   |   /   \
+     /     \  |  /     \
+    +-------------------+
+              2
+    F21 = 1    F12 = 1/2    F11 = 1/2` },
+    { h: 'The exchange', p: ['A small body in a large room gets almost nothing of its own rays back. So Q = εAσ(T₁⁴ - T₂⁴). Example: a person with a surface of 1.5 m², 306 K, ε = 0.95, in a room of 293 K loses 0.95 × 1.5 × 5.67 × (3.06⁴ - 2.93⁴) = 113 W by radiation.', 'Between two surfaces rays go to and fro. Here resistances help again: each surface has (1 - ε)/(εA), and the space between them 1/(A₁F₁₂). For two large plates this gives q = σ(T₁⁴ - T₂⁴)/(1/ε₁ + 1/ε₂ - 1).'] },
+    { h: 'Shields', p: ['Put a thin shiny sheet between two plates. It is not connected to anything. Now the heat must cross two gaps, and each has shiny surfaces with a large resistance. The program uses plates of 600 and 400 K with ε = 0.8 and 0.4, and a shield with ε = 0.05 on both sides.', 'The heat flow falls to less than a tenth. Many such layers protect satellites. If all surfaces have the same ε, n shields reduce the flow to 1/(n + 1).'], code: r`def gap(e1, e2):
+    return 1/e1 + 1/e2 - 1
+E = 5.67 * (6**4 - 4**4)        # W/m2
+print(round(E / gap(0.8, 0.4)))
+print(round(E / (gap(0.8, 0.05) + gap(0.05, 0.4))))`, lang: 'py', out: '2144\n141\n' },
+  ],
+  words: [['black body', 'takes in all rays and sends the most'], ['emissivity ε', 'radiation compared with a black body'], ['Stefan-Boltzmann', 'E = εσT⁴'], ['Wien', 'λ_max T = 2898 µm K'], ['view factor F₁₂', 'the share of the rays from 1 that reach 2'], ['radiation shield', 'a shiny sheet between two surfaces']],
+  ask: [['A surface goes from 300 K to 600 K. How many times more does it send out?', '16 times.'], ['A₁ = 2 m², A₂ = 4 m² and F₁₂ = 0.6. What is F₂₁?', '2 × 0.6/4 = 0.3.'], ['Two plates exchange 900 W/m². Two shields with the same ε are put between them. What is left?', '900/3 = 300 W/m².']],
+},
 };
