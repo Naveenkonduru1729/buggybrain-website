@@ -172,4 +172,116 @@ print(last - net - 1)`, lang: 'py', out: '255.255.248.0 10.20.72.0 10.20.79.255\
   words: [['prefix', 'the common first bits of a network'], ['host', 'a computer in the network'], ['/p', 'the first p bits are the network'], ['mask', '1 for network bits, 0 for host bits'], ['broadcast address', 'all host bits are 1'], ['aggregation', 'joining neighbouring blocks into one row'], ['longest match', 'the row with the most fitting bits wins'], ['NAT', 'replaces private addresses by a public one']],
   ask: [['How many hosts fit into a /28?', '2⁴ - 2 = 14.'], ['What is the network address of 192.168.1.100/28?', 'The block size is 16, and 6 × 16 = 96. So 192.168.1.96.'], ['The rows 10.0.0.0/8 and 10.1.0.0/16 both fit. Which one is used?', '10.1.0.0/16, because its prefix is longer.']],
 },
+fragmentation: {
+  parts: [
+    { h: 'A packet that is too large', p: ['Every kind of link has a largest packet size, the MTU (maximum transmission unit). It counts the whole IP packet, header included. For Ethernet it is 1500 bytes.', 'A packet can start on a link with a large MTU and later meet one with a smaller MTU. An IPv4 router can then cut the data of the packet, which is called a datagram, into pieces. Each piece gets its own IP header and travels as a separate packet, a fragment. Only the final computer puts the pieces together, because they may take different ways and may be cut again.'] },
+    { h: 'What the receiver must know', p: ['Three entries in the header make it possible to put the data together. The identification is a number that is the same in all fragments of one datagram. The offset says where the data of this fragment begins in the original data. The bit MF, "more fragments", is 1 in every fragment except the last one.', 'The offset field has 13 bits, but the data can have almost 2¹⁶ bytes. So the offset is counted in units of 2³ = 8 bytes. It follows that every fragment except the last must hold a multiple of 8 bytes. Otherwise the next one could not write its beginning as a whole number.'] },
+    { h: 'The calculation', p: ['Let a datagram have 2420 bytes with a header of 20 bytes, and let the MTU be 1000. First step: the data has 2420 - 20 = 2400 bytes. Only the data is divided.', 'Second step: a fragment has room for 1000 - 20 = 980 bytes of data. 980 / 8 = 122.5, so we go down to 122 × 8 = 976 bytes.', 'Third step: 2400 / 976 = 2.5, so there are 3 fragments with 976, 976 and 2400 - 2 × 976 = 448 bytes. The offsets are 0, 122 and 244. With headers the lengths are 996, 996 and 468.'], pic: r`   fragment   data bytes     offset   MF   length
+   1          0 to 975       0        1    996
+   2          976 to 1951    122      1    996
+   3          1952 to 2399   244      0    468` },
+    { h: 'The same as a program', p: ['The program repeats one step: take as much as fits, and write down offset, MF and total length. All headers together make the sum of the lengths larger than before: 996 + 996 + 468 = 2460 = 2420 + 2 × 20. Two new headers have been added.'], code: r`data, mtu, header = 2400, 1000, 20
+room = (mtu - header) // 8 * 8
+start = 0
+while start < data:
+    size = min(room, data - start)
+    more = 1 if start + size < data else 0
+    print(start // 8, more, size + header)
+    start += size`, lang: 'py', out: '0 1 996\n122 1 996\n244 0 468\n' },
+    { h: 'Reading a single fragment', p: ['GATE also asks the opposite. A fragment has offset 122, a header of 20 bytes, a total length of 996 and MF = 1. Its first data byte is 122 × 8 = 976. It holds 996 - 20 = 976 bytes, so its last byte is 976 + 976 - 1 = 1951. We count bytes from 0.', 'The header length field counts in units of 4 bytes, so the value 5 means 20 bytes.', 'Offset 0 with MF 1 is the first fragment. An offset above 0 with MF 1 is one in the middle, and with MF 0 it is the last. Offset 0 with MF 0 is a datagram that was not cut.'] },
+    { h: 'Cutting a fragment again', p: ['Fragment 2 now meets a link with MTU 500. The room is 480 bytes, which is a multiple of 8. The 976 bytes become 480, 480 and 16.', 'The offsets still count from the start of the original data: 122, then 122 + 60 = 182, then 242. All three have MF = 1, also the last of them, because fragment 3 of the original datagram still follows.'] },
+    { h: 'The price, and how to avoid it', p: ['IP does not send anything again. If one fragment is lost, the receiver must throw away the whole datagram. If each fragment is lost with probability 0.1, independently of the others, three fragments all arrive with probability 0.9³ = 0.729. So the datagram is lost with probability 0.271.', 'Therefore senders try to avoid fragments. They set the bit DF, "do not fragment". A router that cannot send such a packet on throws it away and answers with an ICMP error message. In this way the sender finds the smallest MTU of the path. In IPv6 routers never cut packets.'] },
+  ],
+  words: [['MTU', 'the largest IP packet that a link can carry'], ['datagram', 'the original IP packet'], ['fragment', 'a part of the data with a header of its own'], ['offset', 'the start of a fragment in units of 8 bytes'], ['MF', '1 if more fragments follow'], ['DF', '1 if the packet must not be cut'], ['ICMP', 'the protocol for error messages of IP']],
+  ask: [['The MTU is 620 and the header has 20 bytes. How much data fits into a fragment that is not the last?', '620 - 20 = 600 = 75 × 8, so 600 bytes.'], ['Three full fragments of 600 bytes come first. Which offset has the fourth?', '1800 / 8 = 225.'], ['A packet has offset 50 and MF = 0. What is it?', 'The last fragment of a datagram.']],
+},
+tcp: {
+  parts: [
+    { h: 'Two services on top of IP', p: ['IP brings packets from computer to computer, but it may lose them, double them or change their order. On top of it, the transport layer offers two services to programs. Both use port numbers to find the right program.', 'UDP adds almost nothing. It sends single messages without any promise, but quickly. TCP offers a stream of bytes in which everything arrives, once and in order. Web pages and mail need this. For a live call, a late packet is often worth no more than a lost one, so UDP fits better.'] },
+    { h: 'Opening a connection', p: ['TCP numbers the bytes that it sends. Each side chooses its own first number. So before any data is sent, both must learn the number of the other side and confirm it. This takes three messages, the three-way handshake.', 'A SYN counts like one byte. That is why the answer to SYN with number 100 is ACK 101. The middle message does two things at once: it confirms the first SYN and sends its own.'], pic: r`   client                          server
+     |--- SYN, seq 100 ------------->|
+     |<-- SYN + ACK, seq 300, 101 ---|
+     |--- ACK 301 ------------------>|
+     |         connection open       |` },
+    { h: 'Sequence and ACK numbers', p: ['A piece of data with its TCP header is called a segment. Its sequence number is the number of its first data byte. The ACK number names the next byte that the receiver expects. ACKs are cumulative: ACK 1501 means that all bytes before 1501 have arrived.', 'Example: three segments of 500 bytes start at 1001, 1501 and 2001. The second one is lost. After the first the receiver sends ACK 1501. After the third it sends ACK 1501 again, because byte 1501 is still missing. When the second one comes at last, the answer is ACK 2501, since the third one has been stored.', 'The sender repeats a segment if no ACK comes within a certain time. This is a timeout.'] },
+    { h: 'Two windows', p: ['The sender may have several segments on the way. Two limits apply. Flow control protects the receiver: in each header it tells how much free room it has, the receive window. Congestion control protects the network. No router reports how full it is, so the sender makes its own estimate, the congestion window cwnd.', 'The sender may have at most the smaller of the two on the way. If cwnd is 12 segments, the receive window is 8, and 3 are on the way, 8 - 3 = 5 more may be sent.', 'One window can be sent in each round trip time RTT. So the speed is at most window / RTT. With 50,000 bytes and 100 ms this is 400,000 bits / 0.1 s = 4 Mbps, even on a much faster link.'] },
+    { h: 'Slow start and congestion avoidance', p: ['At the beginning nobody knows how much the network can take. TCP starts with a window of 1 MSS, the largest amount of data in one segment. Each ACK lets the window grow by 1 MSS. So after one round trip it has doubled: 1, 2, 4, 8. This is called slow start, although it grows exponentially.', 'When the window reaches the threshold, ssthresh, TCP becomes careful. From now on it grows by only 1 MSS in each round trip. This phase is called congestion avoidance.', 'The window never jumps over the threshold. From 8 with the threshold 12, the next value is 12.'] },
+    { h: 'After a loss', p: ['TCP takes a loss as a sign that a router is overloaded. After a timeout, the threshold becomes half of the present window, the window goes back to 1 MSS, and slow start begins again.', 'Three duplicate ACKs are a weaker sign. One segment is missing, but later ones have arrived, so the network still works. The sender repeats the missing segment at once (fast retransmit). TCP Reno then continues at about half the window. The older TCP Tahoe goes back to 1.', 'In the program the threshold is 8 at first, and a timeout happens when the window is 11. The new threshold is then 11 / 2 = 5, rounded down here.'], code: r`cwnd, threshold = 1, 8
+rounds = []
+for n in range(1, 13):
+    rounds.append(cwnd)
+    if n == 7:                       # timeout in round 7
+        threshold, cwnd = cwnd // 2, 1
+    elif cwnd < threshold:
+        cwnd = min(2 * cwnd, threshold)
+    else:
+        cwnd += 1
+print(rounds, threshold)`, lang: 'py', out: '[1, 2, 4, 8, 9, 10, 11, 1, 2, 4, 5, 6] 5\n' },
+    { h: 'Limits of the numbers, and the end', p: ['The sequence number has 32 bits, so the numbers repeat after 2³² bytes. At 2³⁰ bytes per second this happens after 4 seconds. An old segment that is still on the way could then be confused with a new one. Fast connections therefore also send time stamps.', 'A connection is closed in each direction separately, with FIN and ACK. The side that closes first waits for some time in the state TIME_WAIT, so that late segments cannot disturb a new connection.'] },
+  ],
+  words: [['segment', 'a piece of data with its TCP header'], ['sequence number', 'the number of the first data byte'], ['ACK number', 'the next byte that is expected'], ['receive window', 'the free room of the receiver'], ['cwnd', 'the congestion window, kept by the sender'], ['ssthresh', 'the threshold between doubling and + 1'], ['MSS', 'the largest amount of data in one segment'], ['RTT', 'the time there and back']],
+  ask: [['A segment has the number 3000 and 400 bytes of data, and nothing is missing. Which ACK comes back?', '3400.'], ['The window is 20 MSS when a timeout happens. What are the new threshold and the new window?', '10 MSS and 1 MSS.'], ['Which window protects the network, and who knows it?', 'The congestion window. Only the sender knows it.']],
+},
+sockets: {
+  parts: [
+    { h: 'A door for programs', p: ['TCP and UDP are parts of the operating system. A program needs a way to use them without knowing anything about packets and timers. This way is the socket.', 'A socket is one end of a communication. The program gets a number for it, as for an open file, and can read from it and write into it. Everything below is done by the operating system.', 'The two sides have different roles. The server waits at a known address and port. The client takes the first step, so it must know this address and port.'] },
+    { h: 'The calls of a TCP server', p: ['socket makes the socket. bind gives it an address and a port, such as 443. listen tells the system that connections may come, and how long the queue of waiting ones may be. Then accept takes the first connection out of this queue. If the queue is empty, accept waits.', 'The order follows from the meaning. A socket must exist before it can get a port. It needs the port before clients can find it. And a connection can be accepted only after the socket listens.', 'The client needs only socket and connect. If it has not called bind, the system chooses a free port for it.'], pic: r`   server                    client
+   socket
+   bind
+   listen                    socket
+   accept  <--handshake-->   connect
+   read    <--------------   write
+   write   -------------->   read
+   close                     close` },
+    { h: 'accept gives a new socket', p: ['accept does not use the listening socket for the conversation. It returns a new socket for this one client, and the listening socket stays free for the next one. So a server with 5 connected clients has 5 + 1 = 6 sockets open. Reading and writing always use the new socket.', 'To serve many clients at once, a server can start a thread or a process for each of them, or use the call select, which waits for many sockets at the same time.'] },
+    { h: 'What makes a connection unique?', p: ['All these connections end at the same port of the server. How does the system find the right socket for an arriving segment? It compares four values: source IP address, source port, target IP address and target port.', 'Two tabs of one browser have the same source address and the same target. But the system of the client gives each connection another source port. So the four values differ, and both can exist. One server port is enough for thousands of clients.'] },
+    { h: 'A stream has no borders', p: ['TCP transports bytes, not messages. If a client writes 100 bytes three times, the server may get them with one read of 300 bytes, or in several smaller parts. read returns what is there at this moment, at least 1 byte, and 0 when the other side has closed. So the program must mark the end of a message itself, for example by sending its length first.', 'The program below has both ends in one process. Note that connect works before accept is called, because the system does the handshake and puts the connection into the queue.'], code: r`import socket
+door = socket.socket()
+door.bind(('127.0.0.1', 0))       # 0: any free port
+door.listen(5)
+client = socket.socket()
+client.connect(door.getsockname())
+talk, address = door.accept()     # a new socket
+print(talk is door, address == client.getsockname())
+client.sendall(b'good ')
+client.sendall(b'morning')
+client.close()
+text = b''
+while True:
+    part = talk.recv(4)           # at most 4 bytes
+    if not part: break
+    text += part
+print(text.decode())`, lang: 'py', out: 'False True\ngood morning\n' },
+    { h: 'UDP sockets', p: ['UDP has no connection, so there is nothing to listen for and nothing to accept. The server calls socket and bind, and then recvfrom. This call returns one message and the address of its sender. The answer goes back with sendto.', 'One UDP socket can serve all clients. And UDP keeps the borders: one sendto is one message, and it arrives as a whole or not at all.'] },
+    { h: 'Which calls can wait?', p: ['A call blocks if the program stands still until something happens. accept blocks until a client comes. connect blocks until the handshake is finished. read blocks until data arrives or the other side closes. write can block too, if the buffer for sending is full. bind and listen return at once.', 'If the computer of the server is running but no program listens on the port, it answers with RST, and connect fails with "connection refused".'] },
+  ],
+  words: [['socket', 'one end of a communication, used like a file'], ['bind', 'gives the socket an address and a port'], ['listen', 'allows connections to come in'], ['accept', 'takes one connection and returns a new socket'], ['connect', 'the client starts the handshake'], ['block', 'to stand still until something happens'], ['stream', 'a row of bytes without borders']],
+  ask: [['Which call of the server returns a new socket?', 'accept.'], ['Two clients on the same computer are connected to the same server port. What differs?', 'The source port.'], ['Why does a UDP server not call accept?', 'UDP has no connections.']],
+},
+web: {
+  parts: [
+    { h: 'Names and numbers', p: ['People remember names such as buggybrain.in, but packets need IP addresses. One single list with all names of the world would be too large, and it would change every second. So the list is divided among many servers. This system is DNS, the domain name system.', 'A name is read from the right. At the top is the root. Below it are the top-level domains such as in and com, and below in there is buggybrain. Each part of this tree has its own name servers, and each of them knows who is responsible one step further down.'] },
+    { h: 'How a name is resolved', p: ['Your computer asks a resolver, usually run by the Internet provider. If the resolver does not know the answer, it asks a root server, then a server for in, and then the server for buggybrain.in. The first two only say who should be asked next. Such an answer is called iterative. Your computer, however, wants the final answer from the resolver. Its question is recursive.', 'Every answer may be kept in a cache for a fixed time. So most questions are answered without the root.', 'DNS mostly uses UDP on port 53. One question and one short answer do not need a handshake.'], pic: r`   computer --- resolver
+                 |
+     1  root:    |-- ask the server for in
+     2  in:      |-- ask buggybrain.in
+     3  buggybrain.in:  the address is ...` },
+    { h: 'Calculating with the cache', p: ['Let the way between computer and resolver take 10 ms, there and back, and let each of the three servers take 40 ms. Without a cache the answer needs 10 + 3 × 40 = 130 ms. With the answer in the cache it is 10 ms.', 'If 80% of the questions are answered from the cache, the average is 0.8 × 10 + 0.2 × 130 = 8 + 26 = 34 ms. This is an expected value, as in probability.'] },
+    { h: 'HTTP: request and answer', p: ['HTTP is the language between browser and web server. The browser sends a request, such as GET /gate. The server sends an answer with a status number and the data. The first digit gives the kind: 2 means success, 3 another place, 4 an error in the request, 5 an error in the server. 404 means that there is nothing at this address.', 'HTTP is stateless. The server treats each request on its own and does not remember the one before. To recognise a visitor, it sends a cookie, a short text which the browser adds to every later request.'], lang: 'text', code: r`GET /gate HTTP/1.1
+Host: buggybrain.in
+
+HTTP/1.1 200 OK
+Content-Type: text/html` },
+    { h: 'Counting round trips', p: ['HTTP/1.1 uses TCP. Before the first request, TCP needs its handshake, which takes one RTT, the time there and back. Request and answer take another RTT. We ignore the time for sending the data itself.', 'Let a page consist of n objects, the HTML file included, and let them be fetched one after the other. With a new connection for each object (not persistent), every object costs 2 RTT, together 2n × RTT. If the connection stays open (persistent), the handshake is needed only once: (1 + n) × RTT.', 'Example: 1 HTML file and 10 pictures, RTT = 50 ms. Then n = 11. Not persistent: 22 × 50 = 1100 ms. Persistent: 12 × 50 = 600 ms.'] },
+    { h: 'Several connections at once', p: ['Browsers also open several connections in parallel. But the browser learns which pictures it needs only from the HTML file. So this file comes first.', 'Take the same page, connections that are not persistent, and 5 of them at the same time. The HTML file costs 2 RTT. The 10 pictures come in 2 groups of 5, and each group costs 2 RTT. Together this is 2 + 4 = 6 RTT = 300 ms.'], code: r`from math import ceil
+rtt, pictures = 50, 10
+n = pictures + 1
+print(2 * n * rtt)                          # not persistent
+print((1 + n) * rtt)                        # persistent
+print((2 + 2 * ceil(pictures / 5)) * rtt)   # 5 in parallel`, lang: 'py', out: '1100\n600\n300\n' },
+    { h: 'Other services', p: ['HTTPS is HTTP through an encrypted channel, called TLS. It uses port 443, and HTTP uses port 80. Mail is sent with SMTP on port 25, also from one mail server to the next. IMAP and POP3 fetch it from the mailbox. FTP transfers files and uses two connections, one for commands and one for data.', 'DNS stores several kinds of records. A gives an IPv4 address, AAAA an IPv6 address, MX the mail server of a domain, NS its name server, and CNAME another name for the same thing.'] },
+  ],
+  words: [['DNS', 'finds the IP address for a name'], ['resolver', 'the server that asks DNS for you'], ['iterative', 'the answer says whom to ask next'], ['recursive', 'the answer must be the final one'], ['cache', 'a store for answers that may be needed again'], ['persistent', 'the connection stays open for more requests'], ['stateless', 'each request is treated on its own'], ['cookie', 'a short text by which the server recognises a browser']],
+  ask: [['A page has one HTML file and 5 pictures. How many RTT does one persistent connection need, one object after the other?', '1 + 6 = 7.'], ['Which DNS record leads to the mail server of a domain?', 'MX.'], ['Is the server to blame for a 404?', 'No. The request asked for something that is not there. Errors of the server begin with 5.']],
+},
 };

@@ -112,4 +112,126 @@ int main(void) { printf("%d\n", g()); }`, out: '1\n' },
   words: [['activation record', 'the memory of one call'], ['return address', 'where the caller continues'], ['dynamic link', 'points to the record of the caller'], ['static link', 'points to the record of the surrounding function'], ['static scoping', 'a name is resolved in the program text'], ['dynamic scoping', 'a name is resolved on the stack of calls'], ['value-result', 'copy in at the start, copy back at the end']],
   ask: [['f(n) calls only f(n - 1) and stops at f(0). How many records of f are on the stack at most for f(6)?', '7, for 6, 5, 4, 3, 2, 1 and 0.'], ['x = 2, and f(a, b) does a = a * 3, then b = b + a. What is x after f(x, x) by reference?', 'x = 6, and then 6 + 6 = 12.'], ['Where should data live that is created in a function and used after it returns?', 'On the heap.']],
 },
+threeaddress: {
+  parts: [
+    { h: 'A language in the middle', p: ['A compiler could translate the checked tree directly into machine code. But for 10 languages and 10 processors that would need 10 × 10 = 100 compilers. With one common language in the middle, 10 front parts and 10 back parts are enough, so 20 pieces of work. Besides, improvements can be made on the middle language once for all.', 'This middle language is called intermediate code. It should be simple, close to a machine, but without the details of any real processor.'] },
+    { h: 'Three-address code', p: ['Each line contains at most one operator and at most three names: two operands and one result. Larger expressions are divided, and the results in between get new names t1, t2 and so on. Loops and branches become labels and jumps.', 'For an expression, the number of lines is the number of operators that must be worked out. x = a + b * c - d has three operators, so three lines: t1 = b * c, t2 = a + t1, x = t2 - d.', 'The loop below adds the items of an array a, where each item takes 4 bytes. a[t1] means the item that lies t1 bytes after the start of a.'], lang: 'text', code: r`while (i < n) { s = s + a[i]; i = i + 1; }
+
+L1: if i >= n goto L2
+    t1 = i * 4
+    t2 = a[t1]
+    s  = s + t2
+    i  = i + 1
+    goto L1
+L2:` },
+    { h: 'How the lines are stored', p: ['A quadruple has four fields: operator, operand 1, operand 2 and result. A triple has no field for the result. Another line refers to it by the number of the line, such as (1).', 'Triples save space. But if the compiler moves a line, all numbers that refer to it become wrong. Indirect triples solve this with a separate list of pointers that gives the order. Then only the list is changed. Quadruples can be moved easily, because they refer to names.'], pic: r`   x = a + b * c
+
+   quadruples             triples
+   *  b  c   t1           (1)  *  b  c
+   +  a  t1  x            (2)  +  a  (1)
+                          (3)  =  x  (2)` },
+    { h: 'The DAG: equal parts once', p: ['In the tree of an expression, every operator and every name is a node. If a part appears twice, it is there twice. In a DAG, a directed acyclic graph, equal parts share one node. So the DAG shows what has to be worked out only once.', 'Example: (a * b + c) * (a * b + c) - a * b. The leaves are a, b and c. Then there is one node each for a * b, for a * b + c, for the product and for the minus. That makes 7 nodes, while the tree has 15. The DAG has 4 inner nodes, so 4 lines of code are enough.', 'Two parts are equal only if no operand has been changed in between.'], code: r`import ast
+nodes, tree = {}, 0
+def visit(e):
+    global tree
+    tree += 1
+    if isinstance(e, ast.Name):
+        key = e.id
+    else:
+        key = (type(e.op).__name__, visit(e.left), visit(e.right))
+    return nodes.setdefault(key, len(nodes))
+visit(ast.parse('(a*b + c)*(a*b + c) - a*b').body[0].value)
+print(tree, len(nodes))`, lang: 'py', out: '15 7\n' },
+    { h: 'The address of an array item', p: ['Memory is one long row of bytes. A table with several rows and columns must be stored in this row. C stores it row by row. Let the table have cols columns, let counting begin at 0, and let an item take w bytes.', 'Before a[i][j] there are i full rows with cols items each, and then j items. So the address is base + (i × cols + j) × w. For int a[10][20] from address 1000 with w = 4, a[3][5] lies at 1000 + (60 + 5) × 4 = 1260.', 'If the table is stored column by column, exchange the roles: base + (j × rows + i) × w, here 1000 + (50 + 3) × 4 = 1212. If counting begins at 1, use i - 1 and j - 1 instead.'] },
+    { h: 'Conditions and open jumps', p: ['In p && q, the second part is not tested if p is false, because the result is already certain. This is called short-circuit evaluation. The compiler translates it into jumps: if p is false, jump behind the body, and if q is false, jump there too.', 'While the compiler writes such a jump, it does not yet know the target line. It leaves the place empty and remembers it in a list. When the target is known, all places in the list are filled in. This is called backpatching, and it makes a second pass over the code unnecessary.'] },
+    { h: 'SSA form', p: ['In static single assignment form, every name is written by only one line of the text. Each write gets a new number: x = 1; x = x + 2 becomes x₁ = 1; x₂ = x₁ + 2. Now each use shows exactly which write it belongs to, and many improvements become easy.', 'Where two branches meet, the value can come from either of them. There a φ function is placed. In the example x is written once before the branch and once inside. Behind it, x₃ = φ(x₁, x₂) takes the value of the way that was really used.'], lang: 'text', code: r`x = 1              x1 = 1
+if p goto L        if p goto L
+x = 2              x2 = 2
+L: y = x + x       L: x3 = phi(x1, x2)
+                   y1 = x3 + x3` },
+  ],
+  words: [['intermediate code', 'the language between tree and machine code'], ['quadruple', 'operator, two operands and a result'], ['triple', 'the same without a name for the result'], ['DAG', 'an expression tree in which equal parts are shared'], ['short circuit', 'the second condition is tested only if needed'], ['backpatching', 'filling in the targets of jumps later'], ['SSA', 'every name is written by only one line'], ['φ function', 'chooses a value where two ways meet']],
+  ask: [['How many lines does x = (a + b) * (a + b) need if a + b is worked out once?', '2: t1 = a + b and x = t1 * t1.'], ['How many nodes has the DAG of a * b + a * b?', '4: a, b, a * b and the +.'], ['Why are triples hard to move?', 'Other lines refer to them by their number.']],
+},
+localopt: {
+  parts: [
+    { h: 'Better code with the same result', p: ['A direct translation often does unnecessary work. It computes the same value twice, or computes constants again in each round of a loop. An optimiser changes the intermediate code so that it runs faster or becomes shorter. The result of the program must stay the same for every input.', 'To change lines safely, the compiler must know which lines are always executed together. So it first divides the code into blocks.'] },
+    { h: 'Basic blocks', p: ['A basic block is a row of lines that is entered only at the first line and left only at the last. If the first line runs, all the others run too.', 'The first line of a block is called its leader. There are three kinds of leaders: the first line of the code, every line that is the target of a jump, and every line directly after a jump. Each block goes from its leader to the line before the next leader. So the number of blocks is the number of leaders.', 'In the code below, the targets are 3, 7 and 9. The lines after jumps are 4, 6 and 9. With line 1 this gives the leaders 1, 3, 4, 6, 7 and 9, so 6 blocks.'], lang: 'text', code: r`1  s = 0
+2  i = 1
+3  if i > n goto 9
+4  t = i * i
+5  if t > 50 goto 7
+6  s = s + t
+7  i = i + 1
+8  goto 3
+9  return s` },
+    { h: 'The flow graph', p: ['The blocks are the nodes of the flow graph. An arrow from X to Y means that Y can run directly after X. A block that ends with a conditional jump has two arrows out: to the target and to the next block. A block that ends with goto has one. A block without a jump at its end has one arrow to the next block.', 'Here the arrows are B1 → B2, B2 → B3, B2 → B6, B3 → B4, B3 → B5, B4 → B5 and B5 → B2, together 7. The arrow B5 → B2 goes back and closes the loop. It is called a back edge.'], pic: r`   B1 {1,2}
+    |
+    v
+   B2 {3} ---------> B6 {9}
+    |   ^
+    v   |
+   B3 {4,5} --+      B3 -> B5 if t > 50
+    |   |     |
+    v   |     |
+   B4 {6}     |
+    |   |     |
+    v   |     |
+   B5 {7,8} <-+      B5 -> B2: back edge` },
+    { h: 'The usual improvements', p: ['Constant folding: 3 * 4 is replaced by 12 while compiling. Constant propagation: after a = 5, later uses of a become 5. Copy propagation: after x = y, use y instead of x.', 'Common subexpression elimination: if a + b has been computed and neither a nor b has changed, use the old result. Dead code elimination: remove a line whose result nobody uses. Strength reduction: replace an operation by a cheaper one, such as x * 8 by x << 3.', 'Loop-invariant code motion: if a line gives the same value in every round, move it in front of the loop.'] },
+    { h: 'One improvement opens the next', p: ['Take the block below, and let only e be used later. Propagation and folding give b = 20. Then c and d are both x + 20, a common subexpression, so d can be replaced by c. Now a, b and d are not used any more, so they are dead. Two lines are left instead of five.', 'The program compares both versions for many values. This is a good test but not a proof. The proof is that each single step keeps all values that are still needed.'], code: r`def before(x):
+    a = 5
+    b = a * 4
+    c = x + b
+    d = x + 20
+    return c * d
+
+def after(x):
+    c = x + 20
+    return c * c
+
+print(all(before(x) == after(x) for x in range(-500, 500)))`, lang: 'py', out: 'True\n' },
+    { h: 'How many registers does an expression need?', p: ['Assume that every value must be in a register before it is used, and that nothing may be stored in memory in between. Work from the leaves upwards. A leaf needs 1 register. If the two sides of an operator need different numbers, do the harder side first. Its result then occupies one register, and the other side still has enough. So the node needs the larger number.', 'If both sides need k, one result must be kept while the other side is computed with k registers. So the node needs k + 1. This is the method of Sethi and Ullman.', 'Example: a + b needs 2, and c + d needs 2, so (a + b) * (c + d) needs 3. But (a + b) * c needs only 2.'] },
+    { h: 'Local, global, peephole', p: ['Improvements inside one basic block are called local. Global ones look at the whole flow graph, and need the data flow analysis of the next lesson.', 'Peephole optimisation works on the finished machine code. It looks at a few neighbouring lines at a time and replaces them by better ones, for example a jump to the very next line by nothing at all.'] },
+  ],
+  words: [['basic block', 'lines that always run together'], ['leader', 'the first line of a basic block'], ['flow graph', 'blocks and the possible ways between them'], ['constant folding', 'computing with constants while compiling'], ['common subexpression', 'a value that has already been computed'], ['dead code', 'lines whose result nobody uses'], ['strength reduction', 'a cheaper operation with the same result'], ['loop-invariant', 'the same in every round of the loop']],
+  ask: [['Is the line after a goto a leader, even if no jump leads to it?', 'Yes. Every line directly after a jump is a leader.'], ['x * 4 becomes x << 2. What is this called?', 'Strength reduction.'], ['How many registers does (a + b) * (c * d) + e need?', '3. The product needs 3 and e needs 1, so the larger number counts.']],
+},
+dataflow: {
+  parts: [
+    { h: 'Questions about all possible runs', p: ['May the compiler remove this line? Only if nobody reads its result later. May it replace x by 5? Only if no other write of x can come before. Such questions concern all ways through the flow graph, also those with loops.', 'Data flow analysis answers them without running the program. It computes a set for each place in the code, with one simple equation for each line, and joins the sets where ways meet.'] },
+    { h: 'Live variables', p: ['A variable is live at a place if its present value may still be read later, before it is overwritten. Whether this is so depends only on what comes later. So we work backwards, from the end to the beginning.', 'For one line: live before = read ∪ (live after - written). The line destroys the old value of the variable that it writes, so this old value is not needed before. But everything that the line reads is needed. Therefore the variables that are read are added last. In x = x + 1, x is live before the line.'] },
+    { h: 'Example without a jump', p: ['Start below the last line, where nothing is live. Line 4 reads c, so {c} is live before it. Line 3 writes c and reads b and a: {a, b}. Line 2 writes b and reads a and x: {a, x}. Line 1 writes a and reads x and y: {x, y}.', 'At no place are more than 2 variables live. Variables that are live at the same time need different registers. So we need at least 2 here, and 2 are enough, although there are 5 names. Here a can take the register of y, and b can take the register of x.'], pic: r`                       live before the line
+   1  a = x + y        x y
+   2  b = a * x        a x
+   3  c = b + a        a b
+   4  return c         c` },
+    { h: 'Branches and loops', p: ['If several lines can come next, a value is needed if it is needed on at least one of these ways. So live after is the union of the sets of all next lines.', 'With a loop, line 2 depends on line 3, and line 3 depends in the end on line 2 again. We start with empty sets and apply the equations until nothing changes. This always ends, because the sets can only grow, and there are only finitely many variables.', 'Before line 1 only n and k are live, because i is written there.'], code: r`# 1 i = 0   2 if i >= n goto 5   3 i = i + k
+# 4 goto 2   5 return i
+read  = {1: set(), 2: {'i','n'}, 3: {'i','k'}, 4: set(), 5: {'i'}}
+write = {1: {'i'}, 2: set(), 3: {'i'}, 4: set(), 5: set()}
+after = {1: [2], 2: [3, 5], 3: [4], 4: [2], 5: []}
+live = {line: set() for line in read}
+changed = True
+while changed:
+    changed = False
+    for x in [5, 4, 3, 2, 1]:
+        out = set().union(*[live[y] for y in after[x]])
+        new = read[x] | (out - write[x])
+        if new != live[x]:
+            live[x], changed = new, True
+for x in live:
+    print(x, sorted(live[x]))`, lang: 'py', out: "1 ['k', 'n']\n2 ['i', 'k', 'n']\n3 ['i', 'k', 'n']\n4 ['i', 'k', 'n']\n5 ['i']\n" },
+    { h: 'Reaching definitions', p: ['A definition of x is a line that writes x. It reaches a place if there is a way from it to this place on which x is not written again. Here the past counts, so we go forwards. Where ways meet, we take the union, because one way is enough.', 'For one line: after = own definition ∪ (before - all other definitions of the same variable).', 'If exactly one definition reaches a use, and it is x = 5, then x can be replaced by 5. If no definition can reach it, x has no value there, and the compiler can warn you.'] },
+    { h: 'Available expressions', p: ['An expression such as a + b is available at a place if it has been computed on every way to this place, and neither a nor b has been written since. Then it need not be computed again.', 'We go forwards, as with reaching definitions. But "on every way" needs the intersection where ways meet. If the left branch computes a + b and the right one does not, a + b is not available behind them.'] },
+    { h: 'The pattern behind all of them', p: ['Two questions describe each analysis. Does the past or the future decide? This gives the direction. Is one way enough, or must it hold on every way? This gives union or intersection.', 'An expression is very busy if it will be computed on every way that follows, before its operands change. So this analysis goes backwards and takes the intersection.'], pic: r`                     some way      every way
+                     (union)       (intersection)
+   past, forwards    reaching      available
+                     definitions   expressions
+   future,           live          very busy
+   backwards         variables     expressions` },
+  ],
+  words: [['live', 'the present value may still be read'], ['definition', 'a line that writes a variable'], ['reaches', 'can still be the last write here'], ['available', 'computed on every way and still valid'], ['union', 'for "on some way"'], ['intersection', 'for "on every way"'], ['fixed point', 'the state in which nothing changes any more']],
+  ask: [['After a line a = b + 1, the live variables are a and c. What is live before it?', 'b and c.'], ['A line writes x, and x is not live after it. What may the compiler do?', 'Remove the line, if it does nothing else.'], ['Which analysis goes forwards and uses the intersection?', 'Available expressions.']],
+},
 };
