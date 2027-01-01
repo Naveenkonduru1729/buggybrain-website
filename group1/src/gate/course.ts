@@ -93,7 +93,7 @@ const OWN_TESTS: Record<string, string[]> = {
   CE: ['chn-1', 'hyd-1', 'cma-1', 'mec-1', 'str-1', 'rcs-1', 'soi-1', 'fnd-1'], EC: ['mth-1', 'cir-1', 'dev-1', 'ana-1', 'ctl-1', 'com-1', 'fld-1'], EE: ['mth-1', 'cir-1', 'mch-1', 'pwr-1', 'ana-1', 'pel-1', 'ctl-1', 'msr-1'], IN: ['mth-1', 'cir-1', 'ana-1', 'ctl-1', 'msr-1', 'sen-1'], ME: ['mth-1', 'mec-1', 'mde-1', 'flu-1', 'hea-1', 'thm-1', 'tmc-1', 'mfg-1', 'prd-1'], DA: ['da-1'],
 };
 /** The full mock tests of each paper, in the order in which they stand at the end of its path. */
-export const MOCKS: Record<string, string[]> = { CS: ['mock-1', 'mock-2'], DA: ['mock-da-1'], EC: ['mock-ec-1'], EE: ['mock-ee-1'] };
+export const MOCKS: Record<string, string[]> = { CS: ['mock-1', 'mock-2'], DA: ['mock-da-1'], EC: ['mock-ec-1'], EE: ['mock-ee-1'], IN: ['mock-in-1'] };
 export const mocksOf = (code: string): string[] => MOCKS[code] ?? [];
 export const testsOf = (code: string): ((slug: string) => boolean) => code === 'CS' ? (x) => ![...Object.values(OWN_TESTS), ...Object.keys(MOCKS).filter((c) => c !== 'CS').map(mocksOf)].some((l) => l.includes(x)) : code === 'DA' ? (x) => ['da-1', 'em-1', 'ds-1', 'algo-1', 'db-1', 'ga-1', ...mocksOf('DA')].includes(x) : (x) => !!OWN_TESTS[code]?.includes(x) || mocksOf(code).includes(x) || !!branch(code)?.shared.some((s) => x === `${s}-1`);
 /** The timed test at the end of a subject on the path. Most have the name of the subject. */
