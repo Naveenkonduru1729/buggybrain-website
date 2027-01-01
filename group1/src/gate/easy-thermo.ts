@@ -246,4 +246,56 @@ for x in (0.3, 0.4, 0.5, 0.6):     # u / V
   words: [['head H', 'height of the fall, in metres'], ['impulse turbine', 'the pressure stays the same on the wheel'], ['reaction turbine', 'the pressure also falls in the wheel'], ['whirl V_w', 'the part of the velocity along the wheel'], ['specific speed N_s', 'N√P/H^(5/4), shows the right type'], ['draft tube', 'a widening pipe behind the wheel'], ['cavitation', 'bubbles of vapour that damage the blades']],
   ask: [['Q = 20 m³/s, H = 10 m, η = 90% and g = 10 m/s². What is the power?', '1800 kW.'], ['The jet has 60 m/s. What is the best speed of the cups?', '30 m/s.'], ['A wheel turns with 100 per minute at 25 m. What is the right speed at 100 m?', '200 per minute.']],
 },
+pumpsfans: {
+  parts: [
+    { h: 'Turbines that run backwards', p: ['A turbine takes energy from water, and a pump gives energy to it. In a centrifugal pump a wheel with blades throws the water outwards. It leaves the wheel fast, and a widening case turns the speed into pressure. A piston pump works differently: it pushes a fixed volume with each stroke. A pump for gas is called a compressor.', 'The water gets the power ρgQH. H is the head, the height to which the pump could lift it. The motor must give ρgQH/η. Example: 0.03 m³/s, 25 m, η = 70%: 7.36/0.7 = 10.5 kW.'] },
+    { h: 'How much head can a wheel give?', p: ['Euler’s equation of the turbine holds here with the signs changed. If the water enters without whirl, H = u₂V_w2/g. u₂ is the speed of the edge of the wheel, and V_w2 is the part of the water’s velocity along it.', 'If the blades are bent backwards with the angle β₂, the water leaves a little slower than the wheel: V_w2 = u₂ - V_f2 cot β₂, where V_f2 is its speed outwards. Example: u₂ = 24 m/s, V_f2 = 3 m/s, β₂ = 30°. V_w2 = 24 - 5.2 = 18.8 m/s, and H = 46 m.', 'So more flow means less head. Such pumps are easy to run, because their power does not grow without limit.'] },
+    { h: 'Another speed', p: ['If the speed N changes, all velocities in the wheel change in the same ratio. Flow is speed × area, so Q goes with N. H is a product of two velocities, so it goes with N². The power goes with QH, so with N³.', 'Example: 20% more speed gives 20% more flow, 44% more head and needs 73% more power. In the other direction this saves much energy: a pump at 80% of its speed needs only half the power.'] },
+    { h: 'Pump and pipe together', p: ['A pump does not decide alone how much flows. The pipe needs the height plus the friction: H = H₀ + kQ². The pump gives less head when the flow is larger. The flow is where both curves meet, the working point.', 'Two equal pumps in a row add their heads. Side by side they add their flows. But in the same pipe the flow does not double, because the friction grows. The program solves three cases for a pump with H = 30 - 3000Q² and a pipe with H = 10 + 5000Q².'], code: r`from math import sqrt
+# a - b Q^2 = 10 + 5000 Q^2
+for name, a, b in [("one", 30, 3000),
+                   ("side by side", 30, 750),
+                   ("in a row", 60, 6000)]:
+    Q = sqrt((a - 10) / (b + 5000))
+    print(name, round(1000 * Q, 1), "l/s")`, lang: 'py', out: 'one 50.0 l/s\nside by side 59.0 l/s\nin a row 67.4 l/s\n' },
+    { h: 'Cavitation', p: ['A pump does not pull the water. It makes the pressure at its inlet low, and the air presses the water up. If the pressure falls to the vapour pressure, the water boils there, even when it is cold. Bubbles form and collapse in the wheel with hard blows. This is heard as noise, and it destroys the blades.', 'The reserve is the net positive suction head: NPSH = H_atm - H_vap - lift - loss in the suction pipe. Example: 10.3 - 0.2 - 4 - 1.2 = 4.9 m. It must be larger than the value that the maker of the pump demands. So place the pump low, take a wide and short suction pipe, and never close a valve on the suction side.'], pic: r`                  +------+
+           +------| pump |-----> out
+           |      +------+
+     lift  |  low pressure here
+           |
+   ~~~~~~~~|~~~~~~~~~~  water, 1 bar
+           |
+           '-- inlet` },
+    { h: 'Pressing a gas', p: ['Gas becomes hot when it is pressed, its volume grows, and the work becomes larger. The least work is needed if the temperature stays fixed. So large compressors work in two steps and cool the gas in between. The best pressure in the middle is √(p₁p₂). Then both steps need the same work. From 1 to 9 bar this is 3 bar.', 'In a piston compressor a little gas always remains in the clearance. It expands first and takes the place of fresh gas. The volumetric efficiency is 1 + c - c(p₂/p₁)^(1/n), where c is the clearance as a share of the swept volume. With c = 0.04, ratio 5 and n = 1.3 it is 90%.', 'A turbo compressor at too small a flow becomes unstable, and the gas swings to and fro. This is surging.'] },
+  ],
+  words: [['head H', 'the energy given to each newton of water, in metres'], ['whirl V_w2', 'the part of the velocity along the edge of the wheel'], ['working point', 'where pump curve and pipe curve meet'], ['NPSH', 'the reserve of pressure at the inlet, in metres'], ['cavitation', 'bubbles of vapour form and collapse'], ['clearance', 'the volume that the piston cannot empty'], ['surging', 'the flow of a compressor swings to and fro']],
+  ask: [['A pump gives 20 m at 1000 turns per minute. What head does it give at 1500?', '20 × 2.25 = 45 m.'], ['A compressor works from 1 to 25 bar in two steps. What is the best middle pressure?', '5 bar.'], ['Two equal pumps of 15 m stand in a row. What head do they give at the same flow?', '30 m.']],
+},
+steamstages: {
+  parts: [
+    { h: 'From pressure to rotation', p: ['In a turbine the steam does two things. In a nozzle, a fixed narrow channel, its pressure falls, and it becomes fast. Then it hits the moving blades, which turn its direction. To turn the steam the blades need a force, and the steam pushes back with the same force. One row of nozzles and one row of blades are a stage.', 'The speed after the nozzle follows from energy: V₁ = √(2Δh), with Δh in J/kg. A drop of 200 kJ/kg gives √400,000 = 632 m/s, almost twice the speed of sound in air.'] },
+    { h: 'The work of the blades', p: ['Only the part of the velocity along the wheel, V_w, makes it turn. Force = ṁ × change of V_w, and power = force × blade speed u. So each kilogram gives w = uΔV_w.', 'The steam usually leaves the blades in the direction opposite to their motion. Then the sizes add: ΔV_w = V_w1 + V_w2. The part of the velocity along the shaft does no work. Its change pushes the shaft sideways, and a bearing must hold this.'], pic: r`   nozzles  \\\\\\\\\
+             \
+              \  V1, angle a to the wheel
+               v
+   blades   ) ) ) ) ) ) )  ---> u
+             /
+            /   leaves backwards
+           v` },
+    { h: 'The impulse stage', p: ['Here the whole drop of pressure is in the nozzles. In the blades the steam only changes its direction. Seen from the blade it arrives with V₁ cos α - u along the wheel, where α is the nozzle angle. Without friction and with equal blade angles it leaves with the same value backwards. So ΔV_w = 2(V₁ cos α - u).', 'Divide the work by the energy V₁²/2. With x = u/V₁ the efficiency is 4x(cos α - x). The derivative is zero for x = cos α/2, and the best value is cos²α.', 'Example: V₁ = 500 m/s and α = 20°. The best u is 235 m/s, ΔV_w = 470 m/s, and w = 110 kJ/kg. This is 88% of 125 kJ/kg.'] },
+    { h: 'The reaction stage', p: ['Here the pressure also falls in the moving blades. They are shaped like nozzles too. The steam becomes faster in them and pushes them like a rocket. The degree of reaction is the drop of h in the moving blades divided by the drop in the whole stage.', 'With 50%, the Parsons turbine, fixed and moving blades have the same shape. Its best blade speed is u = V₁ cos α, twice as much as for an impulse stage. The best efficiency is 2cos²α/(1 + cos²α). The program compares both for α = 20°.'], code: r`from math import cos, radians
+c = cos(radians(20))
+def impulse(x): return 4 * x * (c - x)
+def parsons(x):
+    a = 2 * x * c - x * x
+    return 2 * a / (1 + a)
+for x in (0.3, c / 2, 0.7, c):
+    print(round(x, 2), round(impulse(x), 3),
+          round(parsons(x), 3))`, lang: 'py', out: '0.3 0.768 0.643\n0.47 0.883 0.797\n0.7 0.671 0.904\n0.94 0.0 0.938\n' },
+    { h: 'Why so many stages?', p: ['With one single stage the whole drop of, say, 1000 kJ/kg would give V₁ = 1414 m/s, and the best blade speed would be over 600 m/s. No wheel can bear the centrifugal force. So the drop is divided.', 'Rateau: several nozzles one after the other, each with a part of the pressure drop. Curtis: one large drop of pressure, but two or more rows of moving blades that take the speed in steps. Parsons turbines have many small stages.', 'Number of stages = whole drop/drop per stage. Example: with u = 200 m/s and ΔV_w = 250 m/s each stage gives 50 kJ/kg. For 1000 kJ/kg 20 stages are needed.'] },
+    { h: 'A compressor is the reverse', p: ['In an axial compressor the blades push the gas, w = uΔV_w again. But now the pressure rises along the way. The slow layer at the blades can separate, as behind a ball. So the gas may be turned only a little in each stage, and a compressor needs many more stages than its turbine.'] },
+  ],
+  words: [['nozzle', 'a channel that turns pressure into speed'], ['stage', 'one row of nozzles and one row of moving blades'], ['impulse stage', 'the pressure falls only in the nozzles'], ['reaction stage', 'the pressure also falls in the moving blades'], ['degree of reaction', 'drop of h in the moving blades divided by the whole drop'], ['nozzle angle α', 'the angle between the jet and the wheel'], ['compounding', 'dividing the drop over several rows']],
+  ask: [['u = 180 m/s and ΔV_w = 300 m/s. What work does 1 kg give?', '54 kJ.'], ['V₁ = 400 m/s and cos α = 0.95. What is the best u of an impulse stage?', '190 m/s.'], ['h falls by 25 kJ/kg in the fixed and 25 kJ/kg in the moving blades. What is the degree of reaction?', '50%.']],
+},
 };
