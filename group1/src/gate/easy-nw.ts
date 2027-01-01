@@ -86,4 +86,50 @@ print(round(v, 2))`, lang: 'py', out: '4.55\n4.55\n' },
   words: [['α', 'the damping, how fast the swinging dies out'], ['ω₀', '1/√(LC), the frequency without a resistor'], ['ω_d', 'the real frequency of an underdamped circuit'], ['critical damping', 'α = ω₀'], ['Laplace transform', 'turns derivatives into products with s'], ['pole', 'a value of s where the denominator is 0']],
   ask: [['Series circuit with R = 10 Ω, L = 1 H and C = 1/9 F. Which kind of damping is it?', 'α = 5 and ω₀ = 3, so overdamped.'], ['What is the Laplace transform of e^(-5t)?', '1/(s + 5).'], ['X(s) = 6/(s(s + 2)). What is x(∞)?', 'The limit of 6/(s + 2) for s → 0 is 3.']],
 },
+phasors: {
+  parts: [
+    { h: 'Why waves need their own method', p: ['The voltage of the mains is a sine wave. In a linear circuit all voltages and currents are then sine waves with the same frequency, after the start has died away. They differ only in size and in phase, which is the shift in time.', 'So we need only two numbers for each wave. One complex number contains both. The wave V cos(ωt + φ) is written as the complex number with the length V and the angle φ. It is called a phasor.'] },
+    { h: 'Impedance', p: ['Write the wave as the real part of V e^(jωt), with j² = -1. A derivative then gives the factor jω. So v = L di/dt becomes V = jωL I, and i = C dv/dt becomes I = jωC V.', 'So each part has a complex "resistance" Z = V/I, called impedance: R for a resistor, jωL for a coil and 1/(jωC) = -j/(ωC) for a capacitor. All rules for resistors can be used with Z.', 'Write Z = R + jX. X is called reactance. |Z| = √(R² + X²) is the ratio of the sizes, and the angle of Z is the phase between voltage and current. In a coil the current is behind the voltage, and in a capacitor it is ahead.'], pic: r`   j axis
+     |        * Z = 6 + j8
+     |       /|
+     |  10  / |  X = 8  (coil)
+     |     /  |
+     |    /53 |
+     +---+----+------ real axis
+         R = 6` },
+    { h: 'Power', p: ['The effective value, or RMS value, of a sine wave is its peak divided by √2. With it, a resistor takes V²/R on average, as with constant voltage.', 'The product v × i has a constant part and a part that swings with 2ω and has the average 0. The constant part is the real power P = VI cos θ in watts. θ is the phase between V and I, and cos θ is the power factor.', 'The energy that swings to and fro between the source and the coils is described by the reactive power Q = VI sin θ, in VAR. Both are in the complex power S = V I* = P + jQ. I* is I with the opposite angle. |S| = VI is the apparent power, in VA.'] },
+    { h: 'Example', p: ['Z = 6 + j8 Ω is connected to 50 V (RMS). |Z| = 10 Ω, so I = 5 A. The power factor is 6/10 = 0.6. P = 50 × 5 × 0.6 = 150 W, and also 5² × 6 = 150 W. Q = 250 × 0.8 = 200 VAR.', 'The wires must carry 5 A, although 3 A would be enough for 150 W. A capacitor in parallel can supply the 200 VAR locally. Then the source gives only 3 A, and less is lost in the wires.'], code: r`V, Z = 50, 6 + 8j
+I = V / Z
+S = V * I.conjugate()
+print(round(abs(I), 3), round(S.real, 1), round(S.imag, 1))`, lang: 'py', out: '5.0 150.0 200.0\n' },
+    { h: 'Resonance', p: ['In a series circuit Z = R + j(ωL - 1/(ωC)). At ω₀ = 1/√(LC) the two reactances cancel, and Z = R is as small as possible. The current is largest. In a parallel circuit the currents of coil and capacitor cancel, and the impedance is largest.', 'The quality Q = ω₀L/R says how sharp the resonance is. (This is another Q than the reactive power.) The bandwidth is ω₀/Q = R/L.', 'Example: R = 10 Ω, L = 50 mH and C = 20 µF. LC = 10⁻⁶, so ω₀ = 1000 rad/s. Q = 50/10 = 5, and the bandwidth is 200 rad/s. With 10 V the current is 1 A, and the coil has 50 V, which is Q times the source voltage.'] },
+    { h: 'The load for the largest power', p: ['A source has the impedance Z_th = R_th + jX_th. If the load may be any impedance, choose its reactance as -X_th, so that both cancel, and then R = R_th as before. So Z_L = Z_th*, and P = V_th²/(4R_th) with the RMS value.', 'If the load can only be a resistor, X_th cannot be cancelled. Then the best choice is R = |Z_th|.', 'Example: V_th = 20 V and Z_th = 4 + j3 Ω. With 4 - j3 we get 400/16 = 25 W. With a pure resistor of 5 Ω it is 22.2 W.'] },
+  ],
+  words: [['phasor', 'a complex number with the size and phase of a wave'], ['impedance Z', 'V/I for waves'], ['reactance X', 'the imaginary part of Z'], ['RMS value', 'the peak of a sine wave divided by √2'], ['power factor', 'cos θ = P/|S|'], ['reactive power Q', 'energy that swings to and fro, in VAR'], ['resonance', 'the reactances of L and C cancel']],
+  ask: [['Z = 5 + j12 Ω. What is |Z|?', '13 Ω.'], ['V = 100 V, I = 2 A (RMS) and cos θ = 0.8. What is P?', '160 W.'], ['L = 1 H and C = 0.01 F. What is ω₀?', '1/√0.01 = 10 rad/s.']],
+},
+twoport: {
+  parts: [
+    { h: 'A box with an input and an output', p: ['An amplifier, a filter and a long cable have something in common. There is a pair of wires for the input and a pair for the output. Often we do not want to know every part inside. We only want to predict what happens outside.', 'A pair of wires is called a port. At port 1 we have V₁ and I₁, and at port 2 V₂ and I₂. Both currents are counted as flowing into the box. For a linear box without independent sources, two of these four values determine the other two. So four numbers describe the whole box.'] },
+    { h: 'The Z form', p: ['Express the voltages by the currents: V₁ = Z₁₁I₁ + Z₁₂I₂ and V₂ = Z₂₁I₁ + Z₂₂I₂.', 'To find Z₁₁ and Z₂₁, make I₂ = 0, so leave port 2 open. Then Z₁₁ = V₁/I₁ and Z₂₁ = V₂/I₁. For the other two leave port 1 open.', 'The T circuit is the standard example. With 4 Ω and 2 Ω in the arms and 6 Ω in the middle, Z₁₁ = 4 + 6 = 10 and Z₂₂ = 2 + 6 = 8. Only the middle part is common to both sides, so Z₁₂ = Z₂₁ = 6.'], pic: r`   I1 -->                     <-- I2
+   o----[ 4 ]----+----[ 2 ]----o
+   V1            |             V2
+               [ 6 ]
+                 |
+   o-------------+-------------o` },
+    { h: 'The Y form and the h form', p: ['Y expresses the currents by the voltages: I₁ = Y₁₁V₁ + Y₁₂V₂ and so on. To find the values, make a voltage 0, so short that port. As matrices, Y = Z⁻¹. This means the inverse of the whole matrix, and not 1/Z₁₁. In the example det Z = 80 - 36 = 44 and Y₁₁ = 8/44.', 'The h form mixes both: V₁ = h₁₁I₁ + h₁₂V₂ and I₂ = h₂₁I₁ + h₂₂V₂. It fits transistors, because h₂₁ is the current gain with a shorted output.'] },
+    { h: 'The ABCD form', p: ['Here port 1 is expressed by port 2: V₁ = AV₂ - BI₂ and I₁ = CV₂ - DI₂. The minus signs are there because -I₂ is the current that leaves the box and enters the next one.', 'So if two boxes are connected one behind the other, the output of the first is the input of the second, and the matrices are multiplied in this order.', 'A resistor R in the upper wire has the rows (1, R) and (0, 1). A resistor R across the wires has (1, 0) and (1/R, 1). The program multiplies three such matrices and gets the T circuit.'], code: r`def times(M, N):
+    return [[sum(M[i][k] * N[k][j] for k in (0, 1))
+             for j in (0, 1)] for i in (0, 1)]
+T = times(times([[1, 4], [0, 1]], [[1, 0], [1/6, 1]]),
+          [[1, 2], [0, 1]])
+print([[round(a, 3) for a in row] for row in T])
+print(round(T[0][0] * T[1][1] - T[0][1] * T[1][0], 6))`, lang: 'py', out: '[[1.667, 7.333], [0.167, 1.333]]\n1.0\n' },
+    { h: 'Connecting boxes', p: ['Ports in series carry the same current, and the voltages add. So the Z matrices are added. Ports in parallel have the same voltage, and the currents add. So the Y matrices are added. One behind the other: multiply the ABCD matrices.', 'Choose the form that fits the connection.'] },
+    { h: 'Reciprocal and symmetric', p: ['A box of resistors, coils and capacitors, without dependent sources, is reciprocal: Z₁₂ = Z₂₁. In the other forms this is Y₁₂ = Y₂₁, h₁₂ = -h₂₁ and AD - BC = 1. The program shows this 1.', 'A box is symmetric if the two ports can be exchanged: in addition Z₁₁ = Z₂₂, or A = D. An amplifier is not reciprocal, because it works only in one direction.'] },
+    { h: 'With a load', p: ['If Z_L is connected to port 2, V₂ = -Z_L I₂. Put this into the second Z equation: I₂ = -Z₂₁I₁ / (Z₂₂ + Z_L). Then the first gives Z_in = Z₁₁ - Z₁₂Z₂₁ / (Z₂₂ + Z_L).', 'With a load of 4 Ω: 10 - 36/12 = 7 Ω. Check by combining resistors: 2 + 4 = 6, in parallel with 6 gives 3, and 4 + 3 = 7.', 'Not every form exists for every box. A single resistor in the upper wire has no Z form, because I₁ and I₂ cannot be chosen freely.'] },
+  ],
+  words: [['port', 'a pair of wires, input or output'], ['Z form', 'voltages from currents, found with open ports'], ['Y form', 'currents from voltages, found with shorted ports'], ['h form', 'mixed, used for transistors'], ['ABCD form', 'port 1 from port 2, used for chains'], ['reciprocal', 'Z₁₂ = Z₂₁']],
+  ask: [['A T circuit has 1 Ω and 2 Ω in the arms and 3 Ω in the middle. What are Z₁₁ and Z₁₂?', '4 Ω and 3 Ω.'], ['Two boxes are connected in parallel at both ports. Which matrices are added?', 'The Y matrices.'], ['A box of resistors has A = 2, D = 3 and C = 1 S. What is B?', '6 - B = 1, so B = 5 Ω.']],
+},
 };
