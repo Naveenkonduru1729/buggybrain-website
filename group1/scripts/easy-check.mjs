@@ -19,6 +19,7 @@ for (const [slug, e] of Object.entries(EASY)) {
   for (const x of e.parts) {
     if (new Set(x.p).size !== x.p.length) fail(`${slug}: a paragraph is repeated in "${x.h}"`);
     if (x.pic?.split('\n').some((l) => l.length > 52)) fail(`${slug}: the picture in "${x.h}" is wider than 52 signs`);
+    if (x.pic?.split('\n').some((l) => l.trim() && !l.startsWith('   '))) fail(`${slug}: every line of the picture in "${x.h}" must begin with 3 spaces, because the page removes them`);
     if (x.out === undefined) continue;
     if (x.lang === 'text') continue;
     const py = x.lang === 'py'; const file = join(dir, py ? 't.py' : 't.c'); ran++;

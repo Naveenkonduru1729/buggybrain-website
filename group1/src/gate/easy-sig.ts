@@ -55,11 +55,11 @@ for k in range(n):
 print(round(total, 4))
 print(round(A * sin(pi * f * T) / (pi * f), 4))`, lang: 'py', out: '0.6366\n0.6366\n' },
     { h: 'Delay and scaling', p: ['If x is delayed by t₀, put u = t - t₀ into the integral. The result is X(f) e^(-j2πft₀). The new factor has the size 1. So a delay changes only the phase: the same frequencies are there, but later.', 'If a recording is played a times as fast, x(at), the spectrum becomes X(f/a)/|a|. It is a times as wide, and lower, because the area under x has become smaller.'] },
-    { h: 'Convolution and modulation', p: ['The most important rule: convolution in time becomes multiplication in frequency. Y(f) = X(f) H(f). That is why filters are described in frequency. And a product in time becomes a convolution in frequency.', 'Multiply x by cos 2πf_c t. The cosine consists of two exponentials with the factor ½ each, so the spectrum is moved to both sides: ½[X(f - f_c) + X(f + f_c)]. Radio uses this to move speech to a high frequency.'], pic: r`     X(f)            times cos 2 pi fc t
-      /\             /\         /\   half
-     /  \           /  \       /  \  height
-  --+-+--+--     --+-+--+--+--+-+--+--
-      0             -fc    0    fc` },
+    { h: 'Convolution and modulation', p: ['The most important rule: convolution in time becomes multiplication in frequency. Y(f) = X(f) H(f). That is why filters are described in frequency. And a product in time becomes a convolution in frequency.', 'Multiply x by cos 2πf_c t. The cosine consists of two exponentials with the factor ½ each, so the spectrum is moved to both sides: ½[X(f - f_c) + X(f + f_c)]. Radio uses this to move speech to a high frequency.'], pic: r`      X(f)            times cos 2 pi fc t
+       /\             /\         /\   half
+      /  \           /  \       /  \  height
+   --+-+--+--     --+-+--+--+--+-+--+--
+       0             -fc    0    fc` },
     { h: 'Energy', p: ['The energy ∫|x(t)|² dt is the same as ∫|X(f)|² df. This is the theorem of Parseval. Use the side on which the integral is easier.', 'Example: what is the energy of x(t) = 2 sinc(2t)? Its spectrum is a box with the height 1 from -1 to 1 Hz. So the energy is 1² × 2 = 2. The integral of sinc² in time would be difficult.'] },
     { h: 'A table and symmetry', p: ['δ(t) ↔ 1, and the constant 1 ↔ δ(f). e^(-at) for t ≥ 0 with a > 0 ↔ 1/(a + j2πf). The derivative x′(t) ↔ j2πf X(f). A box convolved with an equal box is a triangle, so a triangle has the spectrum sinc², up to a factor.', 'For a real signal |X(f)| is even. If x is real and even, X is real and even too.'] },
   ],
