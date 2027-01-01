@@ -252,4 +252,253 @@ print("stress", round(stress, 2), "N/mm2, limit", 0.25 * 25**0.5)`, lang: 'py', 
   words: [['footing', 'the wide plate under a column'], ['tie', 'steel loop that keeps the long bars in place'], ['eccentricity e', 'distance of the load from the centre'], ['short column', 'effective length below 12 times the side'], ['soil capacity', 'the pressure that the soil may carry'], ['punching', 'the column breaks through the plate'], ['one-way shear', 'shear across the whole width, at d from the face']],
   ask: [['A column of 300 × 300 mm has bars of 12 mm. What is the largest distance of the ties?', '16 × 12 = 192 mm.'], ['Service load 500 kN, 10% for the footing, soil 110 kN/m². What area is needed?', '550/110 = 5 m².'], ['A footing is 3 m wide. How far from its centre may the load stand without a gap at the other side?', 'B/6 = 0.5 m.']],
 },
+steelmembers: {
+  parts: [
+    { h: 'Thin bars in tension and in compression', p: ['Steel is so strong that thin bars are enough. But a thin ruler shows the problem: pull it, and it holds well. Push it, and it bends out to the side at once. So a bar in tension fails because its material is at its limit, and a slender bar in compression fails because of its shape. This lesson follows the Indian code IS 800.'] },
+    { h: 'Tension: two ways to fail', p: ['First, the whole bar can yield. It becomes much longer, and this already counts as failure. With the whole area A_g and the yield strength f_y the design strength is T = A_g f_y/1.10.', 'Second, the bar can tear at its bolt holes. There the area is smaller, the net area A_n. But tearing needs the higher ultimate strength f_u. So T = 0.9 A_n f_u/1.25. The factor is larger because tearing is sudden. The smaller T counts.', 'Example: a plate of 180 × 8 mm with two holes side by side for M16 bolts, f_y = 250 and f_u = 410 N/mm². A hole is 2 mm wider than such a bolt, so 18 mm. A_g = 1440 mm² gives 327 kN. A_n = (180 - 36) × 8 = 1152 mm² gives 340 kN. So the plate carries 327 kN.'] },
+    { h: 'Holes that are not side by side', p: ['If the holes are staggered, the plate can tear straight through one hole or in a zigzag through both. The zigzag loses two holes, but its way is longer. Tests led to the rule: add s²/(4g) for each slanted step. s is the distance of the holes along the force, g the distance across it.', 'In the same plate s = 40 mm and g = 60 mm. Straight: 180 - 18 = 162 mm. Zigzag: 180 - 36 + 1600/240 = 150.7 mm. The smaller width counts.'], pic: r`   +--------------------------+
+   |         o                |
+   |          \               |
+   |            \      g      | ---> force
+   |              \           |
+   |                o         |
+   +--------------------------+
+             |<- s ->|` },
+    { h: 'Block shear', p: ['Near the end of a bar a whole piece of the plate can tear out together with the bolts. Along the force it is cut by shear, and across the force it is torn. This is block shear. It is the third number for a bar in tension. Again the smallest number counts.'] },
+    { h: 'Compression: the slenderness', p: ['A straight, elastic bar bends out at the Euler stress f_cc = π²E/(KL/r)². KL is the effective length. Two pins give K = 1. Two fixed ends give 0.65 in IS 800, and a fixed and a free end give 2. r = √(I/A) is the radius of gyration. It tells how far the area lies from the axis.', 'KL/r is the slenderness. The bar bends out in its weakest direction, so take the smallest r. So a tube is better than a flat bar with the same area.'] },
+    { h: 'Why real columns carry less', p: ['A real bar is never quite straight, and rolling leaves stresses in it. So IS 800 puts bars into the buckling classes a, b, c, d, each with a number α. A bar with many faults has a large α. The code then gives the design stress f_cd between yielding and Euler. The program uses the formula of the code for class c.', 'Short bars come near f_y/1.1 = 227 N/mm². Long bars come near the Euler stress. In between both matter.'], code: r`from math import pi, sqrt
+fy, E, alpha = 250, 200000, 0.49
+for s in (20, 50, 100, 150):
+    euler = pi**2 * E / s**2
+    lam = sqrt(fy / euler)
+    phi = 0.5 * (1 + alpha * (lam - 0.2) + lam**2)
+    fcd = fy / 1.1 / (phi + sqrt(phi**2 - lam**2))
+    print(s, " Euler", round(euler), " fcd", round(fcd))`, lang: 'py', out: '20  Euler 4935  fcd 224\n50  Euler 790  fcd 183\n100  Euler 197  fcd 107\n150  Euler 88  fcd 59\n' },
+    { h: 'A column of two parts', p: ['Two channels with a distance between them have a larger r than two that touch. Thin flat bars, the lacing, hold them together so that both bend as one. The lacing does not carry the main load. IS 800 designs it for a sideways force of 2.5% of this load.', 'Example: a column has A = 3000 mm² and KL/r = 100, class c. It carries 3000 × 107 N = 321 kN.'] },
+  ],
+  words: [['gross area A_g', 'the whole section'], ['net area A_n', 'the section without the holes'], ['block shear', 'a piece tears out at the end of the bar'], ['effective length KL', 'length between two points without bending moment'], ['radius of gyration r', '√(I/A)'], ['slenderness', 'KL/r'], ['f_cd', 'design stress in compression'], ['lacing', 'flat bars that join two parts of a column']],
+  ask: [['A_g = 1100 mm² and f_y = 250 N/mm². What is the strength by yielding?', '275,000/1.1 N = 250 kN.'], ['A column is 3 m long with two pins, r = 25 mm. What is its slenderness?', '120.'], ['The slenderness is doubled. What happens to the Euler stress?', 'It falls to a quarter.']],
+},
+steeljoints: {
+  parts: [
+    { h: 'All force goes through the joint', p: ['A steel bar ends somewhere, and there its force must go into the next part. It passes through a few bolts or through thin lines of weld. So many failures begin at joints. We find the strength of one bolt or of 1 mm of weld, and then how many we need.'] },
+    { h: 'A bolt can be cut', p: ['Two plates overlap, and a bolt holds them. The plates pull in opposite directions and cut the bolt at their border. The thread makes the bolt thinner, so we use its net area A_nb, about 78% of the full circle. Steel holds against shear with 1/√3 of its strength in tension. So V = A_nb f_ub/(√3 × 1.25).', 'If a plate lies between two others, the bolt must be cut at two places. Then it carries twice as much.', 'The class of a bolt tells its strength: 4.6 means f_ub = 400 N/mm² and a yield strength of 0.6 × 400 = 240.'], pic: r`      one cut                two cuts
+           #                       #
+   <--=====#===              ======#======-->
+        ===#=====-->     <--=======#===
+           #                 ======#======-->
+                                   #` },
+    { h: 'The plate can be crushed', p: ['The bolt also presses on the edge of its hole. This is called bearing. The strength is 2.5 k_b d t f_u/1.25, with the bolt diameter d and the plate thickness t. k_b is smaller than 1 if the hole is close to the end of the plate or to the next hole. It is the smallest of e/(3d₀), p/(3d₀) - 0.25, f_ub/f_u and 1. e is the end distance, p the pitch and d₀ the hole.', 'The value of a bolt is the smaller one of shear and bearing. Example: M16 bolts of class 4.6 with A_nb = 157 mm², a plate of 8 mm with f_u = 410, d₀ = 18, e = 30, p = 45 mm. The force is 130 kN.'], code: r`from math import sqrt, ceil
+shear = 157 * 400 / (sqrt(3) * 1.25) / 1000
+kb = min(30/54, 45/54 - 0.25, 400/410, 1)
+bearing = 2.5 * kb * 16 * 8 * 410 / 1.25 / 1000
+print("one cut", round(shear, 1), "kN")
+print("kb", round(kb, 3), " bearing", round(bearing, 1), "kN")
+print("bolts, one cut:", ceil(130 / min(shear, bearing)))
+print("bolts, two cuts:", ceil(130 / min(2*shear, bearing)))`, lang: 'py', out: 'one cut 29.0 kN\nkb 0.556  bearing 58.3 kN\nbolts, one cut: 5\nbolts, two cuts: 3\n' },
+    { h: 'Bolts that hold by friction', p: ['A very strong bolt can be tightened so much that it presses the plates together with a large force. Then friction between the plates carries the load, and the bolt does not even touch the side of its hole. Such joints do not slip. So they are good where the load changes its direction often, as in bridges.'] },
+    { h: 'The fillet weld', p: ['A fillet weld fills the corner between two plates with a triangle of steel. Its size is the length of a leg. It breaks along its thinnest line, the throat. For a right angle the throat is 0.7 × size.', 'One mm of length carries throat × f_u/(√3 × 1.25), and on site 1.5 is used for 1.25. Example: size 5 mm in the workshop, f_u = 410. The throat is 3.5 mm, and 1 mm carries 663 N. For 150 kN we need 226 mm.'] },
+    { h: 'When the load wants to turn the joint', p: ['A bracket carries 30 kN at 150 mm from the middle of its four bolts. The load pushes each bolt down with 30/4 = 7.5 kN. It also turns the plate about the middle, with M = 30 × 150 = 4500 kN mm.', 'When the plate turns, each bolt is pushed in proportion to its distance r: F = cr. The moments add up to M = cΣr². So F = Mr/Σr². The bolts stand 60 mm apart to the side and 80 mm in height, so r = 50 mm for each. F = 4500 × 50/10,000 = 22.5 kN, at a right angle to r.', 'For the bolts on the side of the load both forces point down in part. F has 22.5 × 30/50 = 13.5 kN down and 22.5 × 40/50 = 18 kN to the side. Together √(18² + (13.5 + 7.5)²) = 27.7 kN. Add the forces as vectors, never as plain numbers.'] },
+  ],
+  words: [['shear of a bolt', 'the plates cut the bolt'], ['bearing', 'the bolt crushes the plate at its hole'], ['pitch p', 'distance of bolts along the force'], ['end distance e', 'from the hole to the end of the plate'], ['bolt value', 'the smaller one of shear and bearing'], ['fillet weld', 'triangle of steel in a corner'], ['throat', 'the thinnest part of a weld, 0.7 × size'], ['friction bolt', 'holds by pressing the plates together']],
+  ask: [['A force of 200 kN, a bolt value of 45 kN. How many bolts?', '4.4, so 5.'], ['What is the throat of a 10 mm fillet weld?', '7 mm.'], ['A bolt is twice as far from the middle as another. Which force does the turning give it?', 'Twice as much.']],
+},
+steelplastic: {
+  parts: [
+    { h: 'The reserve after the first yielding', p: ['When a steel beam is bent, the stress is largest at its upper and lower edge. If the edge yields, the beam does not fall. The inner part is still elastic and can take more. In an indeterminate beam other places can help too. Plastic analysis finds the load at which the beam really falls.'] },
+    { h: 'The plastic moment', p: ['At first yield only the edge has the stress f_y. The moment is M_y = Z_e f_y, where Z_e is the elastic section modulus, bd²/6 for a rectangle.', 'Bend further, and the yielding grows inwards, until the whole section has f_y: one half pushes, the other half pulls. Each half of a rectangle has the force f_y bd/2, and their distance is d/2. So M_p = f_y bd²/4. Z_p = bd²/4 is the plastic modulus.', 'Push must equal pull, so the neutral axis now divides the area into two equal halves. In a T-section this is not at the centroid.'], pic: r`        first yield          fully plastic
+           f_y                   f_y
+         |-----                |-----
+         |---                  |-----
+         |-                    |-----
+         +------               +------
+        -|                -----|
+      ---|                -----|
+    -----|                -----|
+     f_y                   f_y` },
+    { h: 'The shape factor', p: ['M_p/M_y = Z_p/Z_e is the shape factor. For a rectangle it is (1/4)/(1/6) = 1.5, and for a circle 1.7. In an I-beam most of the steel is already at the edges, where the stress is high from the start. So only little is gained, about 1.12.'] },
+    { h: 'Hinges and a mechanism', p: ['A section with M_p cannot take more moment. It turns like a rusty hinge, always with the moment M_p. This is a plastic hinge. If there are enough hinges, the beam becomes a mechanism and falls.', 'A determinate beam falls with one hinge. Each extra support force needs one hinge more. So usually D + 1 hinges are needed.'] },
+    { h: 'The work method', p: ['Let the mechanism move a little. The work of the load equals the work in the hinges. A simple beam with the load W in the middle: each half turns by θ, and the middle sinks by θL/2. The hinge turns by 2θ. So WθL/2 = 2M_pθ, and W = 4M_p/L.', 'If both ends are fixed, they also become hinges and turn by θ each. Now the work in the hinges is 4M_pθ, so W = 8M_p/L. Example: M_p = 150 kN m and L = 5 m give 120 kN for the simple beam and 240 kN for the fixed one.'] },
+    { h: 'Where is the hinge?', p: ['A beam is fixed at one end and lies on a support at the other, with an even load w. One hinge forms at the fixed end. The second one forms somewhere in the span. Each guess x gives a mechanism with a load, and this load is right or too large. So the smallest load is the true one.', 'Let the hinge at x from the free support sink by 1. The parts turn by 1/x and 1/(L - x). The work of the load is wL/2. The hinges take M_p(1/x + 2/(L - x)). The program tries all x for L = 1 and M_p = 1.'], code: r`def w(x): return 2 * (1/x + 2/(1 - x))
+best = min((w(i / 1000), i / 1000) for i in range(1, 1000))
+print("w =", round(best[0], 2), "Mp/L^2 at x =", best[1], "L")`, lang: 'py', out: 'w = 11.66 Mp/L^2 at x = 0.414 L\n' },
+    { h: 'Frames and other checks', p: ['A frame can fall in several ways: the beam breaks down, the frame sways, or both together. Calculate each one and take the smallest load. For the sway of a portal with fixed feet four hinges turn by θ, and the top moves by hθ. So H = 4M_p/h.', 'The plastic moment is only reached if nothing fails before. A beam that is not held at its sides can tip over, which is called lateral buckling. And its web must carry the shear: V_d = A_v f_y/(1.1√3). A web of 300 × 8 mm with f_y = 250 takes 315 kN.'] },
+  ],
+  words: [['plastic moment M_p', 'moment when the whole section yields'], ['plastic modulus Z_p', 'M_p divided by f_y'], ['shape factor', 'M_p divided by M_y'], ['plastic hinge', 'a place that turns with the constant moment M_p'], ['mechanism', 'a structure with so many hinges that it moves'], ['upper bound', 'a guessed mechanism gives a load that is right or too large'], ['lateral buckling', 'a beam tips over to the side']],
+  ask: [['What is Z_p of a rectangle with b = 50 mm and d = 100 mm?', '50 × 10,000/4 = 125,000 mm³.'], ['A beam with D = 1 falls with how many hinges?', 'Two.'], ['A fixed beam of 4 m has M_p = 80 kN m and a load in the middle. At which load does it fall?', '8 × 80/4 = 160 kN.']],
+},
+estimating: {
+  parts: [
+    { h: 'What will it cost?', p: ['Before a house or a road is built, somebody must know the price. An estimate lists every kind of work with its quantity, such as m³ of concrete. Each quantity is multiplied by its rate, the price for one unit with material, work, machines and profit. The sum is the estimate. A small reserve of 3 to 5% is added, the contingency.'] },
+    { h: 'Earthwork for a road', p: ['The ground is measured at equal distances L, and at each place the area of the cross-section is found. Between two places take the mean of both areas times L. Add all pieces, and each inner area comes twice with a half, so it counts fully. So V = L[(A₁ + A_n)/2 + A₂ + A₃ + …]. This is the trapezoid rule.', 'The prismoid rule uses a parabola through three areas, as in the rule of Simpson: V = (L/3)[A₁ + A_n + 4(A₂ + A₄ + …) + 2(A₃ + A₅ + …)]. It needs an odd number of areas. The program takes five areas with L = 25 m.'], pic: r`     A1      A2      A3      A4      A5
+     |       |       |       |       |
+     |  25 m |  25 m |  25 m |  25 m |
+     12      18      28      22      14  m2`, code: r`A, L = [12, 18, 28, 22, 14], 25
+trap = L * ((A[0] + A[-1]) / 2 + sum(A[1:-1]))
+simp = L / 3 * (A[0] + A[-1] + 4 * sum(A[1:-1:2]) + 2 * sum(A[2:-1:2]))
+print("trapezoid", trap, "m3")
+print("prismoid", round(simp, 1), "m3")`, lang: 'py', out: 'trapezoid 2025.0 m3\nprismoid 2016.7 m3\n' },
+    { h: 'Bricks and steel', p: ['A modular brick with its mortar fills 200 × 100 × 100 mm = 0.002 m³. So 1 m³ of wall needs 500 bricks. A wall of 5 m × 3 m × 0.2 m has 3 m³. A door of 1 m × 2 m takes away 0.4 m³. So 2.6 × 500 = 1300 bricks.', 'Steel bars are bought by mass. One metre of a bar with the diameter d in mm has π/4 × d² × 10⁻⁶ m³, and steel has 7850 kg/m³. This gives d²/162 kg. A bar of 16 mm has 1.58 kg for each metre.'] },
+    { h: 'Who carries the risk?', p: ['In a lump sum contract the builder gets one fixed price. If the work is harder than expected, he usually pays. In an item rate contract he is paid for each unit of work, so the owner carries the risk of larger quantities. In a cost plus contract the owner pays all real costs and a fee. Nearly all risk is with the owner.', 'In a turnkey contract one company plans and builds everything and hands over the key. BOT means build, operate, transfer: the company builds a road, collects the toll for some years, and then gives it to the state.'] },
+    { h: 'Machines lose value', p: ['A machine costs 8,00,000 rupees. After 6 years it is sold for 80,000, its scrap value. With the straight line method it loses the same every year: (8,00,000 - 80,000)/6 = 1,20,000 rupees.', 'With the declining balance method it loses a fixed part of what is left. The double rate is 2/life, here 1/3. In the first year this is 2,66,667 rupees, later less.'] },
+    { h: 'What a machine does in an hour', p: ['Output = bucket size × fill factor × trips per hour. Nobody works 60 minutes in each hour, so about 50 are counted. Example: a bucket of 1.5 m³ is filled to 80%, and one trip takes 25 s. 50 × 60/25 = 120 trips, so 120 × 1.5 × 0.8 = 144 m³ per hour.'] },
+    { h: 'Is the project in time?', p: ['Three numbers are compared on the same day. PV is the value of the work that was planned until today. EV is the planned value of the work that is really done. AC is the money really spent.', 'SPI = EV/PV compares with the plan, and CPI = EV/AC with the cost. Below 1 is bad in both. Example: PV = 60, EV = 48, AC = 50 lakh. SPI = 0.8, so the work is late. CPI = 0.96, so it is a little too expensive. Comparing only AC with PV would look like saving money, and this would be wrong.'] },
+  ],
+  words: [['quantity', 'how much of one kind of work'], ['rate', 'price for one unit of work'], ['contingency', 'a reserve for surprises'], ['lump sum', 'one fixed price for all'], ['cost plus', 'real costs and a fee'], ['depreciation', 'loss of value with time'], ['earned value EV', 'planned value of the work that is done'], ['CPI and SPI', 'EV/AC for the cost and EV/PV for the time']],
+  ask: [['Areas of 10, 14 and 18 m² lie 30 m apart. What is the volume by the trapezoid rule?', '30 × (14 + 14) = 840 m³.'], ['What does a bar of 20 mm weigh for each metre?', '400/162 = 2.47 kg.'], ['EV = 30, AC = 25, PV = 40 lakh. What is wrong in this project?', 'It is late, SPI = 0.75. The cost is fine, CPI = 1.2.']],
+},
+soilphases: {
+  parts: [
+    { h: 'Soil is not solid', p: ['Take a handful of earth. Between its solid grains there is empty space, and this space holds water and air. The same soil can be loose or dense, dry or wet, and each time it weighs something else and carries something else. So we need a few numbers that describe how much of each part is there.'], pic: r`      volume                     mass
+   +-----------+
+   |    air    |  \
+   +-----------+   > voids       0
+   |   water   |  /              m_water
+   +-----------+
+   |           |
+   |   grains  |   solids        m_dry
+   |           |
+   +-----------+` },
+    { h: 'Numbers for volume', p: ['The voids are all space that is not grain, so water and air together. The void ratio is e = V_voids/V_solids. The porosity is n = V_voids/V, a part of the whole. Put V_solids = 1, then the voids are e and the whole is 1 + e. So n = e/(1 + e). n is always below 1, but e can be larger than 1 in soft clay.', 'The degree of saturation S = V_water/V_voids tells which part of the voids is full of water. Dry soil has S = 0, and saturated soil has S = 1.'] },
+    { h: 'Numbers for mass', p: ['The water content is w = m_water/m_dry. Note that we divide by the dry mass. The dry mass stays the same when it rains, so it is a good measure. w can be above 100%. To find it, weigh the soil, dry it in an oven at 105 to 110 °C and weigh it again.', 'G is the specific gravity of the grains: their density divided by that of water. It is usually between 2.65 and 2.75.'] },
+    { h: 'The most useful equation', p: ['Take 1 m³ of solid grains. It weighs Gγ_w, where γ_w is the weight of 1 m³ of water. The voids have the volume e, and the water in them Se, so it weighs Seγ_w. Divide: w = Se/G, or Se = wG.', 'This connects the volumes with the masses. If three of the four numbers are known, the fourth follows.'] },
+    { h: 'Unit weights', p: ['The unit weight γ is the weight of 1 m³. With V_solids = 1 the whole weight is (G + Se)γ_w in the volume 1 + e. So γ = (G + Se)γ_w/(1 + e). For dry soil S = 0: γ_d = Gγ_w/(1 + e). For saturated soil S = 1: γ_sat = (G + e)γ_w/(1 + e).', 'From wet to dry: γ = γ_d(1 + w), so γ_d = γ/(1 + w). Under water the soil is lifted by the water that it pushes aside. So γ′ = γ_sat - γ_w.'] },
+    { h: 'A sample from the field', p: ['A tube of 1000 cm³ holds 1920 g of wet soil. After drying it weighs 1600 g, and G = 2.7. The program finds everything else. γ_w is 9.81 kN/m³.'], code: r`V, wet, dry, G = 1000, 1920, 1600, 2.7
+w = (wet - dry) / dry
+Vs = dry / G                 # water has 1 g/cm3
+e = (V - Vs) / Vs
+S = w * G / e
+print("w", w, " e", round(e, 4), " S", round(S, 3))
+print("dry", round(dry / V * 9.81, 1), "kN/m3")
+print("saturated", round((G + e) / (1 + e) * 9.81, 1), "kN/m3")`, lang: 'py', out: 'w 0.2  e 0.6875  S 0.785\ndry 15.7 kN/m3\nsaturated 19.7 kN/m3\n' },
+    { h: 'Moving earth, and dense sand', p: ['When soil is dug and filled in again, its volume changes, but its grains stay. The solids are V/(1 + e). So V₁/(1 + e₁) = V₂/(1 + e₂). Example: a bank of 600 m³ shall have e = 0.5, and the pit has e = 0.75. 600 × 1.75/1.5 = 700 m³ must be dug.', 'How dense a sand is, tells its relative density D_r = (e_max - e)/(e_max - e_min). The loosest state has 0, the densest 100%.'] },
+  ],
+  words: [['void ratio e', 'voids divided by solids'], ['porosity n', 'voids divided by the whole volume'], ['water content w', 'mass of water divided by dry mass'], ['saturation S', 'the part of the voids that is full of water'], ['specific gravity G', 'density of the grains compared with water'], ['unit weight γ', 'weight of 1 m³'], ['relative density', 'how close a sand is to its densest state']],
+  ask: [['e = 0.5. What is the porosity?', '0.5/1.5 = 0.33.'], ['A saturated soil has w = 30% and G = 2.7. What is e?', '0.3 × 2.7 = 0.81.'], ['Wet soil has 19.8 kN/m³ and w = 10%. What is γ_d?', '18 kN/m³.']],
+},
+soilclass: {
+  parts: [
+    { h: 'One name for one kind of soil', p: ['An engineer in Hyderabad reads a report from Assam. He must know what the soil there is like, without seeing it. So soils get names by fixed rules. The rules use two things: the size of the grains, and how the soil behaves with water. This lesson follows the Indian system.'] },
+    { h: 'The size of the grains', p: ['Gravel is larger than 4.75 mm. Sand goes down to 0.075 mm, silt down to 0.002 mm, and clay is smaller. Coarse soil is shaken through a set of sieves, and the mass on each sieve is weighed. Fine grains are too small for sieves. They are put into water, and we measure how fast they sink.', 'The result is a curve that shows how much of the mass is finer than each size. D₁₀ is the size for which 10% of the mass is finer. In the same way D₃₀ and D₆₀ are defined.'] },
+    { h: 'Well graded or not', p: ['If a sand has grains of all sizes, the small ones fill the gaps between the large ones. It is well graded and can be packed densely. Two numbers test this: C_u = D₆₀/D₁₀, how wide the range is, and C_c = D₃₀²/(D₆₀D₁₀), whether the middle sizes are there.', 'Well graded means C_c from 1 to 3, and C_u above 4 for gravel or above 6 for sand. Example: D₁₀ = 0.15, D₃₀ = 0.45, D₆₀ = 1.2 mm. C_u = 8 and C_c = 0.2025/0.18 = 1.1. So this sand is well graded, SW.'] },
+    { h: 'How clay behaves with water', p: ['Clay grains are tiny flat plates. Water films between them hold them together and let them slide. So moist clay can be formed, which is called plastic. With more and more water it flows at last. The water content at this border is the liquid limit LL. With less and less water a thread of 3 mm begins to crumble. This is the plastic limit PL.', 'The range between them is the plasticity index PI = LL - PL. Where the soil stands today, tells the liquidity index (w - PL)/PI: 0 at the plastic limit, 1 at the liquid limit.', 'Example: LL = 58, PL = 24, w = 41%. PI = 34, and the liquidity index is 17/34 = 0.5.'], pic: r`   crumbles  |     plastic      |   flows
+   ----------+---------*--------+----------> w
+             PL        w        LL
+             24        41       58
+             |<----- PI = 34 -->|` },
+    { h: 'The plasticity chart', p: ['Clay and silt are both fine, so the sieve does not separate them. But clay stays plastic over a wider range. Casagrande drew PI over LL for many soils and found a border, the A-line: PI = 0.73(LL - 20). Above it lies clay, C. Below it lies silt, M.', 'The second letter tells about the liquid limit: below 35 low, L. From 35 to 50 middle, I. Above 50 high, H. The program names three soils.'], code: r`def name(LL, PL):
+    PI, line = LL - PL, 0.73 * (LL - 20)
+    first = "C" if PI > line else "M"
+    second = "L" if LL < 35 else "I" if LL <= 50 else "H"
+    return PI, round(line, 1), first + second
+for LL, PL in ((58, 24), (40, 28), (30, 18)):
+    print(LL, PL, *name(LL, PL))`, lang: 'py', out: '58 24 34 27.7 CH\n40 28 12 14.6 MI\n30 18 12 7.3 CL\n' },
+    { h: 'Names for coarse soils', p: ['If more than half of the mass is larger than 0.075 mm, the soil is coarse: G for gravel, S for sand. With less than 5% of fine grains the second letter tells the grading: W well, P poor. With more than 12% the fine grains decide: M for silt, C for clay. In between the soil gets a double name such as SW-SM.'] },
+    { h: 'Why some clays swell', p: ['Clays are made of different minerals. Kaolinite hardly changes with water. Montmorillonite takes water between its thin layers and swells much. It is found in the black cotton soil of the Deccan, which lifts floors in the rain and cracks in the summer.', 'The activity shows this: PI divided by the percentage of clay. Below 0.75 the clay is inactive, and above 1.25 it is active. Another number is the sensitivity: the strength of the undisturbed clay divided by its strength after kneading.'] },
+  ],
+  words: [['D₁₀', '10% of the mass is finer than this size'], ['well graded', 'has grains of all sizes'], ['liquid limit LL', 'water content at which the soil begins to flow'], ['plastic limit PL', 'water content at which a 3 mm thread crumbles'], ['plasticity index PI', 'LL - PL'], ['A-line', 'border between clay and silt in the chart'], ['activity', 'PI divided by percent of clay']],
+  ask: [['LL = 50 and PL = 22. What is PI?', '28.'], ['LL = 60 and PI = 20. Clay or silt?', 'The A-line gives 29.2. 20 lies below it, so silt, MH.'], ['All grains of a sand have nearly the same size. Is it well graded?', 'No. C_u is near 1, so it is poorly graded, SP.']],
+},
+permeability: {
+  parts: [
+    { h: 'Water finds its way', p: ['Water flows through the ground into wells, under dams and into pits. An engineer must know how much will come. In gravel it runs, and in clay it hardly moves. The number for this is the permeability k. It is about 1 cm/s in gravel and below 10⁻⁷ cm/s in clay, so more than a million times smaller.'] },
+    { h: 'Darcy’s law', p: ['Water flows from a high to a low total head. The total head of a point is its height z plus the pressure head, which is the height to which water would rise in a thin tube there. Pressure alone does not decide.', 'Darcy measured the flow through sand. The flow is proportional to the lost head h and the area A, and falls with the length L of the way. With the gradient i = h/L: Q = kiA. v = ki is the Darcy speed.', 'Water does not use the whole area, but only the voids, the part n. So it really moves faster, with v/n. But for Q we always use v.'] },
+    { h: 'Measuring k', p: ['For sand the head is kept constant, and the water is collected: k = QL/(Aht), where Q is the volume in the time t.', 'For fine soil this would take too long. So water falls in a thin tube with the area a. In dt the level falls by dh, and the volume -a dh goes through the soil: -a dh = k(h/L)A dt. Sort and integrate from h₁ to h₂: k = (aL/(At)) ln(h₁/h₂). Only the ratio of the heads counts. So from 90 to 45 cm the water needs as long as from 45 to 22.5 cm.'], code: r`from math import log
+a, L, A = 0.8, 12, 40          # cm2, cm, cm2
+k = a * L / (A * 240) * log(90 / 45)
+print("k =", round(k * 1e4, 2), "x 10^-4 cm/s")
+t = a * L / (A * k) * log(45 / 22.5)
+print("next half takes", round(t), "s")`, lang: 'py', out: 'k = 6.93 x 10^-4 cm/s\nnext half takes 240 s\n' },
+    { h: 'Layers', p: ['The ground often has layers. If water flows along them, each layer has the same gradient, and the flows add: k = Σkh/Σh, with the thickness h of each layer. If it flows across them, the same water passes all layers, and the lost heads add: k = Σh/Σ(h/k).', 'Example: 1 m with k = 4 and 3 m with k = 1. Along: 7/4 = 1.75. Across: 4/(0.25 + 3) = 1.23. Along is always larger, because the water can use the best layer. Across it must pass the worst one.'] },
+    { h: 'The flow net', p: ['Under a dam the water moves in curves. We draw lines along which it flows, and lines of equal head. They cross at right angles. The picture is drawn so that all fields are nearly square.', 'If there are N_d steps from the upper to the lower water, each step loses H/N_d. A field with the side a has the gradient H/(N_d a) and, 1 m deep, the area a. So each channel carries kH/N_d, and a cancels. With N_f channels q = kH N_f/N_d for each metre of the dam.'], pic: r`   H |~~~~~~|=========|
+     |      |   dam   |~~~~~~
+   ---------===========---------  ground
+      |  |   |       |   |  |
+      |  |    \_____/    |  |
+      |   \             /   |   flow lines
+       \   '-----------'   /
+        '-----------------'
+   /////////////////////////////  rock` },
+    { h: 'An example with a flow net', p: ['H = 4 m, k = 10⁻⁵ m/s, 5 channels and 10 steps. q = 10⁻⁵ × 4 × 5/10 = 2 × 10⁻⁵ m³/s for each metre. Times 86,400 s this is 1.73 m³ per day.', 'How large is the water pressure under the dam, 2 m below the lower water level, after 4 of the 10 steps? Measured from the lower water level the head there is 4 - 4 × 0.4 = 2.4 m. The point lies at z = -2 m, so its pressure head is 2.4 + 2 = 4.4 m. The pressure is 4.4 × 9.81 = 43 kPa. It pushes the dam up, so it is called uplift.'] },
+    { h: 'What k depends on', p: ['Not the mean grain but the small grains close the gaps. So Hazen found for clean sand k ≈ 100 D₁₀² in cm/s, with D₁₀ in cm. Warm water is thinner and flows faster, and a denser soil lets less water pass.'] },
+  ],
+  words: [['permeability k', 'how easily water passes, as a speed'], ['total head', 'height plus pressure head'], ['gradient i', 'lost head divided by the length of the way'], ['Darcy speed v', 'flow divided by the whole area'], ['flow net', 'lines of flow and lines of equal head'], ['uplift', 'water pressure from below'], ['D₁₀', '10% of the grains are finer than this']],
+  ask: [['k = 2 × 10⁻⁴ m/s, i = 0.1, A = 10 m². What is Q?', '2 × 10⁻⁴ m³/s, or 0.2 litres per second.'], ['v = 0.003 cm/s and n = 0.3. How fast does the water really move?', '0.01 cm/s.'], ['D₁₀ is three times larger. What does Hazen say about k?', 'Nine times larger.']],
+},
+effectivestress: {
+  parts: [
+    { h: 'Grains and water share the load', p: ['Press on wet ground. A part of the load goes from grain to grain, and the other part is carried by the water in the pores. Only the grains give friction, and only their stress makes the soil denser. So we must separate the two parts. Terzaghi did this, and it is the most important idea of soil mechanics.'] },
+    { h: 'Three stresses', p: ['The total stress σ at a depth is the weight of everything above for each m², soil and water: σ = Σγh. The pore pressure is u = γ_w h_w in still water, where h_w is the depth below the water table. The effective stress is the rest: σ′ = σ - u.', 'Example: 3 m of sand with 17 kN/m³ lie above the water table, and below it the sand has 20 kN/m³. With γ_w = 10 the program gives the three stresses.'], code: r`print("depth  total  pore  effective")
+for z in (3, 5, 7):
+    total = 17 * 3 + 20 * (z - 3)
+    pore = 10 * (z - 3)
+    print(z, "m  ", total, " ", pore, "  ", total - pore)`, lang: 'py', out: 'depth  total  pore  effective\n3 m   51   0    51\n5 m   91   20    71\n7 m   131   40    91\n' },
+    { h: 'Water above and water below', p: ['Under the water table σ′ grows with γ_sat - γ_w = γ′ for each metre. So we can also add γ′h directly, but then we must not subtract u once more.', 'A river rises by 1 m. In its bed σ grows by 10 kN/m², and u grows by 10 as well. So σ′ stays the same, and the bed does not sink.', 'A city pumps its ground water away. The soil above still weighs nearly the same, but u becomes smaller. So σ′ grows, and the ground sinks.'] },
+    { h: 'Water that flows', p: ['If water moves through the soil, it rubs on the grains and pushes them along its way. This force is iγ_w for each m³, where i is the gradient. If the water flows down, σ′ = γ′z + iγ_w z. If it flows up, it lifts the grains: σ′ = γ′z - iγ_w z.'], pic: r`     flow down          flow up
+       |  |               ^  ^
+   ....v..v....       ....|..|....
+   o o o o o o o      o o o o o o o
+   o o o o o o o      o o o o o o o
+   o o o o o o o      o o o o o o o
+     pressed            lifted
+   γ′z + iγ_w z       γ′z - iγ_w z` },
+    { h: 'Quicksand', p: ['If the water flows up strongly enough, σ′ becomes 0. The grains no longer press on each other, there is no friction, and the sand behaves like a liquid. This happens at i_c = γ′/γ_w = (G - 1)/(1 + e). With G = 2.7 and e = 0.7 it is exactly 1, and for most sands it is near 1.', 'Behind a dam water comes out of the ground. If the gradient there is close to i_c, grains are washed away, and a pipe grows back under the dam. This is piping. So the safety i_c/i_exit should be 3 to 5 or more.'] },
+    { h: 'A pit in clay', p: ['Under a clay layer lies sand with water under pressure. We dig a pit into the clay. If the clay that is left becomes too light, the water lifts the floor of the pit. This is called heave.', 'Example: the clay is 10 m thick and has 19 kN/m³. In a tube the water would rise 7 m above the bottom of the clay, so it pushes with 70 kN/m². The clay below the pit needs 19t = 70, so t = 3.7 m. The pit may be at most 6.3 m deep, and with a safety factor less. Here we use the total weight, because the water pressure is counted in full.'] },
+    { h: 'Why a sand castle stands', p: ['Above the water table fine soil sucks water up like a thin tube. This water is under tension, so u = -γ_w h is negative. Then σ′ = σ - u is larger than σ. The grains are pulled together, and moist sand can stand upright. When it dries, or when it is flooded, this help is gone.'] },
+  ],
+  words: [['total stress σ', 'weight of all above for each m²'], ['pore pressure u', 'pressure of the water between the grains'], ['effective stress σ′', 'σ - u, carried by the grains'], ['critical gradient i_c', 'flow upwards at which σ′ becomes 0'], ['piping', 'water washes out a channel under a dam'], ['heave', 'water pressure lifts the floor of a pit'], ['capillary water', 'water sucked up above the water table']],
+  ask: [['Sand with 20 kN/m³ is under water up to the surface, γ_w = 10. What is σ′ at 6 m?', '120 - 60 = 60 kN/m².'], ['G = 2.6 and e = 1. What is i_c?', '1.6/2 = 0.8.'], ['A lake becomes 2 m deeper. How does σ′ change in its bed?', 'It does not change.']],
+},
+compaction: {
+  parts: [
+    { h: 'Loose earth sinks later', p: ['Earth for a road or a dam is brought by trucks and lies loose. If it stayed like this, it would sink under the traffic and let water pass. So it is spread in thin layers and rolled. Compaction presses the grains closer together, and air leaves the soil. The water stays. So compaction takes seconds, while consolidation, in which water must leave, takes years.'] },
+    { h: 'The best water content', p: ['We measure success with the dry unit weight γ_d, because it tells how many grains are in 1 m³. In dry soil the grains rub on each other and do not slide. A little water helps them. So γ_d grows with the water content w.', 'But water also needs room. When nearly all air is gone, more water only pushes the grains apart, and γ_d falls. Between them lies the highest point: the optimum moisture content OMC with the maximum dry density MDD.'], pic: r`   dry unit weight
+    |             \  no-air line
+    |   MDD  _      \
+    |      /   \      \
+    |    /       \      \
+    |  /           \      \
+    | /              '-.    \
+    +--------+-----------------> w
+            OMC
+     dry side    wet side` },
+    { h: 'The Proctor test', p: ['In the laboratory soil with different water contents is hammered into a mould of 1000 cm³. The light test uses a hammer of 2.6 kg that falls 310 mm, 25 blows on each of 3 layers. The heavy test uses 4.9 kg, 450 mm and 5 layers.', 'Energy is mgh × blows. Light: 2.6 × 9.81 × 0.31 × 75 = 593 J. Heavy: 2704 J, so about 4.6 times more. With more energy the soil becomes denser and needs less water. So MDD grows, and OMC falls.'] },
+    { h: 'The line that no soil can cross', p: ['Without any air S = 1, so e = wG. Put this into γ_d = Gγ_w/(1 + e), and γ_d = Gγ_w/(1 + wG). This is the zero air line. Every measured point must lie below it. If a point lies above, somebody made a mistake. In practice some air always stays, and at the OMC S is often 80 to 90%.'], code: r`G, gw = 2.7, 9.81
+for w in (0.10, 0.15, 0.20):
+    limit = G * gw / (1 + w * G)
+    print("w", round(w * 100), "% : at most", round(limit, 1), "kN/m3")`, lang: 'py', out: 'w 10 % : at most 20.9 kN/m3\nw 15 % : at most 18.9 kN/m3\nw 20 % : at most 17.2 kN/m3\n' },
+    { h: 'Testing the work on site', p: ['On site a small hole is dug, the soil from it is weighed, and the hole is filled with sand of known density to find its volume. Then w is measured, and γ_d = γ/(1 + w).', 'Example: γ = 20.5 kN/m³, w = 14%. γ_d = 20.5/1.14 = 18.0. The laboratory gave MDD = 18.6. The relative compaction is 18.0/18.6 = 96.7%. Often 95% is asked for, so this is good enough. Always compare dry with dry.'] },
+    { h: 'How much water must be added?', p: ['2000 m³ of soil with a dry density of 1.7 t/m³ have 9% of water and need 14%. The dry mass is 3400 t. The water content is counted on the dry mass, so 3400 × 0.05 = 170 t of water are needed.'] },
+    { h: 'Dry side, wet side, and rollers', p: ['On the dry side of the OMC the clay plates lie in disorder, like a house of cards. The soil is stronger there, but it lets more water pass and swells more. On the wet side the plates lie parallel, and the soil is tighter. So the clay core of a dam is compacted a little wet, and the ground under a road rather dry.', 'The machine must fit the soil. Sand needs shaking, so a vibrating roller. Clay must be kneaded, so a sheep foot roller with many feet. A smooth roller is for gravel and for finishing.'] },
+  ],
+  words: [['compaction', 'pressing air out of the soil by machines'], ['dry unit weight γ_d', 'weight of the grains in 1 m³'], ['OMC', 'water content with the largest γ_d'], ['MDD', 'the largest γ_d of the test'], ['zero air line', 'limit of γ_d if no air is left'], ['relative compaction', 'γ_d on site divided by MDD'], ['sheep foot roller', 'roller with feet that kneads clay']],
+  ask: [['γ = 19.8 kN/m³ and w = 10%. MDD = 18.9. What is the relative compaction?', '18/18.9 = 95%.'], ['More energy is used. What happens to OMC?', 'It falls.'], ['What leaves the soil in compaction, and what in consolidation?', 'Air in compaction, water in consolidation.']],
+},
+consolidation: {
+  parts: [
+    { h: 'Why houses sink for years', p: ['A house stands on sand and sinks a little while it is built. Then it is finished. On clay the same house goes on sinking for years. The reason is water. A saturated clay can only become thinner if water leaves it, and water needs a long time to pass its tiny pores. This slow process is consolidation.', 'We ask two questions: how far does it sink in the end, and how long does it take?'] },
+    { h: 'First the water, then the grains', p: ['Think of a spring in a pot full of water, with a lid that has a tiny hole. Put a load on the lid. At first the water carries all of it, and the spring feels nothing. As water escapes, the lid sinks, and the spring takes over more and more.', 'The spring is the skeleton of grains. So at the start the pore pressure grows by the whole load Δσ. In the end it is back to normal, and the effective stress has grown by Δσ.'] },
+    { h: 'How far?', p: ['Solids do not become smaller, only the voids. With 1 m³ of solids the height 1 + e₀ falls by Δe. So a layer of the thickness H sinks by ΔH = H Δe/(1 + e₀).', 'Tests show that e falls in a straight line with the logarithm of the effective stress. The slope is the compression index C_c. So ΔH = C_c H/(1 + e₀) × log₁₀((σ₀′ + Δσ)/σ₀′). σ₀′ is taken in the middle of the layer.', 'Example: H = 5 m, C_c = 0.32, e₀ = 1, σ₀′ = 80, Δσ = 40 kN/m². ΔH = 0.8 × log 1.5 = 0.141 m.'] },
+    { h: 'The clay remembers', p: ['If a clay once carried more than today, for example a glacier, it is already pressed together. Under a new load it hardly sinks until the old pressure is reached. The old one is the preconsolidation pressure σ_c′. OCR = σ_c′/σ₀′ is above 1 for such an over-consolidated clay.', 'Up to σ_c′ we use the small index C_r, and beyond it C_c. In our example let σ_c′ = 100 and C_r = 0.04. Then ΔH = 0.1 × log(100/80) + 0.8 × log(120/100) = 9.7 + 63.3 = 73 mm, only half.'] },
+    { h: 'How long?', p: ['d is the longest way that water must go to leave the clay. If there is sand above and below, d = H/2. If it can leave on one side only, d = H.', 'If d is twice as long, twice as much water must leave, and the gradient that drives it is only half. So the time is four times longer: t grows with d². The time factor T_v = c_v t/d² holds this together. c_v is the coefficient of consolidation, in m² per year. The degree of consolidation U is the part of the final settlement that has happened. U = 50% needs T_v = 0.197, and U = 90% needs 0.848.'], pic: r`   two ways out            one way out
+   . . sand . . .          . . sand . . .
+   -------------           -------------
+      ^  ^   }               ^  ^   }
+      |  |   } d = H/2       |  |   }
+   clay      }             clay     } d = H
+      |  |                   |  |   }
+      v  v                   |  |   }
+   -------------           -------------
+   . . sand . . .          //// rock ////` },
+    { h: 'The whole example', p: ['Our clay of 5 m has c_v = 1.5 m² per year. The program finds the times for sand on both sides and for rock below.'], code: r`from math import log10
+final = 0.32 * 5 / (1 + 1) * log10(120 / 80) * 1000
+print("final", round(final), "mm")
+for name, d in (("two ways", 2.5), ("one way", 5)):
+    t50, t90 = 0.197 * d*d / 1.5, 0.848 * d*d / 1.5
+    print(name, " 50% after", round(t50, 1), "years, 90% after", round(t90, 1))`, lang: 'py', out: 'final 141 mm\ntwo ways  50% after 0.8 years, 90% after 3.5\none way  50% after 3.3 years, 90% after 14.1\n' },
+    { h: 'Making it faster', p: ['Engineers can shorten the way of the water with vertical drains of sand. The final settlement stays nearly the same, but it comes in months and not in years, before the house is built. Even after all extra pore pressure is gone, the clay goes on creeping a little. This is called secondary settlement.'] },
+  ],
+  words: [['consolidation', 'clay becomes thinner because water leaves it'], ['compression index C_c', 'how much e falls when the stress grows ten times'], ['preconsolidation pressure', 'the largest effective stress of the past'], ['OCR', 'σ_c′ divided by σ₀′'], ['drainage path d', 'the longest way of the water'], ['time factor T_v', 'c_v t/d²'], ['degree of consolidation U', 'part of the final settlement that is done']],
+  ask: [['A clay layer of 6 m lies between two layers of sand. What is d?', '3 m.'], ['The final settlement is 150 mm, and U = 60%. How far has it sunk?', '90 mm.'], ['A sample 2 cm thick needs 5 minutes. How long does one of 4 cm need, with the same drainage?', 'Four times as long, 20 minutes.']],
+},
 };
