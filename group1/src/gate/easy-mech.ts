@@ -296,4 +296,154 @@ print("mr =", round(hypot(x, y), 2), "at", round(angle, 1))`, lang: 'py', out: '
   words: [['coefficient C_s', 'swing of the speed divided by the mean speed'], ['governor', 'changes the fuel when the load changes'], ['static balance', 'the vectors mr add to zero'], ['dynamic balance', 'forces and couples add to zero'], ['first, second order', 'parts of the piston force with θ and with 2θ'], ['precession ω_p', 'the slow swinging of the axis of a rotor'], ['gyroscopic couple', 'Iωω_p']],
   ask: [['I = 20 kg m², ω = 30 rad/s and C_s = 0.02. What is ΔE?', '20 × 900 × 0.02 = 360 J.'], ['mr = 6 at 0° and mr = 8 at 90°. Which mr balances them?', '10, opposite to the sum.'], ['Which device keeps the speed even inside one turn?', 'The flywheel.']],
 },
+freevibration: {
+  parts: [
+    { h: 'Why things swing', p: ['Pull a mass that hangs on a spring, and let it go. The spring pulls it back to the middle. But there the mass is fast and runs on to the other side. So it swings, and nobody pushes it. This is a free vibration. Every machine and every building has such a rhythm of its own. An engineer must know it, because a small push in the same rhythm can become dangerous.'] },
+    { h: 'The natural frequency', p: ['Let x be the distance from the rest position. The spring of stiffness k gives the force -kx, so mx″ = -kx. Try x = X cos ωt: -mω² = -k. So ω_n = √(k/m), in rad/s, and f = ω_n/(2π) in Hz.', 'Example: k = 800 N/m and m = 2 kg give ω_n = 20 rad/s, or 3.2 swings per second. How far it was pulled does not matter.', 'The weight only moves the rest position down by δ_st = mg/k. Since k/m = g/δ_st, we also have ω_n = √(g/δ_st). So measure the sag, and you know the frequency.'] },
+    { h: 'Springs together', p: ['Side by side, both springs get the same stretch and their forces add: k = k₁ + k₂. In a row, both carry the same force and their stretches add: 1/k = 1/k₁ + 1/k₂. So a spring cut in half is twice as stiff.', 'Beams are springs too. A cantilever with a mass at its end has k = 3EI/L³.'], pic: r`   side by side         in a row
+
+   =========           =====
+    |     |              |
+    k1    k2             k1
+    |     |              |
+   [   m   ]             k2
+                         |
+   k = k1 + k2          [m]   1/k = 1/k1 + 1/k2` },
+    { h: 'The energy way', p: ['If a body also turns, energy is easier. Without losses kinetic + potential energy is constant. Example: a cylinder rolls without slipping, and a spring holds its axle. The kinetic energy is ½mv² + ½(½mr²)(v/r)² = ¾mv², and the potential energy is ½kx².', 'It is the same as for a mass of 1.5m that only slides. So ω_n = √(2k/(3m)). With m = 6 kg and k = 900 N/m this is 10 rad/s.'] },
+    { h: 'Damping', p: ['A damper gives a force against the speed: -cv. The equation becomes mx″ + cx′ + kx = 0. Try x = e^(st): ms² + cs + k = 0. The sign of c² - 4km decides. The limit c_c = 2√(km) is called critical damping, and ζ = c/c_c is the damping ratio.', 'ζ < 1: it swings with ω_d = ω_n√(1 - ζ²), and the swings become smaller. ζ > 1: it creeps back without swinging. ζ = 1: the border, where it comes back as fast as possible without swinging.'] },
+    { h: 'Reading the damping from the swings', p: ['For ζ < 1 the peaks follow e^(-ζω_n t). From one peak to the next the time is 2π/ω_d. So the ratio of two neighbouring peaks is always the same, and its logarithm is δ = ln(x₁/x₂) = 2πζ/√(1 - ζ²). δ is called the logarithmic decrement. For small ζ it is about 2πζ.', 'Over n swings δ = (1/n) ln(x₀/x_n). The program shows the peaks for m = 2 kg, k = 800 N/m and c = 8 N s/m, so c_c = 80 and ζ = 0.1. Each peak has only 53% of the one before.'], code: r`from math import sqrt, pi, exp
+m, k, c = 2, 800, 8
+z = c / (2 * sqrt(k * m))
+d = 2 * pi * z / sqrt(1 - z * z)
+print("zeta", z, " delta", round(d, 3))
+print([round(10 * exp(-n * d), 2) for n in range(5)])`, lang: 'py', out: 'zeta 0.1  delta 0.631\n[10.0, 5.32, 2.83, 1.5, 0.8]\n' },
+    { h: 'Two masses, two rhythms', p: ['Two equal masses m stand in a row between two walls, joined by three equal springs k. If both move the same way, the middle spring does nothing, and ω² = k/m. If they move against each other, the middle spring is stretched twice, and ω² = 3k/m.', 'In general a system with two free movements has two natural frequencies. They follow from det(K - ω²M) = 0, which is an eigenvalue problem.'] },
+  ],
+  words: [['natural frequency ω_n', 'the rhythm of a free swing, √(k/m)'], ['static sag δ_st', 'the stretch under the own weight'], ['critical damping c_c', '2√(km)'], ['damping ratio ζ', 'c divided by c_c'], ['ω_d', 'the frequency with damping'], ['logarithmic decrement δ', 'the logarithm of the ratio of two peaks'], ['degree of freedom', 'a movement that is possible on its own']],
+  ask: [['k = 1800 N/m and m = 2 kg. What is ω_n?', '30 rad/s.'], ['Two springs of 400 N/m stand in a row. What is their stiffness together?', '200 N/m.'], ['The mass is made 4 times larger. What happens to ω_n?', 'It is halved.']],
+},
+forcedvibration: {
+  parts: [
+    { h: 'Somebody pushes again and again', p: ['A motor that is not quite even pushes its floor in each turn. Now the body does not swing in its own rhythm, but in the rhythm ω of the push. How large the swing becomes depends on the ratio r = ω/ω_n of the two rhythms. If r is near 1, small pushes add up to very large swings. This is resonance.'] },
+    { h: 'The size of the swing', p: ['mx″ + cx′ + kx = F₀e^(jωt). Try x = Xe^(jωt). Each derivative gives a factor jω, so X(k - mω² + jcω) = F₀. Divide by k and take the size: X = (F₀/k)/√((1 - r²)² + (2ζr)²). ζ is the damping ratio of the last lesson.', 'F₀/k is the stretch under a resting force. The rest is the magnification. For a slow push it is 1. At r = 1 it is 1/(2ζ), so 5 for ζ = 0.1. For a very fast push the mass cannot follow, and it goes to 0.'] },
+    { h: 'How much reaches the floor?', p: ['The floor feels the force of spring and damper together, k + jcω times X. The share that arrives is the transmissibility TR = √(1 + (2ζr)²)/√((1 - r²)² + (2ζr)²).', 'The program prints the magnification and TR for ζ = 0.1. At r = √2 TR is 1 for every damping. Only above it less than the whole force arrives.'], code: r`from math import sqrt
+z = 0.1
+for r in (0.5, 1, sqrt(2), 3, 5):
+    n = sqrt((1 - r*r)**2 + (2*z*r)**2)
+    tr = sqrt(1 + (2*z*r)**2) / n
+    print(round(r, 2), round(1/n, 2), round(tr, 2))`, lang: 'py', out: '0.5 1.32 1.33\n1 5.0 5.1\n1.41 0.96 1.0\n3 0.12 0.15\n5 0.04 0.06\n' },
+    { h: 'Isolating a machine', p: ['So r must be larger than √2, and better 3 or more. ω is given by the machine. So ω_n must be small, and the springs must be soft. This surprises many people, who would take stiff ones.', 'Without damping TR = 1/(r² - 1). Example: a machine of 200 kg runs at 1500 per minute, so ω = 157 rad/s. Only 10% may arrive: r² = 11, and ω_n² = 157²/11 = 2243. So k = mω_n² = 449 kN/m. The machine sinks by g/ω_n² = 4.4 mm.', 'Above √2 more damping lets more force through. But some is needed, because the machine must pass the resonance at each start.'] },
+    { h: 'An uneven rotor', p: ['A rotor with a small extra mass m_e at the radius e pulls with F₀ = m_e e ω². So the force itself grows with the speed. Far above the resonance the swing goes to X = m_e e/M, where M is the whole mass. It does not depend on the spring any more.', 'Example: 0.2 kg at 50 mm in a machine of 40 kg gives 0.25 mm.'] },
+    { h: 'The critical speed of a shaft', p: ['A shaft with a disc bends like a spring. If the mass centre of the disc is off by e, the shaft bends by y more, and the pull is mω²(y + e) = ky. So y = e/((ω_c/ω)² - 1), with ω_c = √(k/m) = √(g/δ). δ is the sag under the weight of the disc.', 'At ω = ω_c the bend would grow without limit. This speed must be passed quickly. Example: δ = 0.2 mm gives ω_c = √(9.81/0.0002) = 221 rad/s, or 2115 per minute.', 'Far above ω_c y goes to -e. Then the mass centre lies on the axis, and the shaft runs calmly.'], pic: r`   magnification
+   5 |         *
+     |        * *
+     |       *   *
+     |     *       *
+   1 |* *             *
+     |                   *    *    *
+     +---------+-------+--------------> r
+               1      1.41  isolation` },
+    { h: 'Several discs', p: ['Dunkerley’s rule gives a quick estimate for a shaft with several discs: 1/ω_c² = 1/ω₁² + 1/ω₂² + ..., where ω₁ is the critical speed with the first disc alone, and so on. Example: 60 and 80 rad/s give 48 rad/s. The true value is a little higher, so the estimate is on the safe side for a shaft that runs below it.'] },
+  ],
+  words: [['r', 'frequency of the push divided by ω_n'], ['resonance', 'very large swings near r = 1'], ['magnification', 'swing divided by the stretch F₀/k'], ['transmissibility TR', 'the share of the force that reaches the floor'], ['isolation', 'TR below 1, only for r > √2'], ['critical speed', 'the speed at which a shaft bends very much']],
+  ask: [['F₀/k = 3 mm and ζ = 0.05. What is the swing at resonance?', '3/0.1 = 30 mm.'], ['r = 2 without damping. What is TR?', '1/(4 - 1) = 1/3.'], ['Less force shall reach the floor. Should the springs be softer or stiffer?', 'Softer, so that r grows.']],
+},
+failure: {
+  parts: [
+    { h: 'One test, many kinds of load', p: ['In the laboratory a bar is pulled until it yields. This gives one number, the yield strength S_y. But a real shaft is bent and twisted at the same time. When does it yield? A failure theory turns any state of stress into one number that can be compared with the pull test.', 'The safety factor n says how many times larger all loads could be before this happens.'] },
+    { h: 'Tough and brittle', p: ['Tough metals such as soft steel first change their shape. Layers of atoms slide on each other, and sliding is caused by shear. Brittle materials such as cast iron or glass break without warning, when the largest pull tears a small crack open.', 'So for brittle materials the largest normal stress decides. This is Rankine’s theory: σ₁ = S_ut/n, where S_ut is the breaking strength. For tough metals it is unsafe.'] },
+    { h: 'Two theories for tough metals', p: ['Tresca: the metal yields when the largest shear stress is as large as in the pull test, where it is S_y/2. So the largest difference of the principal stresses must not exceed S_y/n. Do not forget that the third stress may be 0.', 'Von Mises: only the energy that changes the shape counts. This gives σ_e = √(σ₁² - σ₁σ₂ + σ₂²), or for one σ with one τ: σ_e = √(σ² + 3τ²). It must not exceed S_y/n.', 'Example: σ = 80, τ = 30, S_y = 300 MPa. The radius of Mohr’s circle is √(40² + 30²) = 50, so σ₁ = 90 and σ₂ = -10. Tresca: 300/100 = 3. Von Mises: 300/√(6400 + 2700) = 300/95.4 = 3.14. Tests agree better with von Mises. Tresca is always equal or on the safe side.'] },
+    { h: 'Fatigue', p: ['Bend a paper clip to and fro. It breaks after some bends, though one bend does no harm. In a machine a tiny crack starts at the surface and grows a little in each cycle. In the end the rest breaks suddenly. Many broken machine parts fail in this way.', 'The S-N curve shows how many cycles N a stress swing S allows. For steel it is about a straight line between 10³ and 10⁶ cycles, if both axes are logarithmic. Below the endurance limit S_e steel lives for ever. For a polished test bar it is about half of S_ut. Rough surfaces, large size and notches lower it.', 'The program takes 540 MPa at 10³ and 270 MPa at 10⁶ cycles. Since log S falls evenly, log₁₀N = 3 + 3 × ln(540/S)/ln(540/270).'], code: r`from math import log
+def life(S):
+    return 10 ** (3 + 3 * log(540 / S) / log(2))
+for S in (540, 400, 300, 270):
+    print(S, "MPa:", round(life(S), -2), "cycles")`, lang: 'py', out: '540 MPa: 1000.0 cycles\n400 MPa: 19900.0 cycles\n300 MPa: 349900.0 cycles\n270 MPa: 1000000.0 cycles\n', pic: r`   S
+   540 |.
+       |  ' .
+       |      ' .
+   270 |          ' . ___________  lives for ever
+       |
+       +---+---+---+---+---+-----> N
+          10^3        10^6` },
+    { h: 'A steady part and a swinging part', p: ['A stress often swings between two values. Its mean is σ_m = (σ_max + σ_min)/2 and its swing is σ_a = (σ_max - σ_min)/2. The swing drives the crack, and a steady pull helps to open it.', 'Goodman draws a straight line between both limits: σ_a/S_e + σ_m/S_ut = 1/n. Example: 40 to 160 MPa, S_e = 240, S_ut = 500 MPa. σ_a = 60 and σ_m = 100. 0.25 + 0.2 = 0.45, so n = 2.2. Soderberg uses S_y instead of S_ut and is still more careful.'] },
+    { h: 'Notches', p: ['At a hole or a sharp corner the lines of force crowd together, and the stress is higher there. K_t is the factor from the shape alone. At a small round hole in a wide plate it is 3.', 'Under swinging loads the material feels only a part of this: K_f = 1 + q(K_t - 1), with the notch sensitivity q between 0 and 1. K_t = 3 and q = 0.6 give 2.2. So round off corners, and polish the surface.'] },
+    { h: 'Different loads one after another', p: ['Miner’s rule: each cycle uses up the share 1/N of the life, where N is the life at this stress. The part breaks when Σn_i/N_i = 1.', 'Example: N is 20,000 at stress A and 100,000 at stress B. After 8000 cycles at A 40% is used. The remaining 60% allow 60,000 cycles at B. This is an estimate, because in reality the order also matters.'] },
+  ],
+  words: [['yield strength S_y', 'from here on the shape changes for ever'], ['breaking strength S_ut', 'the largest stress in the pull test'], ['Tresca', 'the largest shear stress decides'], ['von Mises', 'the energy of changing the shape decides'], ['fatigue', 'breaking after many load cycles'], ['endurance limit S_e', 'below it steel bears any number of cycles'], ['notch', 'a hole or corner where the stress is higher'], ['safety factor n', 'strength divided by stress']],
+  ask: [['σ₁ = 120, σ₂ = 40 MPa and S_y = 240 MPa. What is n after Tresca?', 'The third stress is 0, so 240/120 = 2.'], ['A stress swings between 0 and 100 MPa. What are σ_m and σ_a?', 'Both are 50 MPa.'], ['Which theory suits glass?', 'The largest normal stress, Rankine.']],
+},
+joints: {
+  parts: [
+    { h: 'The weakest link', p: ['Two plates are joined by rivets, bolts or a weld. Such a joint can fail in several ways, and it will fail in the easiest one. So the method is always the same: work out the force for each way, and take the smallest.'] },
+    { h: 'Three ways in which a riveted joint fails', p: ['The rivets stand in a row with the distance p, the pitch. Look at a strip of this width. The plate has the thickness t, the hole the diameter d.', 'Tearing: between the holes only p - d is left, so F = (p - d)tσ_t. Shearing: the rivet is cut, F = (πd²/4)τ. If it holds three plates, it must be cut at two places, and the value doubles. Crushing: hole and rivet press on each other over the area dt, F = dtσ_c.', 'The efficiency is the smallest of them divided by ptσ_t, the strength of the plate without holes. The program uses p = 75, d = 25, t = 10 mm and 120, 90, 200 MPa. The rivet is the weak part, and the efficiency is 44.2/90 = 49%.'], code: r`from math import pi
+p, d, t = 75, 25, 10             # mm
+tear = (p - d) * t * 120 / 1000  # kN
+shear = pi * d * d / 4 * 90 / 1000
+crush = d * t * 200 / 1000
+whole = p * t * 120 / 1000
+print(tear, round(shear, 1), crush)
+print(round(100 * min(tear, shear, crush) / whole), "%")`, lang: 'py', out: '60.0 44.2 50.0\n49 %\n' },
+    { h: 'Welds', p: ['A fillet weld fills the corner between two plates. Its cross-section is a right triangle with two legs of the length h. It breaks along the thinnest way, which goes from the corner at 45° and has the length h sin 45° = 0.707h. This is the throat.', 'So P = 0.707hLτ, with L the length of the weld. Example: two welds of 150 mm with h = 6 mm and τ = 90 MPa carry 0.707 × 6 × 300 × 90 = 114.5 kN.'], pic: r`     |plate|
+     |     |\
+     |     | \
+     |     |. \        h = leg
+   h |     |  '.\      throat = 0.707 h
+     |     |____'\
+   ==+=====+======+=========
+      plate    h` },
+    { h: 'A load beside the centre', p: ['A bracket is held by n bolts, and the load P acts at the distance e from their centre. Then two things happen. Each bolt gets P/n in the direction of the load. And the moment Pe tries to turn the bracket, so each bolt also gets a force at a right angle to its radius r_i. It grows with the distance: F_i = Pe r_i/Σr².', 'Add both as vectors. Example: four bolts at the corners of a square of 80 mm, P = 10 kN downwards, e = 200 mm. r = 56.6 mm and Σr² = 12,800 mm². The direct part is 2.5 kN. The turning part is 10 × 200 × 56.6/12,800 = 8.84 kN at 45°, so 6.25 kN across and 6.25 kN down or up.', 'On the side of the load both point down: √((2.5 + 6.25)² + 6.25²) = 10.75 kN. This bolt decides, and it carries more than the whole load.'] },
+    { h: 'Why bolts are tightened', p: ['Tightening stretches the bolt and presses the plates together with the preload F_i. If an outer load P now pulls, the bolt gets a little longer, but at the same time the pressed plates spring back. So both share the load. The bolt gets only CP, with C = k_b/(k_b + k_c), the stiffness of the bolt divided by the sum of both.', 'The bolt carries F_i + CP, and the plates are still pressed with F_i - (1 - C)P. Example: F_i = 25 kN, C = 0.2, P = 20 kN. The bolt carries 29 kN, and 9 kN still press. The joint opens at P = 25/0.8 = 31 kN.'] },
+    { h: 'Soft bolt, stiff plates', p: ['If P changes all the time, the bolt feels only the swing CP. So a small C protects it from fatigue. A long thin bolt is soft, and thick steel plates are stiff. But all this works only as long as the preload is there. A loose bolt feels the whole load.'] },
+  ],
+  words: [['pitch p', 'the distance of two rivets'], ['double shear', 'the rivet must be cut at two places'], ['efficiency', 'strength of the joint divided by that of the plate'], ['fillet weld', 'a weld in a corner'], ['throat', 'the thinnest way through a weld, 0.707h'], ['preload F_i', 'the force in the bolt from tightening'], ['C', 'the share of the outer load that the bolt feels']],
+  ask: [['p = 50 mm and d = 15 mm. What is the efficiency against tearing?', '35/50 = 70%.'], ['A weld has the leg 10 mm and the length 100 mm, τ = 80 MPa. What does it carry?', '0.707 × 1000 × 80 = 56.6 kN.'], ['F_i = 40 kN, C = 0.25 and P = 20 kN. What does the bolt carry?', '45 kN.']],
+},
+shaftsprings: {
+  parts: [
+    { h: 'The parts of a gearbox', p: ['In a gearbox a shaft carries a gear, a key stops the gear from slipping round the shaft, the teeth pass the force on, and somewhere a spring presses. Each part has its own simple formula. This lesson derives them from torsion and bending.'] },
+    { h: 'The shaft', p: ['The tooth force twists the shaft with T and also bends it with M. At the surface bending gives σ = 32M/(πd³) and torsion τ = 16T/(πd³). The radius of Mohr’s circle is √((σ/2)² + τ²) = (16/(πd³))√(M² + T²). So d³ = 16√(M² + T²)/(πτ).', 'Example: M = 300 N m, T = 400 N m, allowed 50 MPa. The root is 500 N m. d³ = 16 × 500,000/(π × 50) = 50,930 mm³, so d = 37.1 mm. Take 40 mm.', 'A point of the surface is on top in one moment and below half a turn later. So the bending stress changes its sign in each turn, even under a steady load. The shaft must be safe against fatigue.'] },
+    { h: 'The key', p: ['A key is a small bar that lies half in the shaft and half in the gear. The force on it is F = 2T/d. It can be sheared off along its width w, or crushed at the half of its height h: τ = F/(wl) and σ_c = 2F/(hl), with the length l.', 'Example: T = 400 N m, d = 40 mm give F = 20 kN. A key of 12 × 8 × 50 mm has τ = 20,000/600 = 33 MPa and σ_c = 40,000/400 = 100 MPa.'], pic: r`             gear
+   ------+---------+------
+         |   key   |        half in the gear
+   . - - | - - - - | - - .  surface of shaft
+         |         |        half in the shaft
+         +---------+
+             shaft` },
+    { h: 'The coil spring', p: ['Press a coil spring, and its wire is twisted, not bent. The force P acts at the distance D/2 from the wire, where D is the mean diameter of the coil. So the torque is PD/2, and with the torsion formula τ = 16(PD/2)/(πd³) = 8PD/(πd³). d is the diameter of the wire.', 'At the inner side of the coil the stress is higher. Wahl’s factor K corrects this: K = (4C - 1)/(4C - 4) + 0.615/C, with C = D/d.', 'The wire has the length πDn, where n is the number of working coils. It twists by θ = TL/(GJ), and the spring moves by θD/2 = 8PD³n/(Gd⁴). So the stiffness is k = Gd⁴/(8D³n). Half the coils make the spring twice as stiff, and twice the wire diameter 16 times.'], code: r`from math import pi
+P, D, d, n, G = 150, 32, 4, 8, 80000
+C = D / d
+K = (4*C - 1) / (4*C - 4) + 0.615 / C
+k = G * d**4 / (8 * D**3 * n)
+print("stress", round(K * 8*P*D / (pi * d**3)), "MPa")
+print("k", round(k, 2), "N/mm, travel", round(P/k, 1))`, lang: 'py', out: 'stress 226 MPa\nk 9.77 N/mm, travel 15.4\n' },
+    { h: 'The force on a tooth', p: ['A torque T at the pitch diameter d needs the tangential force F_t = 2T/d. But the tooth presses at the pressure angle φ. So there is also a force F_r = F_t tan φ that pushes the gears apart, and the whole force is F_t/cos φ.', 'Example: T = 60 N m, d = 80 mm, φ = 20°. F_t = 1500 N, F_r = 546 N, together 1596 N.'] },
+    { h: 'Is the tooth strong enough?', p: ['A tooth is a short cantilever with the load at its tip. So it breaks at its foot. Lewis put the shape of the tooth into one number Y and found F_t = σbmY, with the width b and the module m.', 'Example: b = 30 mm, m = 4 mm, Y = 0.32. σ = 1500/(30 × 4 × 0.32) = 39 MPa. Fast gears hit each other, so a speed factor is added. Besides breaking, the surface can wear out. This is checked with the contact pressure of two round bodies, after Hertz.'] },
+  ],
+  words: [['key', 'a small bar between shaft and gear'], ['spring index C', 'coil diameter divided by wire diameter'], ['Wahl factor K', 'corrects the stress at the inner side of the coil'], ['stiffness k', 'force divided by travel'], ['F_t, F_r', 'force along the turning, and force that pushes apart'], ['Lewis formula', 'strength of a tooth in bending']],
+  ask: [['M = 60 and T = 80 N m act on a shaft. Which torque alone would give the same shear stress?', '100 N m.'], ['A spring of 10 N/mm is cut in half. What is the stiffness of one half?', '20 N/mm.'], ['A gear of 50 mm carries 30 N m. What is F_t?', '2 × 30,000/50 = 1200 N.']],
+},
+bearings: {
+  parts: [
+    { h: 'Holding, driving, stopping', p: ['A turning shaft must be held with little friction. This is the task of bearings. Belts, clutches and brakes want the opposite: they use friction to pass on a torque or to stop a motion.'] },
+    { h: 'How long does a rolling bearing live?', p: ['Balls roll between two rings. Each ball presses on the same place again and again, so in the end the surface breaks by fatigue. The moment of failure is random. So we give the life that 90% of the bearings reach: L₁₀.', 'L₁₀ = (C/P)³ million turns for balls, and the power 10/3 for rollers. P is the load, and C, the load rating, is the load for a life of one million turns. C is in the catalogue.', 'Example: C = 24 kN, P = 4 kN. L₁₀ = 6³ = 216 million turns. At 900 per minute this is 216 × 10⁶/(900 × 60) = 4000 hours. With half the load the life would be 8 times as long.'] },
+    { h: 'Riding on oil', p: ['In a sliding bearing the shaft is a little smaller than its hole. When it turns, it drags oil into the narrow gap below. The oil cannot escape quickly, its pressure rises, and it lifts the shaft. So no metal touches metal.', 'This needs speed and a thick enough oil. The value μN/p measures it, with the viscosity μ, the turns per second N, and the pressure p = W/(LD), load by length and diameter. If it is too small, the metals touch. If it is large, the film is safe, but the friction in the oil grows. The Sommerfeld number S = (r/c)²μN/p also contains the gap c and the radius r.'], pic: r`   friction
+     |\
+     | \
+     |  \                 __ . -
+     |   \        _ . - '
+     |    \ _ . '
+     |      metals | full film of oil
+     |      touch  |
+     +-------------+------------------> mu N / p` },
+    { h: 'Belts at high speed', p: ['A belt carries the power (T₁ - T₂)v, with T₁/T₂ = e^(μθ). At high speed it also needs a pull T_c = mv² only to run round the pulley, with m the mass per metre. This part presses on nothing and carries nothing.', 'So with the largest allowed pull T_max only T₁ = T_max - mv² is left. The power is proportional to (T_max - mv²)v. Its derivative is zero for T_max = 3mv². So the best speed is reached when T_c is a third of T_max. The program uses m = 0.4 kg/m, T_max = 1200 N and T₁/T₂ = 3.'], code: r`def kW(v):
+    T1 = 1200 - 0.4 * v * v
+    return round(T1 * (1 - 1/3) * v / 1000, 1)
+for v in (10, 20, 31.6, 45, 54.7):
+    print(v, "m/s:", kW(v), "kW")`, lang: 'py', out: '10 m/s: 7.7 kW\n20 m/s: 13.9 kW\n31.6 m/s: 16.9 kW\n45 m/s: 11.7 kW\n54.7 m/s: 0.1 kW\n' },
+    { h: 'Clutches', p: ['A clutch presses two discs together until both turn equally fast. During the slipping the torque on both is equal and opposite, so the angular momentum is kept: I₁ω₁ + I₂ω₂ = (I₁ + I₂)ω.', 'Example: a motor with I₁ = 3 kg m² at 100 rad/s is joined to a resting load with I₂ = 1 kg m². ω = 300/4 = 75 rad/s. The energy falls from 15,000 J to 11,250 J. The missing 3750 J become heat in the clutch. With a torque of 50 N m the slipping lasts 1 × 75/50 = 1.5 s, if the motor gives no torque of its own.'] },
+    { h: 'Brakes', p: ['A block is pressed on a drum of the radius r by a lever. The braking torque is μNr. N follows from the moments about the pivot of the lever. Example: 200 N act at 600 mm from the pivot, and the block sits at 200 mm. N = 600 N. With μ = 0.3 and r = 150 mm the torque is 27 N m.', 'If the pivot does not lie in the line of the friction force, this force also has a moment. In one direction of turning it helps to press. The brake is then self-energising. If it is strong enough to press alone, the brake locks by itself. This is dangerous in a car, but wanted in a hoist.'] },
+  ],
+  words: [['L₁₀', 'the life that 90% of the bearings reach'], ['load rating C', 'the load for a life of one million turns'], ['oil film', 'the layer of oil that carries the shaft'], ['Sommerfeld number', '(r/c)²μN/p, describes a sliding bearing'], ['centrifugal pull T_c', 'mv², the pull that only bends the belt round'], ['clutch', 'joins two shafts by friction'], ['self-energising', 'friction helps to press the brake']],
+  ask: [['C/P = 4 for a ball bearing. What is the life?', '64 million turns.'], ['T₁ = 900 N, T₂ = 400 N and v = 12 m/s. What is the power?', '6 kW.'], ['Two equal discs, one at 80 rad/s and one at rest, are joined. What is the common speed?', '40 rad/s.']],
+},
 };
