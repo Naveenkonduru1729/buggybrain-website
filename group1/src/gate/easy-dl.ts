@@ -146,4 +146,60 @@ printf("%d", 0.1 + 0.2 == 0.3);`, out: '0.30000000000000004\n0' },
   words: [['carry', 'the 1 that goes to the next column on the left'], ['overflow', 'the true result does not fit into the bits'], ['shift', 'move all bits one place'], ["Booth's method", 'turns a long row of 1s into one minus and one plus'], ['round', 'take the nearest number that can be written'], ['significant bits', 'the digits of a number that are kept']],
   ask: [['4 bits: does 3 + 4 overflow?', 'No. 7 is the largest number that fits.'], ['4 bits: a computer adds two negative numbers and gets a positive one. What happened?', 'An overflow.'], ['What does putting two 0s at the end of a binary number do?', 'It multiplies the number by 4.']],
 },
+converters: {
+  parts: [
+    { h: 'Between two worlds', p: ['A microphone gives a voltage that can have any value. A processor works only with numbers. An ADC turns the voltage into a number, and a DAC turns a number back into a voltage.', 'With n bits there are 2ⁿ codes. The step between two neighbouring codes is called 1 LSB, from "least significant bit". Usually it is V_ref/2ⁿ. Example: 8 bits and 5.12 V give 5.12/256 = 20 mV. The voltage 1.5 V has the code 1500/20 = 75 = 01001011. Some questions give the voltage of the highest code. Then divide by 2ⁿ - 1.'] },
+    { h: 'DAC with resistors', p: ['Each bit switches a current on or off, and an op-amp adds the currents. The highest bit needs the largest current. With the resistors R, 2R, 4R, 8R each bit has half the current of the one before. The output is step × number.', 'For 12 bits the largest resistor would be 2048 times the smallest one, and nobody can make this exactly. The R-2R ladder uses only two values. Seen from each node, the rest of the ladder is again 2R. So the current divides into two halves at each node: ½, ¼, ⅛ and so on.'] },
+    { h: 'Flash: all at once', p: ['Compare the voltage with all levels at the same time. This needs 2ⁿ - 1 comparators. The result is there after one clock. But each further bit doubles the number of comparators: 63 for 6 bits, 255 for 8 bits. So it is used only where speed is most important.'] },
+    { h: 'SAR: guess and halve', p: ['The successive approximation ADC works like the game in which you guess a number with the answers "higher" and "lower". It sets the highest bit and compares the DAC output with the input. If it is too much, the bit goes back to 0. Then comes the next bit.', 'So it always needs n clocks and only one comparator. Example with 4 bits and steps of 1 V for 11.3 V: 8 stays, 12 is too much, 10 stays, 11 stays. The code is 1011. A 12-bit SAR with a 4 MHz clock needs 3 µs.'], code: r`def sar(v, n=4):                # step = 1 V
+    code = 0
+    for bit in range(n - 1, -1, -1):
+        trial = code | (1 << bit)
+        keep = trial <= v
+        print(trial, "stays" if keep else "too much")
+        if keep: code = trial
+    return format(code, "04b")
+print(sar(11.3))`, lang: 'py', out: '8 stays\n12 too much\n10 stays\n11 stays\n1011\n' },
+    { h: 'Dual slope: slow but exact', p: ['The input charges a capacitor through a resistor for a fixed time T₁. Then a known voltage -V_ref discharges it, and the time T₂ is counted. Up: V_in T₁/(RC). Down: V_ref T₂/(RC). They are equal, so V_in = V_ref T₂/T₁.', 'R and C have vanished. Their errors do not matter. If T₁ is 20 ms, one full period of 50 Hz, the hum of the mains adds up to 0. So multimeters use this method. Example: V_ref = 5 V, T₂ = 12 ms: 3 V.'], pic: r`   capacitor voltage
+      |       /\
+      |     /    \
+      |   /        \
+      | /            \
+      +-------+-------+----- t
+         T_1     T_2
+        fixed   counted` },
+    { h: 'Hold still, please', p: ['The input must not change while the ADC works. A sample and hold circuit is a switch with a capacitor. Closed, the capacitor follows the input. Open, it keeps the last value.', 'Without it only slow signals are possible. The largest slope of A sin 2πft is 2πfA. In the time T the change must stay below 1 LSB, so f ≤ LSB/(2πAT). For 8 bits, a range of 2 V, A = 1 V and T = 10 µs this is only 124 Hz.'] },
+    { h: 'Errors', p: ['Even a perfect ADC rounds, by at most ½ LSB. For a full sine wave the signal-to-noise ratio is 6.02n + 1.76 dB.', 'Real ones also have an offset (all values shifted), a gain error (wrong slope), DNL (a single step has the wrong size) and INL (the curve leaves the straight line). A DAC is monotonic if a larger code never gives a smaller voltage.'] },
+  ],
+  words: [['LSB', 'the smallest step'], ['R-2R ladder', 'a DAC with only two resistor values'], ['flash ADC', '2ⁿ - 1 comparators, one clock'], ['SAR ADC', 'tries one bit after another, n clocks'], ['dual slope', 'compares two times, slow and exact'], ['sample and hold', 'keeps the voltage constant during the conversion'], ['DNL, INL', 'errors of a single step and of the whole line']],
+  ask: [['How many comparators has a 4-bit flash ADC?', '15.'], ['V_ref = 2 V, T₁ = 50 ms and T₂ = 20 ms. What is the input of the dual slope ADC?', '0.8 V.'], ['Does a SAR ADC need more time for a larger voltage?', 'No, always n clocks.']],
+},
+cmosmemory: {
+  parts: [
+    { h: 'Two kinds of switches', p: ['A chip contains billions of transistors that work as switches. An NMOS transistor conducts if its gate is 1. A PMOS transistor conducts if its gate is 0. CMOS means that both kinds work together, so that one of them always blocks.'] },
+    { h: 'Inverter and NAND', p: ['In an inverter a PMOS leads to the supply V_DD and an NMOS to ground, and both gates have the input A. If A = 1, only the NMOS conducts and the output is 0. If A = 0, only the PMOS conducts and the output is 1. In both states there is no way from the supply to ground. So almost no current flows at rest.', 'For a NAND, two NMOS in series lead to ground. They conduct only if A and B are both 1. Above, two PMOS are parallel: one 0 is enough to connect the output to V_DD.'], pic: r`        V_DD                  A B | out
+      ___|___                 ----+----
+     |       |                0 0 |  1
+    P(A)    P(B)              0 1 |  1
+     |___ ___|                1 0 |  1
+         |------ out          1 1 |  0
+        N(A)
+        N(B)
+         |
+        gnd` },
+    { h: 'Reading any gate', p: ['Look only at the lower part. Series means AND, parallel means OR, and the output is the NOT of it, because the lower part pulls to 0. The upper part is always the opposite: series becomes parallel.', 'Example: (A parallel to B) in series with C. It conducts for (A + B)C, so the output is ((A + B)C)′. With three inputs there are 3 NMOS and 3 PMOS, so 6 transistors. A single CMOS gate always inverts. An AND needs a NAND and an inverter.'], code: r`for A in (0, 1):
+    for B in (0, 1):
+        for C in (0, 1):
+            down = (A or B) and C          # NMOS part
+            up = (not A and not B) or not C  # PMOS part
+            assert bool(down) != bool(up)
+            print(int(up), end=" ")`, lang: 'py', out: '1 1 1 0 1 0 1 0 \n' },
+    { h: 'Why a chip gets warm', p: ['Every output has a small capacitance C. To charge it to V, the supply gives the energy CV². Half of it heats the PMOS, and half is stored. When the output goes to 0, this half heats the NMOS. So one change up and down costs CV².', 'If a part α of all clock cycles contains such a change, P = αCV²f. Example: α = 0.1, all capacitances together 2 nF, 1 V and 2 GHz give 0.4 W. The supply counts squared. So lower voltages save the most.'] },
+    { h: 'Noise margins', p: ['The output guarantees at least V_OH for a 1, and the next input accepts everything above V_IH as 1. The difference V_OH - V_IH is the noise that can be tolerated, the noise margin NM_H. For the 0 it is NM_L = V_IL - V_OL.', 'Fan-out is the number of inputs that one output can drive.'] },
+    { h: 'Two ways to store a bit', p: ['SRAM: two inverters in a ring hold each other in one of two states. With two more transistors for access, a cell has 6 transistors. It is fast and is used for caches.', 'DRAM: one transistor and one small capacitor, charged or empty. It is much smaller, so main memories use it. But the charge leaks away, so every cell must be read and written again regularly. This is called refresh.', 'Both forget everything without power. ROM and flash memory keep their bits.'] },
+    { h: 'Counting memory chips', p: ['A memory with a address lines and d data lines has 2ᵃ words of d bits. 32K × 8 has 2¹⁵ words, so 15 address lines. K means 1024 here.', 'Example: build 64K × 16 from chips of 16K × 8. Two chips side by side give 16 bits. Four such rows give 64K words. So 8 chips. The two highest address lines go to a decoder, which selects one of the four rows.'] },
+  ],
+  words: [['NMOS, PMOS', 'switches that conduct for a 1 or for a 0 at the gate'], ['CMOS', 'NMOS and PMOS together, one part always blocks'], ['switching power', 'αCV²f'], ['noise margin', 'how much noise a 0 or a 1 can tolerate'], ['SRAM', '6 transistors per bit, fast'], ['DRAM', 'one transistor and one capacitor per bit, needs refresh'], ['address lines', 'a lines choose one of 2ᵃ words']],
+  ask: [['The lower part is A in series with B. What is the output?', '(AB)′, a NAND.'], ['The supply goes from 1 V to 0.8 V. What happens to the switching power?', 'It falls to 64%.'], ['How many chips of 8K × 4 are needed for 32K × 8?', '4 × 2 = 8.']],
+},
 };

@@ -229,4 +229,26 @@ print(contour(f, 1), contour(f, 5))`, lang: 'py', out: '-0.667 4.0\n' },
   words: [['contour', 'the path of a complex integral'], ['pole', 'a point where f is infinite like 1/(z - a)ⁿ'], ['order of a pole', 'the highest power n in 1/(z - a)ⁿ'], ['Laurent series', 'a series with negative powers too'], ['residue', 'the coefficient of 1/(z - a)'], ['essential point', 'infinitely many negative powers'], ['radius of convergence', 'the distance to the nearest bad point']],
   ask: [['What is ∮z³ dz round the circle |z| = 2?', '0, because z³ is analytic.'], ['What is the residue of 5/(z - 2) at z = 2?', '5.'], ['What is ∮dz/(z - 4) on |z| = 3?', '0. The pole 4 is outside.']],
 },
+numerics: {
+  parts: [
+    { h: 'When no formula helps', p: ['Most equations and integrals in engineering have no solution that can be written down. A computer then finds a number that is near enough. A numerical method needs three things: a rule that is repeated, a test when to stop, and an idea of how large the error is.'] },
+    { h: 'Finding zeros', p: ['Bisection: if a continuous f has different signs at a and b, there is a zero between them. Take the middle and keep the half in which the sign changes. Each step halves the interval. From length 1 to below 0.001 needs 10 steps, because 2¹⁰ = 1024. It is slow but safe.', 'Newton: near x the curve is almost its tangent, f(x) + f′(x)(new - x). Put this to 0: new = x - f(x)/f′(x). Near a simple zero the error is about squared in each step, so the number of right digits doubles. But it can fail if f′ is near 0 or the start is bad.', 'The program finds √5 as the zero of x² - 5.'], pic: r`   f |            /
+     |           /
+     |         .o  f(x)
+     |       . /|
+     |     .  / |     . . tangent
+   --+---.--o---+------ x
+        new zero x`, code: r`x = 2.0
+for step in range(3):
+    x = x - (x * x - 5) / (2 * x)
+    print(f"{x:.9f}  error {abs(x - 5**0.5):.1e}")`, lang: 'py', out: '2.250000000  error 1.4e-02\n2.236111111  error 4.3e-05\n2.236067978  error 4.2e-10\n' },
+    { h: 'Areas', p: ['Cut the area under a curve into n strips of the width h. The trapezium rule joins the points by straight lines: h(½y₀ + y₁ + … + ½yₙ). Simpson joins three points each by a parabola: (h/3)(y₀ + 4y₁ + 2y₂ + 4y₃ + … + yₙ). So n must be even.', 'Example: ∫1/x dx from 1 to 3 with 2 strips, h = 1. Trapezium: ½ + ½ + 1/6 = 1.167. Simpson: (1 + 4 × ½ + ⅓)/3 = 1.111. The true value is ln 3 = 1.099.', 'The error of the trapezium rule goes with h², and that of Simpson with h⁴. Simpson is exact for polynomials up to x³.'] },
+    { h: 'Differential equations', p: ['y′ = f(x, y) gives the slope at each point. Euler goes a small step h along this slope: y_new = y + h f(x, y). The error at the end is proportional to h.', 'Heun, a Runge-Kutta method of order 2, uses the mean of two slopes, one at the beginning and one at the estimated end: k₁ = h f(x, y), k₂ = h f(x + h, y + k₁), y_new = y + (k₁ + k₂)/2.', 'Example: y′ = x - y, y(0) = 1, h = 0.1. Euler: 1 + 0.1 × (-1) = 0.9. Heun: k₁ = -0.1, k₂ = 0.1(0.1 - 0.9) = -0.08, so y = 0.91. The true value is 0.9097.'] },
+    { h: 'Systems of equations', p: ['Solve each row for its own unknown and repeat. 5x + y = 12 and x + 4y = 10 become x = (12 - y)/5 and y = (10 - x)/4. Start with x = y = 0.', 'Gauss-Seidel uses each new value at once: x = 2.4, y = 1.9, then x = 2.02, y = 1.995. The solution is 2 and 2. Jacobi uses only values of the last round and is usually slower.', 'Both surely work if in each row the number on the diagonal is larger than the sum of the sizes of the others.'] },
+    { h: 'Too large steps', p: ['A numerical solution can explode although the true one is calm. For y′ = -ky with k > 0, Euler multiplies y by (1 - hk) in each step. Its size is below 1 only if h < 2/k. For k = 50 the step must be below 0.04.'] },
+    { h: 'A line through points', p: ['Measured points do not lie exactly on a line. The least squares line makes the sum of the squares of the vertical distances as small as possible. Its slope is Σ(x - x̄)(y - ȳ)/Σ(x - x̄)², and it passes through the point of the mean values (x̄, ȳ).', 'Example: (1, 1), (2, 3), (3, 5), (4, 5). Means 2.5 and 3.5. The top sum is (-1.5)(-2.5) + (-0.5)(-0.5) + (0.5)(1.5) + (1.5)(1.5) = 7, and the bottom sum is 5. The slope is 1.4.'] },
+  ],
+  words: [['bisection', 'halves an interval with a change of sign'], ['Newton’s method', 'follows the tangent to the axis'], ['trapezium rule', 'straight lines between the points'], ['Simpson’s rule', 'parabolas through three points each'], ['step h', 'the width of a strip or a step'], ['Gauss-Seidel', 'solves row by row with the newest values'], ['order', 'how fast the error falls with h']],
+  ask: [['One Newton step for x² - 7 from x = 3?', '3 - 2/6 = 2.667.'], ['Can Simpson be used with 5 strips?', 'No, the number must be even.'], ['y′ = 3y, y(0) = 2, h = 0.1. What does one Euler step give?', '2 + 0.1 × 6 = 2.6.']],
+},
 };
