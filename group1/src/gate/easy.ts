@@ -1,6 +1,7 @@
 import { EASY_C } from './easy-c';
 import { EASY_DS } from './easy-ds';
+import { EASY_DM } from './easy-dm';
 /** The easy guide at the top of a lesson. It is written so that a child of 11 can follow it. */
 export type EasyPart = { h: string; p: string[]; /** A small picture made of letters. */ pic?: string; code?: string; /** C if left out. 'text' is for SQL, grammars and the like, which are not run. */ lang?: 'py' | 'text'; /** What the program prints. Checked by running it. */ out?: string };
 export type Easy = { parts: EasyPart[]; words: [string, string][]; ask: [string, string][] };
-export const EASY: Record<string, Easy | undefined> = { ...EASY_C, ...EASY_DS };
+export const EASY: Record<string, Easy | undefined> = { ...EASY_C, ...EASY_DS, ...EASY_DM };
