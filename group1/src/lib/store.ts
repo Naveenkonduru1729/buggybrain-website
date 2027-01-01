@@ -74,7 +74,6 @@ export function toResult(g: Graded, slug: string, title: string, at: string, sec
 }
 export function addResult(r: Result) { boot(); data = { ...data, results: [r, ...data.results].slice(0, 100) }; if (!data.items.day[istDate()]) put('day', istDate()); else save(); }
 export function clearDevice() { data = blank(); save(); }
-export function streak(days: Record<string, unknown>, today: string) { let n = 0; let d = days[today] ? today : addDays(today, -1); while (days[d]) { n++; d = addDays(d, -1); } return n; }
 
 type Row = { kind: Kind; ref: string; data: Record<string, unknown> };
 type AttemptRow = { submitted_at: string; result: Graded; g1_tests: { slug: string; title: string } };

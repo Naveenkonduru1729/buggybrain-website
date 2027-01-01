@@ -56,10 +56,15 @@ export function startGate() {
   onSignOut({ flush: async () => { if (status !== 'saved') await run(); if (status === 'saving') await run(); return status === 'saved'; }, clear: () => { clearTimeout(timer); cur = EMPTY; read = true; status = 'device'; try { localStorage.removeItem(KEY); } catch { /* private window */ } tell(); } });
   document.addEventListener('visibilitychange', () => { if (document.hidden && status === 'saving' && currentUser()) void run(); });
 }
+/** Study days. Each one is a small note, so it is saved in the account and older answers may be dropped without losing it. */
+const DAY = '~d:'; const withDay = (g: Gate): Gate['notes'] => { const k = DAY + istDate(); return g.notes[k] ? g.notes : { ...g.notes, [k]: '1' }; };
+export const studyDays = (g: Gate): string[] => [...Object.keys(g.notes).filter((k) => k.startsWith(DAY)).map((k) => k.slice(DAY.length)), ...Object.values(g.done), ...g.tries.map((x) => x.at), ...g.tests.map((x) => x.at)];
+/** Marks today as a study day. */
+export const markDay = () => { if (withDay(get()) !== get().notes) change((g) => ({ notes: withDay(g) })); };
 const GAPS = [1, 7, 30];
 export const later = (days: number) => istDate(new Date(Date.now() + days * 864e5));
-export const recall = (id: string, knew: boolean) => change((g) => { const step = knew ? Math.min((g.cards[id]?.step ?? -1) + 1, GAPS.length - 1) : -1; return { cards: { ...g.cards, [id]: { step, due: later(knew ? GAPS[step] : 1) } } }; });
-export const addTry = (q: string, ok: boolean, helped: boolean) => change((g) => ({ tries: [...g.tries, { q, ok, helped, at: istDate(), k: Date.now() }].slice(-1500) }));
-export const addTest = (lesson: string, score: number, max: number) => change((g) => ({ tests: [...g.tests, { lesson, score: Math.round(score * 100) / 100, max, at: istDate(), k: Date.now() }].slice(-200) }));
+export const recall = (id: string, knew: boolean) => change((g) => { const step = knew ? Math.min((g.cards[id]?.step ?? -1) + 1, GAPS.length - 1) : -1; return { notes: withDay(g), cards: { ...g.cards, [id]: { step, due: later(knew ? GAPS[step] : 1) } } }; });
+export const addTry = (q: string, ok: boolean, helped: boolean) => change((g) => ({ notes: withDay(g), tries: [...g.tries, { q, ok, helped, at: istDate(), k: Date.now() }].slice(-1500) }));
+export const addTest = (lesson: string, score: number, max: number) => change((g) => ({ notes: withDay(g), tests: [...g.tests, { lesson, score: Math.round(score * 100) / 100, max, at: istDate(), k: Date.now() }].slice(-200) }));
 /** Accuracy counts only answers given without a hint. Below ten answers it says so instead of showing a number. */
 export const accuracy = (g: Gate) => { const own = g.tries.filter((t) => !t.helped); return own.length < 10 ? { need: 10 - own.length } : { value: Math.round(100 * own.filter((t) => t.ok).length / own.length), n: own.length }; };

@@ -7,6 +7,7 @@ import { useCourse } from './useCourse';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
+import { StreakCard } from '@/components/Streak';
 import { Chips, TextSize } from '@/components/ui';
 import { isTe } from '@/lib/lang';
 import { istDate, longDate } from '@/lib/store';
@@ -16,7 +17,7 @@ import { EXAM, blank, isRight, keyText, score } from './mark';
 import { EASY, type Easy } from './easy';
 import { Code, Fields, Question, Solution } from './Question';
 import { LABS } from './labs';
-import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './store';
+import { accuracy, addTest, change, markDay, recall, saved, useGate, useSaving } from './store';
 import { Tracer } from './Tracer';
 import type { Answer, Lesson } from './types';
 const NAV = [['/gate-preparation/', 'Learn'], ['/gate-preparation/today/', 'Today'], ['/gate-preparation/practice/', 'Practise'], ['/gate-preparation/tools/', 'Tools']] as const;
@@ -56,6 +57,7 @@ export function Learn() {
   const g = useGate(); const { b, lessons, subjects } = useCourse(); const coming = comingOf(b, partsPicked(g, b)); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
   return <Frame><BranchLine /><header><h1>{shortOf(b.code)} course</h1></header>
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
+    <StreakCard className="mt-6 max-w-xl" />
     {!next && <p role="status" className="mt-6 text-lg font-semibold text-ok">{coming.length ? 'You have finished all lessons that are ready.' : 'You have finished the whole path.'} Take the mock tests again to stay sharp.</p>}
     {next && !subjects[0].topics.some((t) => t.lesson === next.slug) && <p className="mt-5"><a className="a inline-flex items-center min-h-11" href="#here">Go to where I am</a></p>}
     <Path subjects={subjects} done={g.done} next={next?.slug ?? null} testOf={(s) => subjectTest(b.code, s)} full={mocksOf(b.code)} coming={coming} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
@@ -108,7 +110,7 @@ function LessonPage({ slug }: { slug: string }) {
   const kept = g.saved.includes(l.slug); const nx = nextOf(code, slug, g.done); const lab = LABS[l.slug]; const done = !!g.done[slug];
   const home = mine ? code : ['CS', 'DA', 'EC', 'EE', 'IN', 'ME', 'CE'].find((c) => outlineOf(c).some((x) => x.slug === slug)) ?? 'CS'; const road = outlineOf(home); const at0 = road.findIndex((x) => x.slug === slug); const before = road[at0 - 1]; const after = road[at0 + 1];
   const group = subjectsOf(home).find((s) => s.topics.some((t) => t.lesson === slug));
-  const finishLesson = () => { if (done) return change((x) => { const d = { ...x.done }; delete d[slug]; return { done: d }; }); change((x) => ({ done: { ...x.done, [slug]: istDate() } })); if (nx) { setJust(slug); router.push(at(nx)); } else router.push('/gate-preparation/learn/'); };
+  const finishLesson = () => { if (done) return change((x) => { const d = { ...x.done }; delete d[slug]; return { done: d }; }); markDay(); change((x) => ({ done: { ...x.done, [slug]: istDate() } })); if (nx) { setJust(slug); router.push(at(nx)); } else router.push('/gate-preparation/learn/'); };
   const turn = (label: string) => <nav aria-label={label} className="noprint flex justify-between gap-3">{before ? <Link className="btn btn-main" href={at(before.slug)}><span aria-hidden="true">❮ </span>Previous<span className="sr-only">: {before.title}</span></Link> : <Link className="btn btn-main" href="/gate-preparation/"><span aria-hidden="true">❮ </span>My path</Link>}{after && <Link className="btn btn-main" href={at(after.slug)}>Next<span className="sr-only">: {after.title}</span><span aria-hidden="true"> ❯</span></Link>}</nav>;
   return <Frame>{from && <Arrived from={from} code={mine ? code : 'CS'} />}<div className="xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-10"><article className="lesson min-w-0">
     <header><Link className="a" href="/gate-preparation/learn/">{l.subject}</Link><h1 className="mt-2">{l.title}</h1><p className="text-soft mt-2">About {l.minutes} minutes. {l.level}.</p><div className="noprint mt-4 flex flex-wrap items-center gap-3"><TextSize /><button type="button" className="btn" aria-pressed={kept} onClick={() => change((x) => ({ saved: kept ? x.saved.filter((s) => s !== l.slug) : [...x.saved, l.slug] }))}>{kept ? 'Saved' : 'Save'}</button></div></header>
