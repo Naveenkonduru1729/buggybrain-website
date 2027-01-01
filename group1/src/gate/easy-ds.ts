@@ -53,12 +53,12 @@ int main(void) {
   printf("%d", pop());
 }`, out: '3 2' },
     { h: 'Checking brackets', p: ['Are the brackets in ( [ ] ) correct? Read from left to right. When you see an opening bracket, push it. When you see a closing one, pop, and check that the two fit together.', 'At the end the pile must be empty. In ( [ ) ] the closing ) meets [ on top. They do not fit, so it is wrong.'] },
-    { h: 'Sums without brackets', p: ['We write 2 + 3 with the sign in the middle. There is another way: 2 3 +, with the sign at the end. It is called postfix. It looks strange, but it never needs brackets.', 'To solve it, read from left to right. Push each number. When you see a sign, pop two numbers, do the sum, and push the answer. Let us solve 2 3 + 4 *.', 'For minus and divide the order matters. The number you pop first stands on the right side. So 9 4 - means 9 - 4 = 5.'], pic: r`   read   do                pile (the right end is the top)
+    { h: 'Sums without brackets', p: ['We write 2 + 3 with the sign in the middle. There is another way: 2 3 +, with the sign at the end. It is called postfix. It looks strange, but it never needs brackets.', 'To solve it, read from left to right. Push each number. When you see a sign, pop two numbers, do the sum, and push the answer. Let us solve 2 3 + 4 *.', 'For minus and divide the order matters. The number you pop first stands on the right side. So 9 4 - means 9 - 4 = 5.'], pic: r`   read   do                pile (top on the right)
    2      push              2
    3      push              2 3
    +      2 + 3 = 5         5
    4      push              5 4
-   *      5 * 4 = 20        20     <- the answer` },
+   *      5 * 4 = 20        20  <- answer` },
   ],
   words: [['stack', 'a pile: the newest item leaves first'], ['push', 'put on top'], ['pop', 'take from the top'], ['LIFO', 'last in, first out'], ['postfix', 'the sign stands after its two numbers'], ['underflow', 'taking from an empty pile']],
   ask: [['Push 5, push 8, pop, push 2. What is on top?', '2. Below it is 5, because 8 was taken away.'], ['Solve 6 2 - 3 *.', '12. First 6 - 2 = 4, and then 4 × 3 = 12.'], ['Is ( ( ) correct?', 'No. At the end one ( is still on the pile.']],
@@ -152,9 +152,9 @@ heaps: {
           +----+----+----+----+----+----+`, code: r`int h[6] = {50, 30, 40, 10, 20, 35};
 int i = 1;
 printf("%d %d %d", h[2 * i + 1], h[2 * i + 2], h[(i - 1) / 2]);`, out: '10 20 50' },
-    { h: 'A new number climbs up', p: ['Put 60 into the heap. First it goes to the next free place, box 6. Its parent is 40. 60 is larger, so they swap. Now its parent is 50. 60 is larger again, so they swap again. 60 is at the top and stops.', 'The number climbs like a child on a ladder, and stops when the parent is not smaller.'], pic: r`   50 30 40 10 20 35 60     start: 60 is in box 6
-   50 30 60 10 20 35 40     swap with 40
-   60 30 50 10 20 35 40     swap with 50` },
+    { h: 'A new number climbs up', p: ['Put 60 into the heap. First it goes to the next free place, box 6. Its parent is 40. 60 is larger, so they swap. Now its parent is 50. 60 is larger again, so they swap again. 60 is at the top and stops.', 'The number climbs like a child on a ladder, and stops when the parent is not smaller.'], pic: r`   50 30 40 10 20 35 60    60 is in box 6
+   50 30 60 10 20 35 40    swap with 40
+   60 30 50 10 20 35 40    swap with 50` },
     { h: 'Taking the largest out', p: ['Take away the number at the top. Now there is a hole at the top. Move the very last number up into the hole. It is usually too small for this place.', 'So let it sink. Compare it with its two children, and swap it with the larger child. Do this again until no child is larger.', 'Why the larger child? Because that child will be the parent of the other one.'] },
     { h: 'How much work is it?', p: ['A number climbs or sinks by one row at a time, so the work is at most the number of rows. A heap with about a million numbers has only 20 rows. That is very quick.', 'We write this as O(log n). You can read log n as "how often can I halve n until I reach 1".', 'If you take out the largest again and again, the numbers come out from large to small. This is heap sort.'] },
   ],
