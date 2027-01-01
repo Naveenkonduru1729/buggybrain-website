@@ -1,0 +1,8 @@
+:HL["/_next/static/chunks/3u9_2hkl5r-zp.css","style"]
+:HL["/_next/static/chunks/06lcz2yoqnvs7.css","style"]
+:HL["https://fonts.googleapis.com/css2?family=Anek+Telugu:wght@400;500;600;700&family=Literata:opsz,wght@7..72,400..700&family=Noto+Serif+Telugu:wght@400..600&display=swap","style"]
+4:[["children",{"s":"__PAGE__","h":160}]]
+3:[["children",{"s":{"n":"slug","t":"d","k":"loadflow","s":[]},"h":131168,"c":"$Q4"}]]
+2:[["children",{"s":"learn","h":262240,"c":"$Q3"}]]
+1:[["children",{"s":"gate-preparation","h":262240,"c":"$Q2"}]]
+0:{"b":"5r497x-P_0Z-GUP3UGGke","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

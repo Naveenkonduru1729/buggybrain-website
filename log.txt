@@ -1,0 +1,334 @@
+== install
+npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+
+added 415 packages, and audited 422 packages in 17s
+
+163 packages are looking for funding
+  run `npm fund` for details
+
+3 high severity vulnerabilities
+
+To address all issues (including breaking changes), run:
+  npm audit fix --force
+
+Run `npm audit` for details.
+== types
+
+  We detected TypeScript in your project and reconfigured your tsconfig.json file for you.
+  The following suggested values were added to your tsconfig.json. These values can be changed to fit your project's needs:
+
+  	- include was updated to add '.next/dev/types/**/*.ts'
+
+Generating route types...
+✓ Types generated successfully
+== typecheck
+
+> buggybrain-group1@0.1.0 typecheck
+> tsc --noEmit
+
+== lint
+  17 |   useEffect(() => { if (!ok) return; const back = () => { if (!document.hidden) refresh(); }; document.addEventListener('visibilitychange', back); return () => document.removeEventListener('visibilitychange', back); }, [ok, refresh]);
+  18 |   const notes = ([['Questions', newQ, 'question', 'Check questions'], ['Articles', stats.waiting ?? 0, 'article', 'Check articles']] as const).filter(([, n]) => n > 0);
+  19 |   if (!user) return <><Head title="Admin dashboard">Sign in with an administrator account to continue.</Head><Link className="btn btn-main" href="/account/">Sign in</Link></>;  react-hooks/set-state-in-effect
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Feedback.tsx
+  12:21  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Feedback.tsx:12:21
+  10 | export function Feedback() {
+  11 |   const user = useUser(); const [kind, setKind] = useState<(typeof KINDS)[number]>('Mistake'); const [about, setAbout] = useState(''); const [text, setText] = useState(''); const [reply, setReply] = useState(''); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState('');
+> 12 |   useEffect(() => { setAbout((new URLSearchParams(location.search).get('about') ?? '').slice(0, 300)); }, []);
+     |                     ^^^^^^^^ Avoid calling setState() directly within an effect
+  13 |   useEffect(() => { if (user?.email) setReply((r) => r || user.email!); }, [user]);
+  14 |   const send = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); try { await db.rpc('g1_send_feedback', { p_kind: kind, p_message: text, p_about: about, p_reply_to: reply }); setSent(true); setText(''); scrollTo(0, 0); } catch (x) { setErr((x as Error).message); } setBusy(false); };
+  15 |   const mail = `mailto:${MAIL}?subject=${encodeURIComponent(`BuggyBrain: ${kind}`)}&body=${encodeURIComponent(`${text}${about ? `\n\n${about}` : ''}`)}`;                                                                                                                                                 react-hooks/set-state-in-effect
+  13:38  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Feedback.tsx:13:38
+  11 |   const user = useUser(); const [kind, setKind] = useState<(typeof KINDS)[number]>('Mistake'); const [about, setAbout] = useState(''); const [text, setText] = useState(''); const [reply, setReply] = useState(''); const [busy, setBusy] = useState(false); const [sent, setSent] = useState(false); const [err, setErr] = useState('');
+  12 |   useEffect(() => { setAbout((new URLSearchParams(location.search).get('about') ?? '').slice(0, 300)); }, []);
+> 13 |   useEffect(() => { if (user?.email) setReply((r) => r || user.email!); }, [user]);
+     |                                      ^^^^^^^^ Avoid calling setState() directly within an effect
+  14 |   const send = async (e: FormEvent) => { e.preventDefault(); setBusy(true); setErr(''); try { await db.rpc('g1_send_feedback', { p_kind: kind, p_message: text, p_about: about, p_reply_to: reply }); setSent(true); setText(''); scrollTo(0, 0); } catch (x) { setErr((x as Error).message); } setBusy(false); };
+  15 |   const mail = `mailto:${MAIL}?subject=${encodeURIComponent(`BuggyBrain: ${kind}`)}&body=${encodeURIComponent(`${text}${about ? `\n\n${about}` : ''}`)}`;
+  16 |   return <div className="max-w-xl"><Head title="Feedback and reports">{t('Found a mistake, or have an idea? Tell us. You do not need an account.')}</Head>  react-hooks/set-state-in-effect
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Mistakes.tsx
+  11:21  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Mistakes.tsx:11:21
+   9 | export function Mistakes() {
+  10 |   const p = useProgress(); const all = openMistakes(p.results, p.items.read); const [queue, setQueue] = useState<Wrong[] | null>(null); const [at, setAt] = useState(0); const [pick, setPick] = useState<number | null>(null); const [right, setRight] = useState(0); const [ready, setReady] = useState(false);
+> 11 |   useEffect(() => { setReady(true); }, []);
+     |                     ^^^^^^^^ Avoid calling setState() directly within an effect
+  12 |   const can = all.filter((x) => x.o && x.c !== undefined); const start = () => { setQueue(can.slice(0, 20)); setAt(0); setPick(null); setRight(0); }; const q = queue?.[at];
+  13 |   const choose = (i: number) => { if (!q || pick !== null) return; setPick(i); const ok = i === q.c; if (ok) setRight(right + 1); put('read', q.key, { n: ok ? q.n + 1 : 0, at: new Date().toISOString() }); };
+  14 |   return <div className="max-w-[43rem]"><Link className="a inline-flex items-center min-h-11" href="/my-performance/">{t('My Performance')}</Link><Head title="Mistakes notebook" te="తప్పుల నోట్‌బుక్">{t('Every question you got wrong in a Group 1 test is kept here. Answer it right two times, and it leaves the notebook.')}</Head>  react-hooks/set-state-in-effect
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/News.tsx
+  16:97  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/News.tsx:16:97
+  14 | const shift = (m: string, n: number) => { const [y, k] = m.split('-').map(Number); return new Date(Date.UTC(y, k - 1 + n, 1)).toISOString().slice(0, 7); };
+  15 | function Calendar({ dates, day, set }: { dates: Set<string>; day: string; set: (d: string) => void }) {
+> 16 |   const today = useToday(); const [m, setM] = useState('2026-12'); useEffect(() => { if (today) setM(today.slice(0, 7)); }, [today]);
+     |                                                                                                 ^^^^ Avoid calling setState() directly within an effect
+  17 |   const first = new Date(m + '-01T00:00:00Z').getUTCDay(); const count = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5), 0)).getUTCDate();
+  18 |   return <div className="panel p-3"><div className="flex items-center justify-between"><button type="button" className="size-11" aria-label={t('Previous month')} onClick={() => setM(shift(m, -1))}>‹</button><span className="font-semibold">{monthName(m)}</span><button type="button" className="size-11" aria-label={t('Next month')} disabled={!today || m >= today.slice(0, 7)} onClick={() => setM(shift(m, 1))}>›</button></div>
+  19 |     <div className="grid grid-cols-7 text-center">{['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => <span key={d} className="text-sm text-soft py-1">{t(d)}</span>)}{Array.from({ length: first }, (_, i) => <span key={'x' + i} />)}{Array.from({ length: count }, (_, i) => { const d = `${m}-${String(i + 1).padStart(2, '0')}`; const has = dates.has(d); return <button key={d} type="button" disabled={!has} aria-pressed={day === d} aria-label={`${longDate(d)}${has ? '' : t(', no updates')}`} onClick={() => set(day === d ? '' : d)} className={`h-10 rounded-md ${day === d ? 'bg-ink text-bg font-bold' : has ? 'font-bold bg-tangedu/30' : 'opacity-60!'}`}>{i + 1}</button>; })}</div></div>;  react-hooks/set-state-in-effect
+  64:99  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/News.tsx:64:99
+  62 | export function ShippedArticle({ slug }: { slug: string }) { const a = useArticles().find((x) => x.slug === slug); return a ? <ArticleBody a={a} /> : null; }
+  63 | export function LiveArticle() {
+> 64 |   const all = useArticles(); const [slug, set] = useState<string | null>(null); useEffect(() => { set(new URLSearchParams(location.search).get('slug') ?? ''); }, []);
+     |                                                                                                   ^^^ Avoid calling setState() directly within an effect
+  65 |   const a = all.find((x) => x.slug === slug);
+  66 |   return a ? <ArticleBody a={a} /> : <><h1>{t('Article')}</h1><div className="mt-4">{slug === null ? <Waiting>{t('Loading the article…')}</Waiting> : <Err>{t('This article is not available. It may still be loading or may have been archived.')} <Link className="a" href="/current-affairs/">{t('Go to Current Affairs')}</Link></Err>}</div></>;
+  67 | }                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       react-hooks/set-state-in-effect
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Reader.tsx
+  43:68  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Reader.tsx:43:68
+  41 | function Pages({ data, id, bar }: { data: Blob; id: string; bar: ReactNode }) {
+  42 |   const [pdf, setPdf] = useState<Pdf | null>(null); const [fail, setFail] = useState(''); const [zoom, setZoom] = useState(1); const [wide, setWide] = useState(0); const [ratio, setRatio] = useState(1.414); const [now, setNow] = useState(1); const [typed, setTyped] = useState<string | null>(null); const area = useRef<HTMLDivElement>(null);
+> 43 |   useEffect(() => { let off = false; let load: Load | null = null; setPdf(null); setFail('');
+     |                                                                    ^^^^^^ Avoid calling setState() directly within an effect
+  44 |     (async () => { try { const [L, bytes] = await Promise.all([pdfjs(), data.arrayBuffer()]); if (off) return; load = L.getDocument({ data: new Uint8Array(bytes), cMapUrl: '/pdfjs/cmaps/', cMapPacked: true, standardFontDataUrl: '/pdfjs/standard_fonts/', wasmUrl: '/pdfjs/wasm/' }); const d = await load.promise; const v = (await d.getPage(1)).getViewport({ scale: 1 }); if (!off) { setRatio(v.height / v.width); setPdf(d); } }
+  45 |       catch (e) { if (!off) setFail((e as Error)?.name === 'PasswordException' ? 'This PDF has a password, so it cannot be opened here.' : 'This file could not be opened. Check that it is a PDF.'); } })();
+  46 |     return () => { off = true; void load?.destroy(); }; }, [data]);                                                                                                 react-hooks/set-state-in-effect
+  66:81  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Reader.tsx:66:81
+  64 | export function Reader() {
+  65 |   const [doc, setDoc] = useState<Doc | null | undefined>(undefined); const [data, setData] = useState<Blob | null>(null); const [state, setState] = useState<'load' | 'ready' | 'error' | 'ask'>('load'); const [own, setOwn] = useState(''); const [kept, setKept] = useState(false);
+> 66 |   useEffect(() => { const id = new URLSearchParams(location.search).get('doc'); setDoc(id ? DOCS.find((x) => x.id === id) ?? null : null); }, []);
+     |                                                                                 ^^^^^^ Avoid calling setState() directly within an effect
+  67 |   const fetchOwn = useCallback((d: Doc) => { setState('load'); fetch(d.url).then((r) => { if (!r.ok) throw new Error(); return r.blob(); }).then((b) => { setData(b); setState('ready'); }).catch(() => setState('error')); }, []);
+  68 |   useEffect(() => { if (!doc) return; if (doc.kind === 'own') fetchOwn(doc); else void getFile(doc.id).then((b) => { if (b) { setData(b); setKept(true); setState('ready'); } else setState('ask'); }); }, [doc, fetchOwn]);
+  69 |   const take = (f: File) => { setData(f); setState('ready'); if (doc) void keepFile(doc.id, f).then(setKept); else setOwn(f.name); };                                                                                                                                                                                                                                                                         react-hooks/set-state-in-effect
+  68:63  warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Reader.tsx:68:63
+  66 |   useEffect(() => { const id = new URLSearchParams(location.search).get('doc'); setDoc(id ? DOCS.find((x) => x.id === id) ?? null : null); }, []);
+  67 |   const fetchOwn = useCallback((d: Doc) => { setState('load'); fetch(d.url).then((r) => { if (!r.ok) throw new Error(); return r.blob(); }).then((b) => { setData(b); setState('ready'); }).catch(() => setState('error')); }, []);
+> 68 |   useEffect(() => { if (!doc) return; if (doc.kind === 'own') fetchOwn(doc); else void getFile(doc.id).then((b) => { if (b) { setData(b); setKept(true); setState('ready'); } else setState('ask'); }); }, [doc, fetchOwn]);
+     |                                                               ^^^^^^^^ Avoid calling setState() directly within an effect
+  69 |   const take = (f: File) => { setData(f); setState('ready'); if (doc) void keepFile(doc.id, f).then(setKept); else setOwn(f.name); };
+  70 |   if (doc === undefined) return <p role="status">{t('Opening the PDF…')}</p>;
+  71 |   if (!doc) return data ? <><Link className="a inline-flex items-center min-h-11" href="/digital-library/">{t('Digital Library')}</Link><h1 className="text-2xl! break-words mb-4">{own}</h1><Pages key={own} data={data} id="own" bar={null} /></> : <><Head title="PDF reader" te="పీడీఎఫ్ రీడర్">{t('Read our notes and the official papers here. You can also open a PDF of your own.')}</Head><Pick onFile={take} main /><p className="text-soft mt-3">{t('Your file stays on your device. It is not uploaded.')}</p>  react-hooks/set-state-in-effect
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Tests.tsx
+  36:21   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Tests.tsx:36:21
+  34 | export function Answers() {
+  35 |   const p = useProgress(); const [slug, setSlug] = useState<string | null>(null); const [open, setOpen] = useState(false); const [at, setAt] = useState(0); const [key, setKey] = useState<{ title: string; items: Item[] } | null>(null); const [err, setErr] = useState('');
+> 36 |   useEffect(() => { setSlug(new URLSearchParams(location.search).get('test') ?? ''); }, []);
+     |                     ^^^^^^^ Avoid calling setState() directly within an effect
+  37 |   const mine = p.results.filter((r) => r.slug === slug); const go = open || mine.length > 0; const r = mine[at];
+  38 |   useEffect(() => { if (slug && go) db.rpc<{ title: string; items: Item[] } | null>('g1_test_key', { p_slug: slug }).then((k) => k ? setKey(k) : setErr(t('This test is not available.'))).catch((e: Error) => setErr(e.message)); }, [slug, go]);
+  39 |   const name = slug ? testName(slug, key?.title ?? mine[0]?.title ?? '') : '';  react-hooks/set-state-in-effect
+  58:152  warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Tests.tsx:58:152
+  56 |   const [slug, setSlug] = useState(''); const [paper, setPaper] = useState<Paper | null>(null); const [at, setAt] = useState(0); const [ans, setAns] = useState<Record<string, number>>({}); const [flag, setFlag] = useState<Record<string, boolean>>({}); const [seen, setSeen] = useState<Record<string, boolean>>({});
+  57 |   const [left, setLeft] = useState(0); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [graded, setGraded] = useState<Graded | null>(null); const [earlier, setEarlier] = useState<number | null>(null);
+> 58 |   const end = useRef(0); const sent = useRef(false); const dlg = useRef<HTMLDialogElement>(null); const p = useProgress(); const latest = useRef(ans); latest.current = ans;
+     |                                                                                                                                                        ^^^^^^^^^^^^^^ Cannot update ref during render
+  59 |   useEffect(() => { setSlug(new URLSearchParams(location.search).get('test') ?? ''); }, []);
+  60 |   const draft = (x: Paper) => `bb.draft.${x.attempt ?? x.test.slug}`;
+  61 |   const start = async () => { setBusy(true); setErr(''); try {                                                                                                             react-hooks/refs
+  59:21   warning  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Tests.tsx:59:21
+  57 |   const [left, setLeft] = useState(0); const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [graded, setGraded] = useState<Graded | null>(null); const [earlier, setEarlier] = useState<number | null>(null);
+  58 |   const end = useRef(0); const sent = useRef(false); const dlg = useRef<HTMLDialogElement>(null); const p = useProgress(); const latest = useRef(ans); latest.current = ans;
+> 59 |   useEffect(() => { setSlug(new URLSearchParams(location.search).get('test') ?? ''); }, []);
+     |                     ^^^^^^^ Avoid calling setState() directly within an effect
+  60 |   const draft = (x: Paper) => `bb.draft.${x.attempt ?? x.test.slug}`;
+  61 |   const start = async () => { setBusy(true); setErr(''); try {
+  62 |     const x = await db.rpc<Paper>('g1_start_test', { p_slug: slug }); sent.current = false; let secs = x.seconds_left; let saved: Record<string, number> = {};                                   react-hooks/set-state-in-effect
+  71:32   warning  Error: Cannot access refs during render
+
+React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef).
+
+/home/runner/work/buggybrain-website/buggybrain-website/group1/src/views/Tests.tsx:71:32
+  69 |       setEarlier(p.results.find((r) => r.slug === paper.test.slug)?.score ?? null); addResult(toResult(g, paper.test.slug, paper.test.title, new Date().toISOString(), used)); try { localStorage.removeItem(draft(paper)); } catch { /* ignore */ } setGraded({ ...g, seconds: used }); scrollTo(0, 0);
+  70 |     } catch (e) { setErr(`${(e as Error).message} Your answers are still here.`); sent.current = false; } setBusy(false); }, [paper, p.results]);
+> 71 |   const auto = useRef(submit); auto.current = submit;
+     |                                ^^^^^^^^^^^^ Cannot update ref during render
+  72 |   useEffect(() => { if (!paper || graded) return; const id = setInterval(() => { const s = Math.max(0, Math.round((end.current - Date.now()) / 1000)); setLeft(s); if (s === 0) { clearInterval(id); auto.current(); } }, 500); return () => clearInterval(id); }, [paper, graded]);
+  73 |   useEffect(() => { if (paper && !graded) try { localStorage.setItem(draft(paper), JSON.stringify({ ans, end: end.current })); } catch { /* ignore */ } }, [ans, paper, graded]);
+  74 |   useEffect(() => { if (!paper || graded) return; const f = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', f); return () => removeEventListener('beforeunload', f); }, [paper, graded]);             react-hooks/refs
+
+✖ 28 problems (0 errors, 28 warnings)
+
+== build
+
+> buggybrain-group1@0.1.0 build
+> next build
+
+▲ Next.js 16.5.3 (Turbopack)
+✓ Running next.config.ts took 36ms
+⚠ No build cache found. Please configure build caching for faster rebuilds. Read more: https://nextjs.org/docs/messages/no-cache
+Attention: Next.js now collects completely anonymous telemetry regarding usage.
+This information is used to shape Next.js' roadmap and prioritize features.
+You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+https://nextjs.org/telemetry
+
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.9s
+  Running TypeScript ...
+  Finished TypeScript in 7.8s ...
+  Collecting page data using 3 workers ...
+  Generating static pages using 3 workers (0/515) ...
+  Generating static pages using 3 workers (128/515) 
+  Generating static pages using 3 workers (257/515) 
+  Generating static pages using 3 workers (386/515) 
+✓ Generating static pages using 3 workers (515/515) in 4.5s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /account
+├ ○ /admin
+├ ○ /course
+├   /course/[slug]
+│ ├ ● /course/prelims
+│ ├ ● /course/general-english
+│ ├ ● /course/paper-1
+│ └ ● [+5 more paths]
+├ ○ /course/answer-practice
+├ ○ /current-affairs
+├   /current-affairs/[slug]
+│ ├ ● /current-affairs/hyderabad-vijayawada-nh65-six-lane
+│ ├ ● /current-affairs/sagarmala-2-0
+│ ├ ● /current-affairs/heritage-ppp-policy
+│ └ ● [+3 more paths]
+├ ○ /current-affairs/article
+├ ○ /daily-updates
+├ ○ /digital-library
+├ ○ /exam-dates
+├ ○ /feedback
+├ ○ /gate-preparation
+├ ○ /gate-preparation/check
+├ ○ /gate-preparation/how-it-works
+├ ○ /gate-preparation/learn
+├   /gate-preparation/learn/[slug]
+│ ├ ● /gate-preparation/learn/variables
+│ ├ ● /gate-preparation/learn/decisions
+│ ├ ● /gate-preparation/learn/loops
+│ └ ● [+332 more paths]
+├ ○ /gate-preparation/papers
+├   /gate-preparation/papers/[code]
+│ ├ ● /gate-preparation/papers/da
+│ ├ ● /gate-preparation/papers/ec
+│ ├ ● /gate-preparation/papers/ee
+│ └ ● [+26 more paths]
+├ ○ /gate-preparation/practice
+├ ○ /gate-preparation/tests
+├ ○ /gate-preparation/today
+├ ○ /gate-preparation/tools
+├ ○ /gate-preparation/tools/calculator
+├ ○ /gate-preparation/tools/charts
+├ ○ /gate-preparation/tools/formulas
+├ ○ /gate-preparation/tools/library
+├ ○ /gate-preparation/tools/mistakes
+├ ○ /gate-preparation/tools/papers
+├ ○ /gate-preparation/tools/planner
+├ ○ /gate-preparation/tools/scoreboard
+├ ○ /group-1
+├   /group-1/[slug]
+│ ├ ● /group-1/overview
+│ ├ ● /group-1/authority
+│ ├ ● /group-1/eligibility
+│ └ ● [+13 more paths]
+├ ○ /learn-english
+├   /learn/[slug]
+│ ├ ● /learn/preamble
+│ ├ ● /learn/fundamental-rights
+│ ├ ● /learn/parliament-and-executive
+│ └ ● [+74 more paths]
+├ ○ /mock-tests
+├ ○ /mock-tests/answers
+├ ○ /mock-tests/scoreboard
+├ ○ /mock-tests/take
+├ ○ /my-performance
+├ ○ /my-performance/mistakes
+├ ○ /my-performance/week
+├ ○ /privacy
+├ ○ /read
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+└ ○ /terms
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
