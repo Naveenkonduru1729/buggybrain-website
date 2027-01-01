@@ -203,4 +203,241 @@ print(round(error, 6))`, lang: 'py', out: '[[1.5, 1.5], [4.5, 4.5]]\n5.0\n' },
   words: [['singular value σ', 'a stretch factor of the matrix, never negative'], ['U, V', 'orthogonal matrices, the two turns'], ['Σ', 'the matrix with the singular values on its diagonal'], ['AᵀA', 'symmetric, its eigenvalues are the σ²'], ['layer', 'σuvᵀ, a matrix of rank 1'], ['best rank k matrix', 'the sum of the first k layers']],
   ask: [['The eigenvalues of AᵀA are 36 and 4. What are the singular values of A?', '6 and 2.'], ['The singular values are 5, 2 and 0. What is the rank?', '2.'], ['The singular values are 4, 2 and 1. What is the squared error if only one layer is kept?', '2² + 1² = 5.']],
 },
+taylor: {
+  parts: [
+    { h: 'Replacing a curve by a polynomial', p: ['A processor can add and multiply, but it has no direct way to compute eˣ or sin x. Polynomials need only additions and multiplications. So we look for a polynomial that is almost equal to the function near a given point a.', 'The simplest one is the tangent: f(x) ≈ f(a) + f′(a)(x - a). It has the correct value and the correct slope at a. Near a this is a good copy, and far away it can be very wrong.'] },
+    { h: 'All derivatives correct', p: ['To get a better copy, we also make the second derivative correct, then the third, and so on. Write f(x) = c₀ + c₁(x - a) + c₂(x - a)² + c₃(x - a)³ + ...', 'Take the derivative n times and put x = a. All terms but one disappear, and n! × cₙ is left. So cₙ = f⁽ⁿ⁾(a) / n!. This is the Taylor series.', 'Example: √x near a = 4. f(4) = 2, f′(4) = 1/4 and f″(4) = -1/32. So √4.4 ≈ 2 + 0.4/4 - 0.16/64 = 2 + 0.1 - 0.0025 = 2.0975. The exact value is 2.09762.'] },
+    { h: 'Series to know', p: ['At a = 0: eˣ = 1 + x + x²/2! + x³/3! + ..., sin x = x - x³/3! + x⁵/5! - ..., cos x = 1 - x²/2! + x⁴/4! - ... These hold for every x.', '1/(1 - x) = 1 + x + x² + x³ + ... holds only for |x| < 1.', 'New series come from old ones without any derivative. For e^(-x²), put -x² in place of x: 1 - x² + x⁴/2 - ... So the coefficient of x⁴ is 1/2.'], code: r`from math import exp, factorial
+x, total = 1.0, 0.0
+for n in range(6):
+    total += x ** n / factorial(n)
+    print(n, round(total, 4))
+print(round(exp(x), 4))`, lang: 'py', out: '0 1.0\n1 2.0\n2 2.5\n3 2.6667\n4 2.7083\n5 2.7167\n2.7183\n' },
+    { h: 'Searching for the minimum step by step', p: ['For many functions we cannot solve f′(x) = 0 by hand. Gradient descent walks to a minimum instead. The derivative shows in which direction the function rises, so we go the other way: x_new = x - η f′(x). The number η (eta) > 0 is the step size.', 'Example: f(x) = x² - 4x + 5 with f′(x) = 2x - 4. Start at x = 0 with η = 0.25. The steps give 0, 1, 1.5, 1.75 and so on, closer and closer to the minimum at x = 2.'] },
+    { h: 'The step size', p: ['For f(x) = ax² with a > 0 we get x_new = x - 2aηx = (1 - 2aη) x. The distance from the minimum is multiplied by 1 - 2aη in each step. So it goes to 0 only if |1 - 2aη| < 1, that is η < 1/a.', 'For our f, a = 1. With η = 0.25 the factor is 0.5. With η = 1.1 it is -1.2. Then x jumps over the minimum and moves further away in every step.', 'The method of Newton uses the second derivative too: x_new = x - f′(x) / f″(x). It goes to the minimum of the parabola that fits best. If f is itself a parabola, one step is enough: 0 - (-4)/2 = 2.'], code: r`for eta in [0.25, 1.1]:
+    x, path = 0.0, []
+    for step in range(5):
+        path.append(round(x, 2))
+        x = x - eta * (2 * x - 4)
+    print(eta, path)`, lang: 'py', out: '0.25 [0.0, 1.0, 1.5, 1.75, 1.88]\n1.1 [0.0, 4.4, -0.88, 5.46, -2.15]\n' },
+    { h: 'When is a local minimum the lowest of all?', p: ['Gradient descent finds a place with f′ = 0. That could be only a local minimum. For convex functions this problem does not exist.', 'f is convex if every straight line between two points of its graph lies on or above the graph. If f″ exists, this means f″ ≥ 0 everywhere. Then every local minimum is the lowest value of all. x², eˣ and |x| are convex. x³ is not, because 6x < 0 for x < 0.', 'On an interval [a, b] remember the ends: compare f at all points with f′ = 0 and at a and b.'] },
+  ],
+  words: [['Taylor series', 'a polynomial copy of f near a point'], ['n!', '1 × 2 × ... × n'], ['coefficient', 'the number in front of a power of x'], ['gradient descent', 'small steps against the slope'], ['η', 'the step size'], ['convex', 'bent upwards everywhere, f″ ≥ 0']],
+  ask: [['f(1) = 3 and f′(1) = -2. Estimate f(1.1) with the tangent.', '3 - 2 × 0.1 = 2.8.'], ['What is the coefficient of x³ in the series of e^(2x) at 0?', '2³ / 3! = 8/6 = 4/3.'], ['f(x) = x², x = 3 and η = 0.1. What is the next x?', '3 - 0.1 × 6 = 2.4.']],
+},
+transform: {
+  parts: [
+    { h: 'Why data must be prepared', p: ['Compare three people by age and income: A (25, 300,000), B (65, 301,000) and C (26, 320,000). Who is most similar to A? The distance in numbers says B, because the income differs by only 1000. But B is 40 years older.', 'The two columns have very different ranges, so the income decides almost alone. Before we compute distances, we must make the columns comparable.'] },
+    { h: 'Min-max scaling', p: ['x′ = (x - min) / (max - min). Subtracting min moves the smallest value to 0. Dividing by the range max - min moves the largest to 1. The order and the relations of the distances stay the same.', 'Example: 10, 30, 30, 90. The range is 80, so the new values are 0, 0.25, 0.25 and 1.', 'For another range [a, b] use a + (b - a) x′. In the range from -1 to 1, the value 30 becomes -1 + 2 × 0.25 = -0.5.'] },
+    { h: 'The z-score', p: ['z = (x - μ) / σ, where μ is the mean and σ the standard deviation of the column. z says how many standard deviations a value lies above or below the mean. The new column has the mean 0 and the standard deviation 1. Its values are not limited to a fixed range.', 'For 10, 30, 30, 90: μ = 40. The distances are -30, -10, -10 and 50, and their squares add up to 3600. So the variance is 900 and σ = 30. The z-scores are -1, -1/3, -1/3 and 5/3.', 'One extreme value, such as 10,000, would press all other min-max values together near 0. The z-scores are changed as well, but the median and the quartiles are hardly affected.'], code: r`x = [10, 30, 30, 90]
+lo, hi = min(x), max(x)
+mean = sum(x) / len(x)
+sigma = (sum((a - mean) ** 2 for a in x) / len(x)) ** 0.5
+print([(a - lo) / (hi - lo) for a in x])
+print([round((a - mean) / sigma, 2) for a in x])`, lang: 'py', out: '[0.0, 0.25, 0.25, 1.0]\n[-1.0, -0.33, -0.33, 1.67]\n' },
+    { h: 'Bins', p: ['Discretisation replaces numbers by a few groups, called bins. Equal-width bins cover intervals of the same length (max - min) / k. Equal-frequency bins hold the same number of values.', 'Example: 2, 3, 5, 8, 9, 14, 20, 26 in 4 bins. The width is 24/4 = 6, and the intervals begin at 2, 8, 14 and 20. They hold 3, 2, 1 and 2 values. Equal frequency gives (2, 3), (5, 8), (9, 14) and (20, 26).', 'If the data is very uneven, some equal-width bins are almost empty.'], pic: r`   2     8     14    20    26
+   |-----|-----|-----|-----|
+   2 3 5  8 9    14   20 26
+     3     2     1     2       values` },
+    { h: 'Taking a sample', p: ['If a table is too large, work with a part of it. In simple random sampling every row has the same chance.', 'But a small group can be missed by accident. If 1% of 10,000 customers live in one state, a sample of 200 contains about 2 of them, and perhaps none. Stratified sampling first divides the rows into groups, called strata, and takes the same share from each. So every group keeps its share.'] },
+    { h: 'Compression', p: ['Lossless compression can restore the data exactly. Run-length coding writes AAAAB as 4A1B. It is good for long runs of equal values.', 'Lossy compression restores the data only approximately, but saves much more. Rounding, replacing ages by age groups, and keeping only a few principal components are lossy.'] },
+    { h: 'No look at the test data', p: ['A model is tested with data that it has not seen. So min, max, μ and σ must be computed from the training data alone, and then used for the test data too. Otherwise information about the test data gets into the model, and the result looks better than it is. This is called leakage.', 'So first divide the data, and then compute the scaling.'] },
+  ],
+  words: [['min-max scaling', 'moves all values into the range 0 to 1'], ['z-score', 'the distance from the mean in units of σ'], ['bin', 'an interval that replaces single numbers'], ['stratum', 'a group from which a fixed share is taken'], ['lossless', 'the data can be restored exactly'], ['leakage', 'test data influences the training']],
+  ask: [['min = 20 and max = 70. What does 30 become with min-max scaling?', '10 / 50 = 0.2.'], ['μ = 50 and σ = 4. What is the z-score of 44?', '-6 / 4 = -1.5.'], ['Which kind of binning gives the same number of values in each bin?', 'Equal frequency.']],
+},
+warehouse: {
+  parts: [
+    { h: 'Two kinds of questions', p: ['A shop uses its database all day for small actions: one sale, one change of an address. This work is called OLTP. For it, tables in a normal form are best, because every fact is stored only once.', 'The manager asks other questions: how did the sales of shoes develop in each state during the last five years? Such a question reads millions of rows and changes nothing. This is OLAP. It would slow down the daily work, and it needs old data from several sources. So the data is copied regularly into a separate database, the data warehouse.'] },
+    { h: 'Facts and dimensions', p: ['The warehouse separates numbers from descriptions. The fact table has one row for each event, such as a sale. It holds the numbers to be added, called measures, and foreign keys. Each dimension table describes one point of view: when, where, what.', 'With the fact table in the middle and the dimensions around it, this is a star schema. If the dimensions are normalised into several tables, for example product, brand and maker, it is a snowflake schema. It repeats less data, but needs more joins. Several fact tables that share dimensions form a fact constellation.'], pic: r`      Date                    Shop
+      day, month, year        city, state
+           \                  /
+            Sales (fact table)
+            date_id, shop_id, product_id,
+            amount, price
+                     |
+                  Product
+                  name, brand` },
+    { h: 'Hierarchies and the cube', p: ['The levels of a dimension form a hierarchy: day, month, quarter, year, or city, state, country. Imagine the data as a cube with one axis for each dimension. Each cell holds a number, such as the sales of one product in one city and month.', 'Roll-up goes to a coarser level, for example from month to quarter. Drill-down goes to a finer level. Slice fixes one value of one dimension, such as year = 2026. Dice chooses ranges in several dimensions. Pivot exchanges the axes of the table that you see.'] },
+    { h: 'Three kinds of measures', p: ['To save time, a warehouse stores totals for parts. Can the total of a year be computed from the totals of its months?', 'For sum, count, minimum and maximum this works directly. They are called distributive. The average does not work directly, but it can be computed from sum and count. A measure that needs a fixed number of distributive ones is called algebraic.', 'For the median nothing helps: the medians of the months do not give the median of the year. It needs all single values. Such measures are called holistic.'] },
+    { h: 'The average of averages', p: ['January has 2 sales with the average 100, and February has 8 sales with the average 50. The mean of 100 and 50 is 75, but this is wrong. The sums are 200 and 400, and there are 10 sales. So the average is 600/10 = 60.', 'The larger group must have more weight. Therefore a warehouse stores the sum and the count, and never only the average.'], code: r`months = [(200, 2), (400, 8)]       # sum, count
+total = sum(s for s, c in months)
+count = sum(c for s, c in months)
+print(total / count)
+print(sum(s / c for s, c in months) / len(months))`, lang: 'py', out: '60.0\n75.0\n' },
+    { h: 'How many tables of totals?', p: ['A cuboid is the table of totals for one choice of levels, for example month × state. With n dimensions without levels, each dimension is either used or left out. So there are 2ⁿ cuboids.', 'If dimension i has Lᵢ levels, we choose one of them or "all", which means that the dimension is left out. So there are (L₁ + 1)(L₂ + 1) ... (Lₙ + 1) cuboids.', 'Example: time with day, month, quarter, year, place with city, state, country, and product with name, brand: 5 × 4 × 3 = 60. This number grows quickly, so a warehouse usually stores only the most useful ones.'] },
+  ],
+  words: [['OLTP', 'many small changes, the daily work'], ['OLAP', 'few large questions that only read'], ['fact table', 'the events with their numbers'], ['dimension', 'a point of view: when, where, what'], ['roll-up', 'to a coarser level'], ['distributive', 'the total follows from the totals of the parts'], ['holistic', 'needs all single values, such as the median'], ['cuboid', 'the totals for one choice of levels']],
+  ask: [['From state to city: roll-up or drill-down?', 'Drill-down, because a city is finer.'], ['How many cuboids has a cube with 4 dimensions without levels?', '2⁴ = 16.'], ['Is the maximum distributive?', 'Yes. The maximum of the monthly maxima is the maximum of the year.']],
+},
+regression: {
+  parts: [
+    { h: 'Predicting a number', p: ['We know the size and the price of some houses and want to predict the price for another size. The points do not lie exactly on a line, but a line may describe them well enough.', 'The model is ŷ = w₀ + w₁x. ŷ is the predicted value, w₁ is the slope, and w₀ is the value at x = 0. We must choose w₀ and w₁ from the data. This is what "learning" means here.'] },
+    { h: 'What is the best line?', p: ['For each point, the error is y - ŷ, measured vertically. If we added the errors, positive and negative ones would cancel. So we square them first. The best line is the one with the smallest sum of squares, S = Σ(y - w₀ - w₁x)².', 'At the minimum both derivatives are 0. The derivative with respect to w₀ gives Σ(y - ŷ) = 0. So the errors add up to 0, and ȳ = w₀ + w₁x̄. The line goes through the point of the two means.', 'The derivative with respect to w₁ then gives w₁ = Σ(x - x̄)(y - ȳ) / Σ(x - x̄)². This is the covariance of x and y divided by the variance of x.'] },
+    { h: 'An example by hand', p: ['The points are (0, 1), (2, 4), (4, 4) and (6, 9). The means are 3 and 4.5.', 'Σ(x - x̄)(y - ȳ) = (-3)(-3.5) + (-1)(-0.5) + (1)(-0.5) + (3)(4.5) = 10.5 + 0.5 - 0.5 + 13.5 = 24. Σ(x - x̄)² = 9 + 1 + 1 + 9 = 20.', 'So w₁ = 24/20 = 1.2 and w₀ = 4.5 - 1.2 × 3 = 0.9. For x = 5 the line predicts 0.9 + 6 = 6.9.'], code: r`X, Y = [0, 2, 4, 6], [1, 4, 4, 9]
+mx, my = sum(X) / 4, sum(Y) / 4
+sxy = sum((x - mx) * (y - my) for x, y in zip(X, Y))
+sxx = sum((x - mx) ** 2 for x in X)
+w1 = sxy / sxx
+w0 = my - w1 * mx
+sse = sum((y - w0 - w1 * x) ** 2 for x, y in zip(X, Y))
+sst = sum((y - my) ** 2 for y in Y)
+print(round(w0, 3), w1, round(sse, 3), sst)
+print(round(1 - sse / sst, 3))`, lang: 'py', out: '0.9 1.2 4.2 33.0\n0.873\n' },
+    { h: 'How good is it? R²', p: ['Without x, the best single prediction would be ȳ. Its sum of squares is Σ(y - ȳ)² = 33. Our line leaves 4.2. So R² = 1 - 4.2/33 = 0.873: the line explains about 87% of the variation of y.', 'R² = 1 means that all points lie on the line, and 0 means that the line is no better than ȳ. With one input and w₀, R² is the square of the correlation.', 'On the training data R² never falls when another input is added. So a large R² there does not prove a good model.'] },
+    { h: 'Several inputs', p: ['Put the data into a matrix X with one row for each example and one column for each input. A column of 1s takes care of w₀. Then ŷ = Xw.', 'ŷ always lies in the column space of X. The nearest point to y in this space is the projection, so the error y - Xw is orthogonal to all columns: Xᵀ(y - Xw) = 0. This gives the normal equations XᵀXw = Xᵀy.', 'If the columns are independent, w = (XᵀX)⁻¹Xᵀy.'] },
+    { h: 'Ridge regression', p: ['If two columns are nearly equal, such as the size in square metres and in square feet, XᵀX has almost no inverse. The weights become huge, and a small change of the data changes them completely.', 'Ridge regression makes large weights expensive. It minimises |y - Xw|² + λ|w|² with λ > 0. The solution is w = (XᵀX + λI)⁻¹Xᵀy. This inverse always exists, because λ is added to every eigenvalue of XᵀX, and these are never negative.', 'For ŷ = wx without w₀ this is w = Σxy / (Σx² + λ). With Σxy = 14 and Σx² = 5, λ = 0 gives 2.8 and λ = 2 gives 2.'] },
+    { h: 'What λ changes', p: ['A larger λ makes the weights smaller, but usually not exactly 0. The line fits the training data a little worse. In return it depends less on the single points of the sample. This means more bias and less variance.', 'The best λ is found with data that was not used for training. And since the penalty depends on the units, scale the inputs first.'] },
+  ],
+  words: [['ŷ', 'the predicted value'], ['weights', 'the numbers w that are learned'], ['least squares', 'the smallest sum of squared errors'], ['R²', 'the part of the variation that is explained'], ['normal equations', 'XᵀXw = Xᵀy'], ['ridge', 'least squares with a penalty for large weights'], ['λ', 'the strength of the penalty']],
+  ask: [['x̄ = 2, ȳ = 7 and w₁ = 3. What is w₀?', '7 - 3 × 2 = 1.'], ['The errors have the sum of squares 5, and Σ(y - ȳ)² = 20. What is R²?', '1 - 5/20 = 0.75.'], ['Model ŷ = wx with Σxy = 24, Σx² = 6 and λ = 2. What is w?', '24 / 8 = 3.']],
+},
+logistic: {
+  parts: [
+    { h: 'Predicting yes or no', p: ['Will a customer pay back a loan? The answer y is 1 for yes and 0 for no. A straight line would also give values such as 1.7 or -0.3, which make no sense.', 'So we predict the probability p of the answer 1. First compute a score z = w₀ + w₁x₁ + w₂x₂ + ..., as in linear regression. Then turn z, which can be any number, into a number between 0 and 1.'] },
+    { h: 'The sigmoid', p: ['The sigmoid does this: p = σ(z) = 1 / (1 + e⁻ᶻ). For z = 0 it is 1/2. For large z it comes close to 1, and for very negative z close to 0. Also σ(-z) = 1 - σ(z).', 'Its derivative is σ′ = σ(1 - σ). It is largest at z = 0, where it is 0.25.'], pic: r`   z      -4     -2     0      2      4
+   p     0.02   0.12   0.5   0.88   0.98` },
+    { h: 'Odds', p: ['The odds are p / (1 - p). p = 0.8 means odds of 4, or 4 to 1. From p = 1 / (1 + e⁻ᶻ) follows 1 - p = e⁻ᶻ / (1 + e⁻ᶻ), so the odds are eᶻ and ln(odds) = z.', 'This gives the weights a meaning. If x₁ grows by 1, z grows by w₁, and the odds are multiplied by e^(w₁). The probability itself does not grow by a fixed amount.', 'Example: the odds are 0.5 at x = 0 and double with each step. At x = 3 they are 0.5 × 8 = 4, so p = 4 / (1 + 4) = 0.8.'] },
+    { h: 'The border', p: ['We predict class 1 if p > 0.5, and this means z > 0. So the border between the two classes is w₀ + w₁x₁ + w₂x₂ = 0. This is a straight line, although the sigmoid is curved.', 'With z = -4 + 2x the border is x = 2. At x = 3 we get z = 2, so p = 0.88.'] },
+    { h: 'The log loss', p: ['Good weights give a high probability to what really happened. For one point this probability is p if y = 1, and 1 - p if y = 0. For independent points the probabilities are multiplied. We take the logarithm, which turns the product into a sum, and change the sign.', 'The result is the log loss: the sum of -[y ln p + (1 - y) ln(1 - p)]. For y = 1, p = 0.5 costs 0.693 and p = 0.99 only 0.01. But p = 0.01 costs 4.6. The model pays most when it is sure and wrong.'] },
+    { h: 'Learning step by step', p: ['There is no formula for the best w, as in least squares. But the log loss is convex in w, so gradient descent can find the minimum if it exists.', 'For one point the derivative with respect to wⱼ is (p - y)xⱼ. Example: x = 2, y = 1, w = 0, so p = 0.5. The gradient is -0.5 × 2 = -1. With η = 0.1 the new w is 0.1.', 'The program learns from six points. The border comes out at x = 3.5, in the middle of the region where both answers occur.'], code: r`from math import exp
+X, Y = [1, 2, 3, 4, 5, 6], [0, 0, 1, 0, 1, 1]
+w0 = w1 = 0.0
+for step in range(20000):
+    g0 = g1 = 0.0
+    for x, y in zip(X, Y):
+        p = 1 / (1 + exp(-(w0 + w1 * x)))
+        g0 += p - y
+        g1 += (p - y) * x
+    w0 -= 0.05 * g0
+    w1 -= 0.05 * g1
+print(round(w0, 2), round(w1, 2), round(-w0 / w1, 2))`, lang: 'py', out: '-4.25 1.21 3.5\n' },
+    { h: 'Two extensions', p: ['If a line separates the two classes perfectly, larger weights always make the loss a little smaller. So the weights grow without end. A penalty λ|w|², as in ridge regression, stops this.', 'For more than two classes, each class gets its own score zᵢ. Softmax turns the scores into probabilities: pᵢ = e^(zᵢ) / Σ e^(zⱼ). They add up to 1. For two classes this is the sigmoid of the difference z₁ - z₂.'] },
+  ],
+  words: [['score z', 'the linear part w₀ + w₁x₁ + ...'], ['sigmoid', 'turns a score into a probability'], ['odds', 'p / (1 - p)'], ['border', 'where z = 0 and p = 0.5'], ['log loss', '-ln of the probability given to the true answer'], ['softmax', 'the sigmoid for more than two classes']],
+  ask: [['z = 6 - 2x. For which x is p = 0.5?', '6 - 2x = 0, so x = 3.'], ['p = 0.9. What are the odds?', '0.9 / 0.1 = 9.'], ['One point has x = 3, y = 0 and p = 0.4. What is the derivative with respect to w₁?', '(0.4 - 0) × 3 = 1.2.']],
+},
+neighbours: {
+  parts: [
+    { h: 'Two simple ways to classify', p: ['We have examples whose class is known, and we want the class of a new one. This lesson shows two methods that need no long training. They are often used as a first test: a more complicated model must be better than they are.', 'The first method compares the new example with the old ones. The second computes with probabilities.'] },
+    { h: 'k-nearest neighbours', p: ['Store all training points. For a new point, compute the distance to each of them, take the k nearest, and choose the class that appears most often among them. For a number instead of a class, take the mean of the k values.', 'The Euclidean distance is √Σ(aᵢ - bᵢ)². The Manhattan distance is Σ|aᵢ - bᵢ|. To find the nearest points, the squared Euclidean distance is enough, because the root does not change the order.', 'Example: class A has (1, 1), (2, 2), (1, 3), and class B has (4, 3), (6, 3), (5, 5). The new point is (3, 3). The squared distances are 8, 2, 4 for A and 1, 9, 8 for B. With k = 1 the nearest is (4, 3), so B. With k = 3 we have one B and two A, so A.'], pic: r`   5 |             B
+   4 |
+   3 | A     ?  B     B
+   2 |    A
+   1 | A
+     +-------------------
+       1  2  3  4  5  6` },
+    { h: 'Choosing k, and scaling', p: ['With k = 1 every training point, also a wrong one, decides its surroundings alone. The border is very irregular: low bias, high variance. With a large k single points matter less and the border becomes smooth: higher bias, lower variance. If k is the number of all points, always the most frequent class wins.', 'All columns go into the distance, so they must be scaled first. And with very many columns all distances become nearly equal. Then "near" loses its meaning. This is called the curse of dimensionality.', 'Training costs almost nothing, but each question needs the distances to all points.'] },
+    { h: 'Bayes for classes', p: ['Now the second method. For a mail with the features x₁, x₂, ... we want P(c | x₁, x₂, ...) for each class c. By the theorem of Bayes it is P(c) P(x₁, x₂, ... | c) / P(x₁, x₂, ...). The lower part is the same for all classes. So it is enough to compare the upper parts.', 'But P(x₁, x₂, ... | c) needs the probability of every combination. With 20 words these are 2²⁰, about a million. No training set is large enough for that.'] },
+    { h: 'The naive step', p: ['Naive Bayes assumes that inside each class the features are independent. Then P(x₁, x₂, ... | c) = P(x₁ | c) P(x₂ | c) ... Now one number for each word and class is enough.', 'The assumption is rarely true. But we only need to know which class has the largest value, and this is often still correct.', 'So the score of a class is P(c) times the product of all P(xᵢ | c). To get real probabilities, divide each score by the sum of all scores.'] },
+    { h: 'Example with counts', p: ['There are 10 mails, 4 of them spam. The word "win" is in 3 spam mails and in 1 good one. The word "free" is in 2 spam mails and in 1 good one. A new mail contains both words.', 'If a word never appeared in one class, its probability would be 0 and would make the whole product 0. Laplace smoothing avoids this: (count + 1) / (total + number of values). Here a feature has two values, yes or no.', 'Spam: 4/10 × 4/6 × 3/6 = 0.133. Good: 6/10 × 2/8 × 2/8 = 0.0375. So P(spam | both words) = 0.133 / 0.171 = 0.78.'], code: r`def smooth(count, total):
+    return (count + 1) / (total + 2)
+spam = 0.4 * smooth(3, 4) * smooth(2, 4)
+good = 0.6 * smooth(1, 6) * smooth(1, 6)
+print(round(spam, 4), round(good, 4))
+print(round(spam / (spam + good), 2))`, lang: 'py', out: '0.1333 0.0375\n0.78\n' },
+  ],
+  words: [['k', 'the number of neighbours that vote'], ['Euclidean distance', 'the length of the straight connection'], ['Manhattan distance', 'the sum of the absolute differences'], ['prior P(c)', 'the probability of the class before we see the features'], ['naive', 'features are taken as independent inside a class'], ['Laplace smoothing', 'adds 1 to each count, so that no probability is 0']],
+  ask: [['What is the Manhattan distance of (1, 5) and (4, 1)?', '3 + 4 = 7.'], ['Which has the higher variance, k = 1 or k = 15?', 'k = 1.'], ['A word is in 0 of 6 mails of a class. What is its smoothed probability (values yes and no)?', '(0 + 1) / (6 + 2) = 1/8.']],
+},
+margins: {
+  parts: [
+    { h: 'Which line is the best?', p: ['If two groups of points can be separated by a line, they can usually be separated by infinitely many. Some of them pass very close to a point. A new point of the same group could easily fall on the wrong side.', 'The support vector machine, SVM, chooses the line with the largest distance to both groups. Linear discriminant analysis, LDA, asks another question: along which direction do the two groups look most separated?'] },
+    { h: 'Distance from a line', p: ['Write the border as w·x + b = 0. The vector w is perpendicular to it, and b moves it. The distance of a point x from the border is |w·x + b| / |w|, and the sign of w·x + b tells the side.', 'Example: w = (3, 4), b = -10 and the point (4, 2): 12 + 8 - 10 = 10, and |w| = 5. The distance is 2.'] },
+    { h: 'The widest street', p: ['Let the classes be y = 1 and y = -1. w and b may be multiplied by any positive number without moving the border. We choose this number so that the nearest points satisfy w·x + b = 1 and -1. These two lines are the edges of an empty street.', 'Each edge is 1/|w| away from the border, so the width is 2/|w|. The widest street has the smallest |w|. So the task is: minimise |w|²/2 under the condition yᵢ(w·xᵢ + b) ≥ 1 for all points.', 'The points on the edges are called support vectors. They alone fix the border. If you remove a point further away, nothing changes.'], pic: r`      y = -1        street        y = 1
+
+      o        |      :      |       x
+          o    o      :      |    x
+      o        |      :      x
+               |      :      |   x
+           w·x+b=-1   0     +1` },
+    { h: 'A small example', p: ['Let (0, 0) have the class -1 and (2, 2) the class 1, and let all other points be further away. The widest street is perpendicular to the connection of the two points. So w = k(1, 1).', 'At (0, 0): b = -1. At (2, 2): 4k - 1 = 1, so k = 0.5. The border is 0.5x₁ + 0.5x₂ - 1 = 0, or x₁ + x₂ = 2.', '|w| = √0.5, so the width is 2/√0.5 = 2.83. This is exactly the distance between the two points, as it must be.'] },
+    { h: 'If the groups overlap', p: ['Then no street is empty. We allow points to break the rule but make them pay. The hinge loss of a point is max(0, 1 - y(w·x + b)). It is 0 outside the street on the right side. Inside the street it lies between 0 and 1, and on the wrong side of the border it is larger than 1.', 'The task becomes: minimise |w|²/2 + C × (sum of the hinge losses). A large C makes mistakes expensive, so the street becomes narrow. A small C allows more mistakes and gives a wider street.'], code: r`def hinge(y, f):
+    return max(0, 1 - y * f)
+for f in [2.0, 1.0, 0.5, -1.0]:
+    print(f, hinge(1, f))`, lang: 'py', out: '2.0 0\n1.0 0\n0.5 0.5\n-1.0 2.0\n' },
+    { h: 'Curved borders: the kernel', p: ['Sometimes a curve is needed. We can add new columns such as x₁², x₂² and x₁x₂, and look for a flat border in this larger space. Seen in the old space, it is curved.', 'The solution of the SVM needs the points only in dot products. K(x, z) = (x·z)² is the dot product of (x₁², √2x₁x₂, x₂²) and the same for z. So we can use K instead of the dot product and never compute the new columns. This is the kernel trick.'] },
+    { h: 'LDA', p: ['LDA projects all points on a direction w. It wants the projected class means to be far apart, and each class to be narrow. For two classes the best direction is w ∝ S_W⁻¹(μ₁ - μ₂). S_W is the scatter matrix inside the classes, and ∝ means "up to a factor".', 'Example: S_W has the rows 4 2 and 2 3, and μ₁ - μ₂ = (4, 2). S_W⁻¹ is 1/8 times the matrix with the rows 3 -2 and -2 4. This gives (12 - 4, -8 + 8) / 8 = (1, 0). So the best direction is not the connection of the means.', 'LDA uses the classes, while PCA does not. With c classes it gives at most c - 1 directions.'] },
+  ],
+  words: [['margin', 'the empty street between the classes'], ['support vector', 'a point that holds the edge of the street'], ['hinge loss', 'max(0, 1 - y(w·x + b))'], ['C', 'the price for breaking the rule'], ['kernel', 'a dot product in a larger space, computed directly'], ['S_W', 'the scatter inside the classes'], ['LDA', 'finds the direction that separates the classes best']],
+  ask: [['w = (0, 4). How wide is the street?', '2 / 4 = 0.5.'], ['y = -1 and w·x + b = -3. What is the hinge loss?', 'max(0, 1 - 3) = 0.'], ['How many LDA directions are possible for 3 classes, at most?', '2.']],
+},
+dtrees: {
+  parts: [
+    { h: 'A model that can be read', p: ['A decision tree is a list of questions, such as "is the income below 20,000?". Each answer leads to the next question or to a result. Everybody can follow why a loan was refused. That is its great advantage.', 'To build it from data, we need to know which question should come first. A good question divides the examples into groups that are almost pure, which means that nearly all members have the same class.'] },
+    { h: 'Entropy', p: ['We need a number that says how mixed a group is. With the shares pᵢ of the classes, the entropy is H = -Σ pᵢ log₂ pᵢ. It counts the average number of yes/no questions that are needed to find the class.', 'A pure group has H = 0. Two equal classes give 1 bit, and 8 equal classes give log₂ 8 = 3 bits. For a share of 1/4 we get -(1/4)log₂(1/4) - (3/4)log₂(3/4) = 0.5 + 0.311 = 0.811.', 'If p = 0, its part counts as 0, because p log p → 0.'] },
+    { h: 'Information gain', p: ['After a question there are several groups. Weight the entropy of each with its share of the examples. The gain is H(before) - Σ (nᵢ/n) H(groupᵢ). We take the question with the largest gain and repeat this in each group.', 'Example: 6 yes and 6 no, so H = 1. Question P gives the groups (4 yes, 0 no) and (2 yes, 6 no). The second has H(1/4) = 0.811 and the weight 8/12. So 0.541 is left, and the gain is 0.459.', 'Question Q gives (4, 2) and (2, 4), both with H(1/3) = 0.918. The gain is only 0.082. So P is better.'], code: r`from math import log2
+def H(a, b):
+    return -sum(x / (a + b) * log2(x / (a + b))
+                for x in (a, b) if x > 0)
+def gain(groups):
+    yes = sum(a for a, b in groups)
+    no = sum(b for a, b in groups)
+    rest = sum((a + b) * H(a, b) for a, b in groups)
+    return H(yes, no) - rest / (yes + no)
+print(round(gain([(4, 0), (2, 6)]), 3))
+print(round(gain([(4, 2), (2, 4)]), 3))`, lang: 'py', out: '0.459\n0.082\n' },
+    { h: 'The Gini value', p: ['Many programs use 1 - Σ pᵢ² instead. It is the probability that two examples, drawn at random with putting back, have different classes. A pure group has 0, and two equal classes have 0.5.', 'For question P the second group has 1 - (1/16 + 9/16) = 0.375. The weighted value is 8/12 × 0.375 = 0.25. For Q it is 1 - (4/9 + 1/9) = 0.444. The smaller value wins, so again P.'] },
+    { h: 'Columns with numbers', p: ['For a column such as age, sort the values and test a limit in the middle between two neighbours. Only limits between different classes need to be tested.', 'Example: 2, 5, 6, 9, 11 with the classes A, A, B, B, B. The limit 5.5 gives two pure groups.', 'Only the order of the values matters. So trees do not need scaling.'] },
+    { h: 'Weak points', p: ['The method is greedy. It takes the best question now and does not look ahead. So the tree need not be the smallest possible one.', 'The gain prefers columns with many values. The roll number puts every student into a pure group of one, but it says nothing about new students. The gain ratio corrects this. It divides the gain by the entropy of the division itself.', 'A full tree also learns accidental details of the training data. It has a low bias but a high variance. So stop early, or cut off weak branches afterwards, which is called pruning.'] },
+    { h: 'Many trees together', p: ['A random forest builds many trees. Each one gets a random sample of the rows, and at each question only some random columns may be used. At the end the trees vote.', 'Their accidental errors are different and partly cancel each other, as in the mean of many measurements. So the variance falls. But the forest can no longer be read as easily as one tree.'] },
+  ],
+  words: [['pure group', 'all members have the same class'], ['entropy', 'how mixed a group is, in bits'], ['information gain', 'how much entropy a question removes'], ['Gini value', '1 - Σ p²'], ['greedy', 'takes the best step now, without looking ahead'], ['pruning', 'cutting off weak branches'], ['random forest', 'many different trees that vote']],
+  ask: [['What is the entropy of a group with 5 yes and 5 no?', '1 bit.'], ['What is the Gini value of a group with the shares 0.8 and 0.2?', '1 - (0.64 + 0.04) = 0.32.'], ['A question divides 10 examples into two pure groups. What is the entropy afterwards?', '0.']],
+},
+validation: {
+  parts: [
+    { h: 'Learning or memorising', p: ['A student who has learned the answers of one paper by heart gets 100% on this paper. It says nothing about the next one. A model can also memorise its training data.', 'We want a model that works on new data. So we always test it with examples that were not used for training.'] },
+    { h: 'Underfitting and overfitting', p: ['If a model is too simple, it cannot describe the pattern. It is bad on the training data and on new data. This is underfitting.', 'If a model is too flexible, it also learns the noise, the accidental part of the data. It is very good on the training data but bad on new data. This is overfitting.', 'So compare the two errors. Both high: underfitting. Training error low and test error high: overfitting.'], pic: r`   error
+    | *                         *  new data
+    |  *                     *
+    |    *                *
+    | o     *         *
+    |    o      *  *
+    |        o
+    |            o    o    o    o  training
+    +-------------------------------> flexible
+     underfitting        overfitting` },
+    { h: 'Bias and variance', p: ['Imagine that we train the same kind of model on many different samples. The bias is the difference between the average prediction and the truth. The variance says how much the predictions differ from sample to sample.', 'For the squared error: expected error = bias² + variance + noise. Write the error as noise + (truth - average) + (average - prediction), square it and take the mean. The mixed terms vanish, because noise and deviations have the mean 0 and are independent of each other.', 'More flexibility lowers the bias and raises the variance. So the best model lies in between. More training data lowers the variance, but it cannot repair a model that is too simple.'] },
+    { h: 'Cross-validation', p: ['If we set aside one part for testing, we lose data, and the result depends on which part it was. k-fold cross-validation uses all data. Divide it into k parts. Train k times, each time with another part as the test, and take the mean of the k errors.', 'With k = n every example is the test part once. This is called leave-one-out. It needs n trainings.', 'To compare 6 settings with 10 folds, 60 trainings are needed, and one more for the final model with all data.'] },
+    { h: 'Three parts of the data', p: ['If you try many settings and choose the one that is best on the test data, this result is too good, because it was partly luck. So divide into three parts: training data for the weights, validation data for settings such as λ or k, and test data that is used only once, at the very end.', 'Cross-validation can take the place of the validation data. Scaling and the choice of columns must be done inside each fold, only with its training part.'] },
+    { h: 'Accuracy can deceive', p: ['Of 1000 people 20 are ill. A test finds 15 of them (true positives, TP) and misses 5 (false negatives, FN). It gives a false alarm for 30 healthy people (FP), and 950 are correctly called healthy (TN).', 'The accuracy is 965/1000 = 96.5%. But a model that calls everybody healthy has 98%, and it is useless.', 'Precision asks: how many of the alarms are right? TP / (TP + FP) = 15/45 = 0.33. Recall asks: how many of the ill are found? TP / (TP + FN) = 15/20 = 0.75. F1 = 2PR / (P + R) = 0.46 is their harmonic mean. It is low if one of the two is low.'], code: r`TP, FN, FP, TN = 15, 5, 30, 950
+n = TP + FN + FP + TN
+P, R = TP / (TP + FP), TP / (TP + FN)
+print((TP + TN) / n, (TN + FP) / n)   # test, "all healthy"
+print(round(P, 2), R, round(2 * P * R / (P + R), 2))`, lang: 'py', out: '0.965 0.98\n0.33 0.75 0.46\n' },
+  ],
+  words: [['overfitting', 'the model has also learned the noise'], ['bias', 'the error of the average prediction'], ['variance', 'how much predictions change with the sample'], ['k-fold', 'k trainings, each with another test part'], ['leave-one-out', 'k-fold with k = n'], ['precision', 'the share of the alarms that are right'], ['recall', 'the share of the real cases that are found']],
+  ask: [['The training error is 20% and the test error 21%, but 5% should be possible. What is this?', 'Underfitting. Both errors are high.'], ['How many trainings does 5-fold cross-validation need for 3 settings?', '15, and 1 more for the final model.'], ['TP = 8, FP = 2 and FN = 8. What are precision and recall?', '0.8 and 0.5.']],
+},
+neural: {
+  parts: [
+    { h: 'From one neuron to a network', p: ['Logistic regression can draw only a straight border. For pictures and speech this is not enough. The idea of a neural network is to connect many such simple units, so that together they can describe complicated functions.', 'A neuron computes z = w₁x₁ + w₂x₂ + ... + b and then a = g(z). The w are weights, b is the bias, and g is the activation function. Usual choices are the sigmoid, tanh with values from -1 to 1, and ReLU, which is max(0, z).'] },
+    { h: 'Layers', p: ['Neurons are arranged in layers. Each neuron of a layer receives all outputs of the layer before. In matrix form this is z = Wx + b and a = g(z). Layers between input and output are called hidden.', 'A layer with n inputs and m neurons has n × m weights and m biases, so (n + 1)m numbers. A network with 4 inputs, 5 hidden neurons and 3 outputs has 5 × 5 + 6 × 3 = 43. The inputs themselves are no neurons and have no weights.'], pic: r`   inputs      hidden        output
+
+     x1  ------ (h1) \
+         \  /         \
+          \/           (y) ---> prediction
+          /\          /
+         /  \        /
+     x2  ------ (h2)` },
+    { h: 'Why the activation must be curved', p: ['If g(z) = z, two layers give W₂(W₁x) = (W₂W₁)x. The product is only one matrix, so the whole network is as weak as one layer.', 'XOR shows the difference. Its value is 1 if exactly one of x₁ and x₂ is 1. No straight line separates (0, 0) and (1, 1) from (0, 1) and (1, 0). But one hidden layer with ReLU is enough: h₁ = ReLU(x₁ + x₂), h₂ = ReLU(x₁ + x₂ - 1) and y = h₁ - 2h₂.'], code: r`def relu(z):
+    return max(0, z)
+for x1, x2 in [(0, 0), (0, 1), (1, 0), (1, 1)]:
+    h1 = relu(x1 + x2)
+    h2 = relu(x1 + x2 - 1)
+    print(x1, x2, h1 - 2 * h2)`, lang: 'py', out: '0 0 0\n0 1 1\n1 0 1\n1 1 0\n' },
+    { h: 'Learning: whose fault is it?', p: ['The network makes a prediction, and the loss L measures the error. For gradient descent we need the derivative of L with respect to every weight. Backpropagation computes all of them in one pass from the output back to the input. It is the chain rule, used in a clever order.', 'For each neuron let δ be the derivative of L with respect to its z. Then the derivative for a weight is δ of the neuron at its end × output of the neuron at its start.'] },
+    { h: 'An example with numbers', p: ['Let h = ReLU(w₁x + b₁), ŷ = w₂h + b₂ and L = ½(ŷ - y)². The numbers are x = 2, w₁ = 1.5, b₁ = -1, w₂ = 2, b₂ = 1 and y = 3.', 'Forward: z = 2, h = 2, ŷ = 5 and L = 2. Backward: the derivative with respect to ŷ is ŷ - y = 2. For w₂ multiply by h: 4. For z multiply by w₂ and by the slope of ReLU, which is 1 for z > 0: 4. For w₁ multiply by x: 8.', 'The program changes w₁ a little in both directions and measures the slope. This test finds most mistakes in a backpropagation.'], code: r`def loss(w1, b1=-1, w2=2, b2=1, x=2, y=3):
+    h = max(0, w1 * x + b1)
+    return 0.5 * (w2 * h + b2 - y) ** 2
+e = 0.001
+print(loss(1.5))
+print(round((loss(1.5 + e) - loss(1.5 - e)) / (2 * e), 4))`, lang: 'py', out: '2.0\n8.0\n' },
+    { h: 'Difficulties in training', p: ['The slope of the sigmoid is at most 0.25. Going back through many layers multiplies many such small numbers, and the first layers hardly learn. This is the vanishing gradient. ReLU helps, because its slope is 1 for z > 0.', 'If all weights start with the same value, all neurons of a layer receive the same gradients and stay equal. So start with small random numbers.'] },
+    { h: 'Batches and epochs', p: ['Computing the gradient from all examples for every step is slow. So the data is divided into batches, and each batch gives one step. One pass through all examples is called an epoch.', 'With 930 examples and a batch size of 64, one epoch has 930/64 = 14.5, rounded up, so 15 steps. Three epochs have 45 steps.'] },
+  ],
+  words: [['weight, bias', 'the numbers that are learned'], ['activation function', 'the curved function after the sum'], ['ReLU', 'max(0, z)'], ['hidden layer', 'a layer between input and output'], ['backpropagation', 'the chain rule from the output back to the input'], ['vanishing gradient', 'the derivatives become too small in the first layers'], ['epoch', 'one pass through all training examples'], ['batch', 'the examples that are used for one step']],
+  ask: [['A network has 3 inputs, 4 hidden neurons and 1 output, all with biases. How many numbers are learned?', '(3 + 1) × 4 + (4 + 1) × 1 = 21.'], ['ReLU neuron with w = (1, -2) and b = 1. What is the output for (3, 1)?', '3 - 2 + 1 = 2.'], ['Why is a network with g(z) = z no better than one layer?', 'The product of the matrices is again one matrix.']],
+},
 };
