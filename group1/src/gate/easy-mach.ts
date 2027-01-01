@@ -162,4 +162,96 @@ for R in [0.2, 1]:
   words: [['slip s', '(N_s - N)/N_s'], ['squirrel cage', 'a rotor of bars and rings'], ['rotor frequency', 'sf'], ['gap power', 'the power that crosses from stator to rotor'], ['s_m', 'the slip at the largest torque, R₂/X₂'], ['wound rotor', 'a rotor with coils, so that resistance can be added']],
   ask: [['N_s = 1000 and N = 950. What is the slip?', '5%.'], ['P_gap = 10 kW and s = 0.04. How much heat is in the rotor?', '400 W.'], ['R₂ is doubled. What happens to T_max?', 'Nothing. It only comes at twice the slip.']],
 },
+inductionuse: {
+  parts: [
+    { h: 'Two practical problems', p: ['An induction motor is simple as long as it runs at its rated speed. Two things are difficult. At the start it takes about 5 to 8 times its full current, and this disturbs the whole neighbourhood. And its speed is tied to the frequency of the supply. This lesson shows the usual solutions.'] },
+    { h: 'The torque at the start', p: ['The torque is proportional to I₂²R₂/s. At the start s = 1, and at full load s = s_fl. Divide both: T_st/T_fl = (I_st/I_fl)² × s_fl.', 'Example: the starting current is 7 times the full current and s_fl = 0.04. T_st = 49 × 0.04 = 1.96 times the full torque. So the large current gives only a moderate torque, because the rotor current is mostly reactive at the start.'] },
+    { h: 'Starting with less voltage', p: ['If the motor gets the part x of the voltage, its current falls to x and its torque to x².', 'Star-delta: the motor is built for delta. At the start it is connected in star. Each winding gets 1/√3 of the voltage. The line current and the torque fall to 1/3. In the example 0.65 of the full torque is left. This is enough for a fan but not for a full lift.', 'Auto-transformer with the tap x: the motor current falls to x, and the transformer lowers it once more towards the line. So the line current is x² of the direct one, and the torque is x² too. With series reactors the line current is only x, but the torque is x².'], pic: r`   start              line current   torque
+
+   direct                 1            1
+   star-delta             1/3          1/3
+   auto-transformer x     x^2          x^2
+   series reactor x       x            x^2` },
+    { h: 'Changing the speed', p: ['N = (120f/P)(1 - s), so f, P or s can be changed. The best way is the frequency. But the flux is proportional to V/f. If f falls and V stays, the iron saturates. So an electronic drive keeps V/f constant, and then the largest torque stays about the same.', 'Example: a motor for 415 V and 50 Hz at 30 Hz needs 415 × 30/50 = 249 V. Above 50 Hz the voltage cannot rise further. The flux falls, and the largest torque falls with 1/f².', 'Changing P gives only a few fixed speeds. A larger slip, with resistors in a wound rotor, wastes power as heat.'] },
+    { h: 'Two tests', p: ['No-load test: the motor runs free at the full voltage. It takes the magnetising current and covers the losses of iron and friction. Blocked rotor test: the rotor is held and a low voltage is applied. It gives R and X of the windings and the copper loss. They correspond to the open-circuit and the short-circuit test of a transformer.'] },
+    { h: 'One phase only', p: ['A single winding makes a field that swings but does not turn. It can be split into two fields of half the size that turn in opposite directions. At rest both pull equally, so there is no torque. If the motor turns, its slip is s against one field and 2 - s against the other. The first torque is now larger, and the motor runs on.', 'The program uses the torque formula with R₂/X₂ = 0.2 for both fields.'], code: r`def T(s, k=0.2): return (k/s) / ((k/s)**2 + 1)
+for s in [1, 0.9, 0.5, 0.05]:
+    print(s, round(T(s) - T(2 - s), 3))`, lang: 'py', out: '1 0.0\n0.9 0.036\n0.5 0.214\n0.05 0.134\n' },
+    { h: 'Making a small motor start', p: ['A second winding with a shifted current gives a weak turning field at the start. Split phase: the second winding has more resistance. Capacitor start: a capacitor shifts the current better and gives a strong start. Capacitor run: it stays connected, as in a ceiling fan. Shaded pole: a copper ring on a part of the pole delays the flux there. This is cheap and weak.', 'Two faults have names. Crawling: a 7th harmonic field holds the motor at about N_s/7. Cogging: the teeth of stator and rotor lock, so that it does not start at all.'] },
+  ],
+  words: [['direct start', 'the motor is switched on with the full voltage'], ['star-delta starter', 'star at the start, delta in normal use'], ['V/f control', 'voltage and frequency change together'], ['no-load test', 'gives iron and friction loss'], ['blocked rotor test', 'gives copper loss, R and X'], ['split phase', 'a second winding helps to start'], ['crawling', 'the motor stays near N_s/7']],
+  ask: [['A direct start takes 90 A from the line. What does star-delta take?', '30 A.'], ['Which voltage does a 400 V, 50 Hz motor need at 25 Hz?', '200 V.'], ['Why can a single-phase motor not start by itself?', 'The two opposite fields pull equally at rest.']],
+},
+syncgen: {
+  parts: [
+    { h: 'Where our electricity comes from', p: ['Almost all power stations use the same kind of machine. The rotor is a magnet, made by a direct current in the field coil. A turbine turns it. In the stator stand three coils, shifted by 120°, and in them three voltages appear.', 'The frequency is fixed by the speed: N = 120f/P. A steam turbine is fast, so its generator has 2 or 4 poles. A water turbine is slow. With 24 poles it turns with 250 per minute at 50 Hz.'] },
+    { h: 'The circuit of one phase', p: ['E is the voltage made by the field. If a current flows, the stator makes its own field, which acts like a large reactance. This is the synchronous reactance X_s. So E = V + jX_sI, if the small resistance is left out. These are phasors, arrows with a size and an angle.', 'Take V along the real axis. A lagging current I has the parts I cos φ along V and I sin φ behind it. Then E² = (V cos φ)² + (V sin φ + IX_s)². For a leading current the sign of IX_s is minus.'], pic: r`                          E
+                       .  |
+                    .     |  j X_s I
+                 .        |
+              .  ) δ      |
+           o------------->+
+                  V          (here: cos φ = 1)` },
+    { h: 'Example in per unit', p: ['V = 1, I = 1, X_s = 0.8. With cos φ = 0.8 lagging E = √(0.8² + 1.4²) = 1.61. With 0.8 leading E = √(0.8² + 0.2²) = 0.82.', 'If the load is switched off and the field stays, the voltage goes to E. So the regulation (E - V)/V is 61% or -18%. Therefore every generator has a controller for its field.'] },
+    { h: 'Power and angle', p: ['Only the part of E that is perpendicular to V drives a current in phase with V. This current is E sin δ/X_s. So P = EV sin δ/X_s per phase, where δ is the angle between E and V, the load angle.', 'The largest power is EV/X_s at δ = 90°. Beyond it the rotor loses its step. For the lagging example: sin δ = 0.8 × 0.8/1.61, so δ = 23.4°. There is a good reserve.'], code: r`from math import sqrt, asin, degrees
+V, I, X = 1, 1, 0.8
+for name, sign in [("lag", 1), ("lead", -1)]:
+    E = sqrt((V * 0.8)**2 + (V * 0.6 + sign * I * X)**2)
+    d = degrees(asin(0.8 * X / (E * V)))
+    print(name, round(E, 2), round(d, 1))`, lang: 'py', out: 'lag 1.61 23.4\nlead 0.82 50.9\n' },
+    { h: 'On the large grid', p: ['The grid holds V and f. Nobody can change them with one machine. So two controls have a new effect. More steam pushes the rotor forward, δ grows, and P grows. More field current makes E larger. P stays, because the turbine gives no more, so sin δ falls. But the machine now delivers more reactive power: Q = EV cos δ/X_s - V²/X_s.', 'To remember: steam for P, field for Q.'] },
+    { h: 'Joining the grid', p: ['Before the switch is closed, four things must agree: the size of the voltage, the frequency, the phase order, and the phase angle. Lamps or a synchroscope show when the moment is right. A wrong phase order can destroy the machine.'] },
+    { h: 'Sharing the load', p: ['If the load grows, the frequency falls a little, and each turbine opens its valve. The droop says by how many per cent the speed falls from no load to full load. Machines with the same droop share a new load in the ratio of their ratings. Example: 100 MW and 300 MW, both 5%. Of 40 MW more they take 10 and 30 MW.', 'X_s is found from two tests: open-circuit voltage divided by short-circuit current, at the same field current.'] },
+  ],
+  words: [['synchronous reactance X_s', 'the effect of the stator’s own field'], ['E', 'the voltage made by the field of the rotor'], ['load angle δ', 'the angle between E and V'], ['regulation', '(E - V)/V'], ['over-excited', 'a strong field, the machine gives Q'], ['droop', 'the fall of the speed from no load to full load'], ['synchronise', 'join the grid at the right moment']],
+  ask: [['How many poles has a 50 Hz generator with 300 turns per minute?', '20.'], ['E = 1.2, V = 1, X_s = 1 (per unit). What is the largest power?', '1.2.'], ['A generator on the grid gets more field current. What changes?', 'It gives more reactive power. The real power stays.']],
+},
+syncmotor: {
+  parts: [
+    { h: 'A motor with a fixed speed', p: ['Connect a synchronous machine to the grid and load its shaft. It runs as a motor, with exactly N_s, whatever the load is. Two magnets are linked: the turning field of the stator and the rotor. With more load the rotor falls back by a larger angle δ, like a spring that is pulled. But it does not become slower on average.', 'If the load is too large, the link breaks, and the motor stops.'] },
+    { h: 'How does it start?', p: ['At rest it has no steady torque. The field passes the heavy rotor 50 times per second, pulling forward and backward in turn. So it needs help.', 'Usually the rotor has damper bars, a cage like in an induction motor. It starts with them, without the direct field current. Near N_s the field is switched on, and the rotor is pulled into step. Another way is an electronic drive that raises the frequency slowly from 0.'] },
+    { h: 'The field decides the power factor', p: ['V = E + jX_sI. At a constant load the product I cos φ must stay constant. If the field current is changed, only the reactive part of I changes. The armature current is smallest when cos φ = 1. Its curve against the field current looks like a V.', 'With a weak field the motor takes reactive power and has a lagging current. With a strong field, over-excited, it gives reactive power and has a leading current, like a capacitor.'], pic: r`   I_a
+    |  \               /
+    |    \           /
+    |      \       /
+    |        \ _ /
+    |  lagging  |   leading
+    +-----------+------------ field current
+            cos φ = 1` },
+    { h: 'Correcting a power factor', p: ['Example: a plant takes 500 kW at cos φ = 0.8 lagging, so Q = 500 × 0.75 = 375 kVAr. An over-excited synchronous motor without load delivers these 375 kVAr. Then the grid supplies only the 500 kW. Such a machine is called a synchronous condenser.', 'Example: a motor takes 60 A at cos φ = 0.7, and the field is changed until cos φ = 1. The current is then 42 A.'] },
+    { h: 'Salient poles', p: ['Slow machines have poles that stick out. Along the poles the air gap is small, and the reactance X_d is large. Between the poles the gap is wide, and X_q is smaller. So the iron itself wants to turn into the direction of the field, even without a field current.', 'P = (EV/X_d) sin δ + (V²/2)(1/X_q - 1/X_d) sin 2δ per phase. The second part is the reluctance power. With X_d = X_q it vanishes.'] },
+    { h: 'Example', p: ['E = 1.5, V = 1, X_d = 1, X_q = 0.6 in per unit. P = 1.5 sin δ + 0.333 sin 2δ. Without the second part the maximum would be 1.5 at 90°. The program finds the true maximum. It is larger and comes earlier.'], code: r`from math import sin, radians
+def P(d, E=1.5, V=1, Xd=1, Xq=0.6):
+    a = radians(d)
+    return E*V/Xd * sin(a) + V*V/2 * (1/Xq - 1/Xd) * sin(2*a)
+best = max(range(181), key=P)
+print(best, round(P(best), 3), round(P(90), 3))`, lang: 'py', out: '70 1.624 1.5\n' },
+    { h: 'Swinging', p: ['After a sudden change of the load the rotor does not go directly to its new angle. It swings round it, like a weight on a spring. This is called hunting. While it swings, it has a small slip, currents flow in the damper bars, and they calm the motion. At the exact speed N_s the bars carry no current.'] },
+  ],
+  words: [['in step', 'rotor and field turn together'], ['damper bars', 'a cage that helps to start and calms swinging'], ['V curve', 'armature current against field current'], ['over-excited', 'strong field, a motor takes a leading current'], ['synchronous condenser', 'a motor without load that gives Q'], ['X_d, X_q', 'reactance along the poles and between them'], ['hunting', 'swinging round the new angle']],
+  ask: [['The load of a synchronous motor doubles, but it stays in step. What happens to the speed?', 'Nothing. Only δ grows.'], ['A motor takes 30 A at cos φ = 0.5. What does it take at cos φ = 1 with the same load?', '15 A.'], ['Which part of the power remains without a field current?', 'The reluctance part with sin 2δ.']],
+},
+pmsm: {
+  parts: [
+    { h: 'A motor with a built-in magnet', p: ['In a normal synchronous motor a current makes the field of the rotor. Strong permanent magnets can do the same without a current. Then no brushes are needed, nothing wears out, and no power is lost in the rotor. Such motors drive electric cars, drones and robots.', 'They cannot run directly from the mains in most cases. An inverter, a set of six electronic switches, feeds the three coils. It always switches them so that the field stays ahead of the rotor.'] },
+    { h: 'Speed and frequency', p: ['As in every synchronous machine, f = PN/120. Example: 10 poles and 1800 turns per minute need 150 Hz.', 'The turning magnet induces a voltage in the coils, the back EMF, E = K_eω. The supply must be larger than it. This limits the speed.'] },
+    { h: 'Torque', p: ['The torque is largest if the field of the current stands at a right angle to the magnet. Split the current into i_d along the magnet and i_q across it. Then T = (3/2)(P/2)[λi_q + (L_d - L_q)i_d i_q]. λ is the flux linkage of the magnet.', 'If L_d = L_q, only i_q makes torque. So i_d = 0 is best: it would only cause heat. Example: P = 10, λ = 0.08 Wb, i_q = 12 A give T = 1.5 × 5 × 0.08 × 12 = 7.2 N m.', 'This method is called field-oriented control. It makes the motor as easy to control as a DC motor.'], pic: r`          i_q  ^
+               |   torque
+               |
+     [ S   N ]-+------>  i_d
+      magnet      changes only the field` },
+    { h: 'Two kinds', p: ['If the back EMF is a sine, the motor is called PMSM. It is fed with sine currents and runs very smoothly. If the back EMF is a trapezoid, it is a brushless DC motor, BLDC. It is fed in six steps per electrical turn. This is simpler, but the torque trembles a little.'] },
+    { h: 'Where is the rotor?', p: ['The inverter must know the angle. Three Hall sensors divide one electrical turn into 6 sectors. This is enough for a BLDC motor. An encoder counts lines on a disc. With two tracks that are shifted by a quarter, all edges can be counted, so n lines give 4n counts, and the direction is known too. A disc with 1000 lines gives 4000 counts, 0.09° each. A resolver is a small rotating transformer and survives heat and dirt.', 'Without a sensor the angle can be calculated from the back EMF. But at rest there is none.'] },
+    { h: 'Voltage by switching', p: ['A switch that is half open becomes hot. So the inverter switches only fully on and off, several thousand times per second. This is pulse width modulation, PWM. The average voltage is duty × supply, where the duty is the share of the on-time. The coil smooths the current.', 'The program feeds a coil with 2 Ω and 10 mH from 24 V with the duty 0.25 and 10 kHz. The current settles at 6 V/2 Ω = 3 A with a small ripple.'], code: r`R, L, V, duty, period = 2, 0.01, 24, 0.25, 1e-4
+i, dt, seen = 0.0, 1e-6, []
+for k in range(60000):                    # 60 ms
+    on = (k % 100) < duty * 100
+    i += ((V if on else 0) - R * i) / L * dt
+    if k >= 59900: seen.append(i)
+print(round(sum(seen) / 100, 2), round(max(seen) - min(seen), 3))`, lang: 'py', out: '3.0 0.045\n' },
+    { h: 'Measuring current, and very high speed', p: ['The control needs the currents. A small resistor, a shunt, is cheap but has electrical contact. A Hall sensor measures the magnetic field and works without contact, also for DC. A current transformer works only with AC.', 'Above the rated speed the back EMF would exceed the supply. Then a negative i_d is used. It works against the magnet and weakens the field. The speed can rise, but the torque falls.'] },
+  ],
+  words: [['inverter', 'makes AC of any frequency from DC'], ['back EMF', 'the voltage that the turning magnet induces'], ['i_q, i_d', 'current across and along the magnet'], ['field-oriented control', 'controls i_d and i_q separately'], ['BLDC', 'a motor with trapezoidal EMF, fed in six steps'], ['encoder', 'counts lines on a disc'], ['PWM', 'fast switching, the average voltage counts']],
+  ask: [['An 8-pole motor gets 120 Hz. What is its speed?', '1800 turns per minute.'], ['A 36 V supply is switched with the duty 0.5. What is the average voltage?', '18 V.'], ['Why is i_d = 0 usually chosen when L_d = L_q?', 'It makes no torque but would cause heat.']],
+},
 };
