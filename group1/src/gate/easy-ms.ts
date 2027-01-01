@@ -130,4 +130,99 @@ for w in [1000, 5000]:
   words: [['impedance Z', 'the complex resistance of an arm'], ['detector', 'shows if both points have the same voltage'], ['Q', 'ωL/R, the quality of a coil'], ['tan δ', 'the loss of a capacitor'], ['Maxwell, Hay, Anderson', 'bridges for coils'], ['Schering', 'a bridge for capacitors and insulation'], ['Wien', 'a bridge for frequency']],
   ask: [['Maxwell bridge: R₂ = R₃ = 1 kΩ and C₁ = 20 nF. What is L_x?', '10⁶ × 20 × 10⁻⁹ = 20 mH.'], ['Three arms are resistors. Can the fourth one be a coil at balance?', 'No, the angles would not fit.'], ['A Q-meter has 10 mV at the input and 0.9 V at the capacitor. What is Q?', '90.']],
 },
+ctpt: {
+  parts: [
+    { h: 'Small copies of large values', p: ['Nobody can lead 1000 A or 100 kV into an instrument. Instrument transformers make small copies. The current transformer, CT, is connected in series with the line and gives up to 5 A or 1 A. The voltage transformer, PT or VT, is connected across the line and gives about 110 V. They also separate the person at the meter from the high voltage.', 'True value = reading × ratio. For power both ratios count. Example: CT 300/5, PT 33,000/110, and the wattmeter shows 400 W. P = 60 × 300 × 400 = 7.2 MW.'] },
+    { h: 'Two opposite ways of working', p: ['A PT works like a normal transformer with almost no load. The voltage is given, and the current is small. A short circuit at its output would burn it.', 'In a CT the line decides the current, whatever the instrument does. Its output is nearly shorted by the ammeter. The flux of the small current cancels almost the whole flux of the line current, so the core carries only a little flux.'], pic: r`   CT: in the line             PT: across the line
+
+   ---(one turn)--- line       line ---+
+        ||                             )||(
+      (((((( many turns                )||( --o
+       |    |                          )||(   V
+       +-(A)+  nearly short    gnd ----+    --o
+                                       nearly open` },
+    { h: 'Never open a CT', p: ['If the output of a CT is opened while the line carries current, the cancelling current is missing. The whole line current now magnetises the core. The flux becomes very large and changes quickly, and at the open ends appears a voltage that can kill. The core also becomes hot.', 'So short the output before the ammeter is removed, and never put a fuse there.'] },
+    { h: 'Errors', p: ['A small part of the line current is needed to magnetise the core. So the output is a little too small, and it has a small phase error. The actual ratio R is about n + I_w/I₂, where n is the turns ratio and I_w the loss part of this current. Ratio error = (K_n - R)/R, with the ratio K_n from the plate.', 'Example: K_n = n = 100, I_w = 2 A, I₂ = 5 A. R = 100.4, and the error is -0.4%. In CTs with many turns, slightly fewer turns on the output side make up for it.', 'The phase error is about I_m/(nI₂) in radians. It matters for power at a low power factor.'] },
+    { h: 'Burden', p: ['The burden is the load that the instruments and their wires put on the output, in VA. A CT for 1 A and 5 VA may drive at most 5/1² = 5 Ω. With a larger load the core needs more flux, and the errors grow. The class says how good it is: class 0.5 means 0.5% at the rated current.'] },
+    { h: 'The probe of an oscilloscope', p: ['A 10:1 probe contains 9 MΩ. With the 1 MΩ of the oscilloscope it forms a divider. But the input also has a capacitance, for example 27 pF, and at high frequencies this decides. So a small capacitor C₁ is put across the 9 MΩ. The division is the same for all frequencies if R₁C₁ = R₂C₂, so C₁ = 27/9 = 3 pF.', 'The program calculates the ratio at 100 kHz for three values of C₁.'], code: r`from math import pi
+def ratio(C1, f=1e5, R1=9e6, R2=1e6, C2=27e-12):
+    w = 2 * pi * f
+    Z1 = 1 / (1/R1 + 1j*w*C1); Z2 = 1 / (1/R2 + 1j*w*C2)
+    return round(abs(Z2 / (Z1 + Z2)), 3)
+for c in [1, 3, 6]:
+    print(c, "pF:", ratio(c * 1e-12))`, lang: 'py', out: '1 pF: 0.036\n3 pF: 0.1\n6 pF: 0.182\n' },
+    { h: 'Measuring without opening the line', p: ['A clamp closes round the wire. With a simple coil it is a CT and works only for AC. With a Hall sensor it also measures DC. A Rogowski coil has no iron and never saturates. Its output follows di/dt, so an integrator is needed.'] },
+  ],
+  words: [['CT', 'current transformer, in series with the line'], ['PT, VT', 'voltage transformer, across the line'], ['burden', 'the load on the output, in VA'], ['ratio error', 'difference between the ratio on the plate and the actual one'], ['phase error', 'small angle between line current and copy'], ['Rogowski coil', 'a coil without iron for large currents']],
+  ask: [['CT 200/5, and the ammeter shows 2 A. What is the line current?', '80 A.'], ['What must be done before the ammeter of a CT is removed?', 'The output must be shorted.'], ['Which clamp measures DC?', 'One with a Hall sensor.']],
+},
+digitalmeters: {
+  parts: [
+    { h: 'From voltage to digits', p: ['A digital voltmeter has three parts. A divider or an amplifier brings the voltage into the right range. A converter turns it into a number. A display shows the number. The input has usually 10 MΩ, so the circuit is hardly disturbed.'] },
+    { h: 'What is half a digit?', p: ['A display with 3 digits goes from 000 to 999. If one more place in front can show only 0 or 1, we speak of 3½ digits. It goes from 0000 to 1999, which are 2000 steps. In general N½ digits have 2 × 10ᴺ steps.', 'The smallest step is the resolution: range/steps. A 3½ digit meter on the 20 V range shows up to 19.99 V in steps of 10 mV.'], pic: r`   3 digits :    9 9 9     1000 steps
+   3 1/2    :  1 9 9 9     2000 steps
+   4 digits :  9 9 9 9    10000 steps
+   4 1/2    : 1 9 9 9 9   20000 steps` },
+    { h: 'Reading the accuracy', p: ['Data sheets say, for example, ±(0.5% of reading + 1 digit). The first part comes from the reference and the divider and grows with the value. The second part comes from offset and rounding and is the same at every value.', 'Example: 8.00 V on the 20 V range. 0.5% is 0.04 V, and 1 digit is 0.01 V. Together ±0.05 V. At 0.10 V the digit alone is already 10% of the reading. So choose the smallest range that fits.'] },
+    { h: 'Which converter?', p: ['Most multimeters use the dual slope converter. It integrates the input over a fixed time T₁. If T₁ is a whole number of mains periods, such as 20 ms or 100 ms for 50 Hz, the hum adds up to 0. It is slow but exact. For fast measurements a SAR converter is used.'] },
+    { h: 'AC: average or true RMS?', p: ['A cheap meter rectifies the voltage, takes the average and multiplies by 1.11. This is correct only for a sine. A true RMS meter squares, averages and takes the root. It is correct for all shapes.', 'The program compares both for a sine with the peak 325 V, and for a dimmer that cuts away the first half of each half wave.'], code: r`from math import sin, pi, sqrt
+def meters(cut, n=20000):        # cut in degrees
+    v = [325 * sin(pi * (k + .5) / n)
+         if (k + .5) / n * 180 > cut else 0 for k in range(n)]
+    return (round(1.1107 * sum(v) / n),
+            round(sqrt(sum(x * x for x in v) / n)))
+print("sine  ", meters(0))
+print("dimmer", meters(90))`, lang: 'py', out: 'sine   (230, 230)\ndimmer (115, 162)\n' },
+    { h: 'Crest factor', p: ['Crest factor = peak/RMS. For a sine it is 1.41. Short pulses have a large one. Example: peak 10 V, on for 10% of the time. RMS = 10√0.1 = 3.16 V, so the crest factor is 3.16. A true RMS meter is correct only up to a limit, often 3 to 5, because it must not clip the peaks.'] },
+    { h: 'Ohms and amperes', p: ['For resistance the meter sends a known current and measures the voltage. For small resistances four wires are used, so that the leads do not count. For current it measures the voltage on a small shunt.', 'Noise can come in two ways. Normal mode: in series with the signal. Common mode: on both wires together. Good meters reduce both by many dB.'] },
+  ],
+  words: [['resolution', 'the smallest step of the display'], ['half digit', 'a first place that shows only 0 or 1'], ['count, digit', 'one step of the last place'], ['true RMS', 'correct for every shape'], ['crest factor', 'peak divided by RMS'], ['normal mode', 'noise in series with the signal'], ['common mode', 'noise on both wires together']],
+  ask: [['How many steps has a 5½ digit meter?', '200,000.'], ['A 3½ digit meter is on the 200 V range. What is its step?', '0.1 V.'], ['A cheap meter measures a square wave of ±5 V. What does it show?', '5 × 1.11 = 5.55 V, and 5 V is correct.']],
+},
+freqmeters: {
+  parts: [
+    { h: 'Counting is the most exact method', p: ['Time can be measured better than any other quantity. A cheap quartz clock is wrong by only a few millionths. So frequency, time and phase are all measured by counting pulses. This lesson shows how, and then a circuit that makes one oscillator follow another.'] },
+    { h: 'The frequency counter', p: ['A gate is open for an exactly known time T_gate. During this time the waves are counted: f = N/T_gate. Example: 1234 waves in 0.5 s are 2468 Hz.', 'The gate does not open in step with the wave. So the count can be wrong by 1. This means an error of ±1/T_gate, here ±2 Hz, for every frequency. In addition there is the error of the clock.'] },
+    { h: 'Low frequencies: measure the period', p: ['At 20 Hz and a gate of 1 s the error ±1 is 5%. So turn the roles round: the unknown wave opens the gate for one period, and the pulses of a fast clock are counted. With 1 MHz there are 50,000 pulses, and ±1 is only 0.002%.', 'The relative errors are 1/(fT_gate) for counting and f/f_clock for the period. They are equal at f = √(f_clock/T_gate). Below this frequency measure the period, above it count.'], code: r`clock, gate = 1e6, 1.0
+for f in [20, 1000, 50000]:
+    count, period = 100 / (f * gate), 100 * f / clock
+    print(f, f"count {count:g}%  period {period:g}%")`, lang: 'py', out: '20 count 5%  period 0.002%\n1000 count 0.1%  period 0.1%\n50000 count 0.002%  period 5%\n' },
+    { h: 'Phase', p: ['Measure the time Δt between two zero crossings of the two waves. The phase is 360° × Δt/T. Example: 50 Hz and 3 ms give 360 × 3/20 = 54°.'] },
+    { h: 'The VCO', p: ['A voltage-controlled oscillator gives a frequency that follows a voltage: f = f₀ + K_vV. A simple one charges and discharges a capacitor with a constant current I between two levels that are ΔV apart. Each way takes CΔV/I, so f = I/(2CΔV). Example: 0.1 mA, 2 nF and 1 V give 25 kHz.'] },
+    { h: 'The phase-locked loop', p: ['A PLL is a control loop. A phase detector compares an input wave with the wave of a VCO. Its output passes a low-pass filter and controls the VCO. If the VCO is too slow, the phase difference grows, the voltage rises, and the VCO becomes faster.', 'In the end the phase difference is constant. Then both frequencies are exactly equal. The small constant phase difference remains, because it holds the control voltage.', 'The program uses f₀ = 100 kHz, K_v = 20 kHz/V and an input of 130 kHz. The control voltage must become 1.5 V.'], pic: r`   input -->[ phase    ]-->[ low- ]--+--> voltage
+            [ detector ]   [ pass ]  |
+                 ^                   v
+                 +-----[ : N ]<---[ VCO ]--> out`, code: r`from math import pi
+e, dt = 0.0, 1e-5              # phase difference, time in ms
+for _ in range(20000):         # detector gives 1 V per radian
+    f = 100 + 20 * e           # kHz
+    e += 2 * pi * (130 - f) * dt
+print(round(f, 3), "kHz", round(e, 3), "V")`, lang: 'py', out: '130.0 kHz 1.5 V\n' },
+    { h: 'Uses of the PLL', p: ['Put a divider by N between VCO and detector. Then f_out/N = f_ref, so f_out = Nf_ref. From one quartz a radio makes many exact frequencies. Example: 25 kHz and N = 4000 give 100 MHz.', 'If the input is an FM signal, the control voltage is the message. An inverter finds the angle of the grid with a PLL.', 'Lock range: how far a locked PLL can follow. Capture range: where it can lock for the first time. It is never larger than the lock range.'] },
+  ],
+  words: [['gate time', 'how long the counter counts'], ['±1 count', 'the error because gate and wave are not in step'], ['VCO', 'an oscillator controlled by a voltage'], ['PLL', 'a loop that makes a VCO follow an input'], ['lock range', 'how far a locked PLL can follow'], ['capture range', 'where a PLL can begin to lock'], ['synthesiser', 'makes many frequencies from one quartz']],
+  ask: [['A gate of 0.1 s counts 750 waves. What are f and the ±1 error?', '7500 Hz ± 10 Hz.'], ['Should 5 Hz be counted or its period measured?', 'Its period.'], ['f_ref = 10 kHz and N = 150. What is f_out?', '1.5 MHz.']],
+},
+oscilloscope: {
+  parts: [
+    { h: 'A picture of a voltage', p: ['A voltmeter gives one number. An oscilloscope draws the voltage over the time, so that the shape can be seen. Upwards is the voltage, and to the right is the time. The screen is divided into squares, called divisions.'] },
+    { h: 'Reading the screen', p: ['Voltage = height in divisions × volts per division. Period = width in divisions × time per division. Example: a sine is 5 divisions high from top to bottom at 0.5 V/div, and one period is 4 divisions at 20 µs/div. That is 2.5 V from peak to peak, a peak of 1.25 V, a period of 80 µs and 12.5 kHz.', 'The trigger starts each picture at the same point of the wave, for example where it rises through 0 V. Without it the picture would run over the screen.'] },
+    { h: 'Two signals against each other', p: ['In X-Y mode one signal moves the point to the side and the other one up. Two sines of the same frequency draw a line, an ellipse or a circle. For the phase: sin φ = (height where the figure crosses the middle)/(largest height).', 'If the frequencies differ, closed figures appear, the Lissajous figures. f_y/f_x = (points that touch the top line)/(points that touch the side line).'], pic: r`     0°          45°          90°
+
+          /       ___          ___
+        /       /    /       /     \
+      /        /    /       |       |
+    /         /___/          \ ___ /` },
+    { h: 'How fast is the oscilloscope?', p: ['Its amplifier behaves like an RC low-pass. A sudden step appears as 1 - e^(-t/τ). It reaches 10% at 0.105τ and 90% at 2.303τ. So the rise time is 2.2τ. The bandwidth is 1/(2πτ). The product is 2.2/2π = 0.35.', 'So t_r = 0.35/BW. 100 MHz means 3.5 ns. The rise times of signal and oscilloscope add as squares: shown² = signal² + own². Example: shown 5 ns, own 3 ns, so the signal has 4 ns.'] },
+    { h: 'Digital oscilloscopes', p: ['They take samples and store them. Sampling theorem: at least two samples per period of the highest frequency, and in practice 5 to 10 times the bandwidth. If the rate is too low, a wrong slow wave appears. This is aliasing. The program samples a wave of 1.001 MHz with 1 MHz. The samples look like 1 kHz.', 'Memory = sampling rate × time on the screen.'], code: r`from math import sin, pi
+fast = [sin(2 * pi * 1.001e6 * k / 1e6) for k in range(0, 1000, 125)]
+slow = [sin(2 * pi * 1e3 * k / 1e6) for k in range(0, 1000, 125)]
+print([round(v, 2) + 0 for v in fast])
+print(max(abs(a - b) for a, b in zip(fast, slow)) < 1e-6)`, lang: 'py', out: '[0.0, 0.71, 1.0, 0.71, 0.0, -0.71, -1.0, -0.71]\nTrue\n' },
+    { h: 'The old tube', p: ['In a cathode ray tube electrons are accelerated by V_a and then fly between two plates with the voltage V_d. The plates have the length l and the distance d, and the screen is the distance L away. The deflection is D = LlV_d/(2dV_a). A larger V_a makes the electrons faster, so they are bent less.', 'Example: L = 20 cm, l = 3 cm, d = 0.5 cm, V_d = 50 V and V_a = 1500 V give D = 2 cm.'] },
+    { h: 'The spectrum analyser', p: ['It shows the size of each frequency in a signal. One kind moves a narrow filter slowly over the range. The narrower the filter, the finer the picture and the longer it takes. The other kind calculates the FFT of many samples. Its frequency step is sampling rate/number of points. Example: 10 kS/s and 2000 points give 5 Hz.'] },
+  ],
+  words: [['division', 'one square of the screen'], ['trigger', 'starts the picture always at the same point'], ['Lissajous figure', 'the picture of two sines in X-Y mode'], ['rise time', 'from 10% to 90% of a step'], ['bandwidth', 'the frequency with -3 dB'], ['aliasing', 'a wrong slow wave because of too few samples'], ['spectrum analyser', 'shows size against frequency']],
+  ask: [['A period is 5 divisions at 2 ms/div. What is the frequency?', '100 Hz.'], ['An oscilloscope has 35 MHz. What is its rise time?', '10 ns.'], ['Two equal sines give a circle. What is their phase difference?', '90°.']],
+},
 };
