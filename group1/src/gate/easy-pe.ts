@@ -94,4 +94,138 @@ print(round(min(out), 3), round(max(out), 3))`, lang: 'py', out: '0.9549 0.9549\
   words: [['average V_dc', 'the constant part of the output'], ['bridge', '4 diodes for one phase, 6 for three phases'], ['pulse number', 'bumps per mains period: 1, 2, 3 or 6'], ['ripple factor', 'alternating part divided by constant part'], ['peak inverse voltage', 'the largest reverse voltage of a diode'], ['freewheeling diode', 'lets a coil current continue, so the output is not negative']],
   ask: [['A single-phase bridge has V_m = 157 V. What is the average output?', '2 × 157/π = 100 V.'], ['What is the ripple frequency of a three-phase bridge on 50 Hz?', '300 Hz.'], ['A three-phase bridge feeds a constant 90 A. What is the average current of a diode?', '30 A.']],
 },
+thyrect: {
+  parts: [
+    { h: 'A rectifier that can be turned down', p: ['A diode rectifier always gives the same voltage. If thyristors take the place of the diodes, the circuit can wait with each gate pulse. The output is then made from a later part of each half wave, and its average is smaller. This controls large DC motors, battery chargers and DC lines without moving parts.', 'The firing angle α is the delay after the moment when a diode would begin to conduct. In a single-phase circuit this moment is the zero of the voltage.'] },
+    { h: 'With a resistor', p: ['A resistor has current and voltage in step. So the thyristor goes off at 180°, when the voltage reaches 0. For a full bridge the average is (1/π)∫V_m sin θ dθ from α to π = (V_m/π)(1 + cos α). For half-wave it is half of this.'] },
+    { h: 'With a large coil', p: ['A large coil keeps the current flowing. So the pair of thyristors still conducts after 180°, although the source voltage is now negative. Only the next pulse at α + 180° moves the current to the other pair.', 'So the average goes from α to α + π: (1/π)∫V_m sin θ dθ = (2V_m/π) cos α. First check in each problem if the current is continuous, and then choose the formula.', 'The program compares both for 230 V and α = 45°.'], code: r`from math import sin, pi, sqrt, radians
+def average(a, end, n=100000, Vm=230 * sqrt(2)):
+    h = (end - a) / n
+    return sum(Vm * sin(a + (k + 0.5) * h) for k in range(n)) * h / pi
+a = radians(45)
+print("coil:", round(average(a, a + pi), 1))
+print("resistor:", round(average(a, pi), 1))`, lang: 'py', out: 'coil: 146.4\nresistor: 176.7\n', pic: r`    output with a coil, a = 45°
+
+      |\       |\       |\
+      | \      | \      | \
+      |  \     |  \     |  \
+   ---|---\----|---\----|---\---
+      |    \   |    \   |    \
+            \  |     \  |   below 0: energy
+             \_|      \_|   goes back for a moment` },
+    { h: 'A motor as load', p: ['The DC side has V_dc = E + IR. Example: E = 110 V, R = 1 Ω, I = 15 A, so V_dc = 125 V. On 230 V, 2V_m/π = 207 V. cos α = 125/207 = 0.604 and α = 53°.'] },
+    { h: 'Turning the power round', p: ['If α > 90°, cos α is negative, and so is V_dc. The current cannot change its direction, because thyristors conduct only one way. So the power V_dc × I is negative: it flows from the DC side to the grid. This works only if a source on the DC side drives the current, such as a motor that is braking. The circuit is then an inverter.'] },
+    { h: 'Half controlled', p: ['With two thyristors and two diodes, the semiconverter, or with a freewheeling diode across the load, the output cannot become negative. The current runs round through the diodes. The average is again (V_m/π)(1 + cos α), also with a coil. The power factor is better, but no energy can go back.', 'Two full bridges back to back form a dual converter. It gives both signs of voltage and current, with α₁ + α₂ = 180°.'] },
+    { h: 'Overlap', p: ['The source has a small inductance L_s. So the current cannot jump from one pair to the other. For the overlap angle μ both pairs conduct, and the output is 0 in this time. The average falls by 2ωL_sI/π. Example: ωL_s = 0.5 Ω and 20 A cost 6.4 V.', 'The angle follows from cos α - cos(α + μ) = 2ωL_sI/V_m.'] },
+  ],
+  words: [['firing angle α', 'the delay of the gate pulse'], ['continuous current', 'the load current never becomes 0'], ['full converter', 'four thyristors, output of both signs'], ['semiconverter', 'two thyristors and two diodes'], ['inverter operation', 'α > 90°, power goes back to the AC side'], ['overlap angle μ', 'both pairs conduct at the same time']],
+  ask: [['A full bridge gives 200 V at α = 0. What does it give at α = 60° with a large coil?', '100 V.'], ['And with a resistor only?', '200 × (1 + 0.5)/2 = 150 V.'], ['Can a semiconverter send energy back to the grid?', 'No, its output is never negative.']],
+},
+thyrectthree: {
+  parts: [
+    { h: 'Large power, small ripple', p: ['For large powers three phases are used. Six thyristors form a bridge. Every 60° the next one gets its pulse. Always two conduct, one in the upper and one in the lower group, and each conducts for 120°. So each carries the load current for a third of the time.'] },
+    { h: 'The average', p: ['The output follows a line voltage in pieces of 60°. With α = 0 each piece lies symmetrically round the peak. α shifts the piece to later angles: (3/π)∫V_mL cos θ dθ from α - 30° to α + 30° = (3V_mL/π) cos α. This is 1.35 V_LL cos α, if the current is continuous.', 'α is counted from the crossing of two phase voltages. This is 30° after the zero of the phase voltage.', 'Example: 415 V gives 560 V at α = 0, and 396 V at α = 45°.'], code: r`from math import cos, pi, sqrt, radians
+def six_pulse(alpha, VLL=415, n=10000):
+    a = radians(alpha) - pi / 6; h = (pi / 3) / n
+    s = sum(cos(a + (k + 0.5) * h) for k in range(n)) * h
+    return round(3 / pi * sqrt(2) * VLL * s)
+print([six_pulse(x) for x in (0, 45, 90, 150)])`, lang: 'py', out: '[560, 396, 0, -485]\n' },
+    { h: 'Overlap', p: ['As in one phase, the inductance of the source delays the change of the current. Here the average falls by 3ωL_sI/π. Example: 0.3 Ω and 100 A cost 28.6 V. So V_dc = 1.35V_LL cos α - 3ωL_sI/π. This formula is used for DC lines.'] },
+    { h: 'The limit of the inverter', p: ['For α > 90° the power flows back to the grid. But α cannot reach 180°. After a thyristor goes off, it needs reverse voltage for its turn-off time. What is left is γ = 180° - α - μ.', 'Example: α = 150° with the overlap μ = 15.5° leaves γ = 14.5°. At 50 Hz 1° is 55.6 µs, so this is 0.8 ms. If γ is too small, the thyristor conducts again at the wrong time, and the DC side is shorted.'] },
+    { h: 'Thyristors on a battery', p: ['In AC circuits the grid takes the current away. This is line commutation. On a DC supply nothing stops the current. So a charged capacitor is connected across the thyristor with the opposite sign. It takes over the current at once. This is forced commutation.', 'With a constant load current I the capacitor voltage changes evenly, dv/dt = I/C. It reaches 0 after t_c = CV/I. For this time the thyristor is in reverse. t_c must be larger than t_q.', 'Example: 30 µF, 300 V and 60 A give 150 µs.'], pic: r`   thyristor voltage
+        |                 ___
+        |              /
+      0 +-----------/--------- t
+        |        /|
+        |     /   |
+    -V  |  /      |
+        |<-- t_c ->|
+          reverse: it can recover` },
+    { h: 'Pulse of current', p: ['Another way uses a capacitor and a coil. They send a current pulse through the thyristor against the load current. Its peak is V√(C/L), and it must be larger than the load current. The rest of the pulse flows through a diode.'] },
+    { h: 'Twelve pulses', p: ['Two six-pulse bridges are combined. One is fed by a Y-Y transformer and the other by a Y-Δ transformer, which shifts its voltages by 30°. The ripple has twelve bumps per period. In the mains current the 5th and 7th harmonics of both bridges cancel. Large DC lines use this.'] },
+  ],
+  words: [['six-pulse converter', 'six thyristors, a pulse every 60°'], ['line commutation', 'the grid takes the current to the next thyristor'], ['forced commutation', 'a charged capacitor switches the thyristor off'], ['t_c', 'the reverse time that the circuit gives'], ['safety angle γ', '180° - α - μ'], ['twelve-pulse converter', 'two bridges shifted by 30°']],
+  ask: [['V_dc = 300 V at α = 0. What is it at α = 60° with continuous current?', '150 V.'], ['A converter carries 150 A. What is the average current of each thyristor?', '50 A.'], ['C = 10 µF, V = 200 V and I = 40 A. How long is t_c?', '50 µs.']],
+},
+linequality: {
+  parts: [
+    { h: 'The voltage is a sine, the current is not', p: ['A heater takes a sine current from the grid. A rectifier with a large coil takes blocks: +I for one half wave and -I for the other. A phone charger takes short high pulses. Millions of them disturb the grid. This lesson measures how bad a current is.'] },
+    { h: 'Harmonics', p: ['Fourier showed that every periodic current is a sum of sines. The first has the frequency of the grid, 50 Hz. This is the fundamental, with the RMS value I₁. The others have 2, 3, 4 … times this frequency and are called harmonics.', 'The squares of the RMS values add: I² = I₁² + I₂² + I₃² + …. The total harmonic distortion THD = √(I² - I₁²)/I₁ compares all harmonics with the fundamental.'] },
+    { h: 'Only the fundamental carries power', p: ['The power is the average of v × i. If v is a pure sine, the product with a sine of another frequency has the average 0. So P = VI₁ cos φ₁, where φ₁ is the angle between v and the fundamental.', 'But the wires become warm from the whole current I. The apparent power is S = VI. So the power factor is P/S = (I₁/I) cos φ₁. The first part is called the distortion factor, and the second one the displacement factor.'] },
+    { h: 'Square and block waves', p: ['Single-phase bridge with constant load current I: a square wave. I₁ = 0.9I, harmonics only with odd numbers, and the n-th one is I₁/n. THD = 48%.', 'Three-phase bridge: blocks of 120°. I₁ = 0.78I, and the whole RMS value is 0.816I. All multiples of 3 are missing, so 5, 7, 11, 13 … remain. THD = 31%.', 'The program calculates both directly from the waveforms.'], code: r`from math import sin, pi, sqrt
+def check(width, n=36000):          # block width in degrees
+    i = [1 if abs(x / 100 - 90) < width / 2 else 0
+         for x in range(18000)]
+    rms = sqrt(sum(i) / 18000)
+    b1 = 2 / 18000 * sum(v * sin(pi * x / 18000)
+                         for x, v in enumerate(i))
+    I1 = b1 / sqrt(2)
+    return round(I1, 2), round(I1/rms, 3), round(sqrt(rms**2/I1**2 - 1), 2)
+print(check(180), check(120))`, lang: 'py', out: '(0.9, 0.9, 0.48) (0.78, 0.955, 0.31)\n' },
+    { h: 'Thyristor converters', p: ['With the firing angle α the whole current block is shifted by α. So φ₁ = α. The power factor is 0.9 cos α for the single-phase full converter and 0.955 cos α for the six-pulse converter. Example: α = 45° gives 0.64 and 0.68. So a low output voltage means a bad power factor.'] },
+    { h: 'The hot neutral wire', p: ['In three phases the fundamentals are shifted by 120° and cancel in the neutral. A third harmonic has three times the angle, 360°. So it is in step in all phases, and the three add up. Example: each phase has 10 A fundamental and 4 A third harmonic. The neutral carries 12 A, although the load is balanced.', 'In a delta winding the third harmonics go round inside and do not reach the lines.'], pic: r`   phase   fundamental    third harmonic
+
+     a          0°              0°
+     b       -120°           -360° = 0°
+     c       -240°           -720° = 0°
+
+   sum          0            3 x I3` },
+    { h: 'Remedies', p: ['Filters of a coil and a capacitor are tuned to single harmonics, usually the 5th and 7th, and lead them away. More pulses, such as twelve, avoid them from the beginning. Modern converters switch fast and take a sine current that is in step with the voltage. Then the power factor is nearly 1.'] },
+  ],
+  words: [['fundamental', 'the sine with the frequency of the grid'], ['harmonic', 'a sine with a multiple of this frequency'], ['THD', 'all harmonics compared with the fundamental'], ['distortion factor', 'I₁/I'], ['displacement factor', 'cos φ₁ of the fundamental'], ['triplen harmonics', 'multiples of 3, they add up in the neutral']],
+  ask: [['I₁ = 6 A and I = 7.5 A. What is the distortion factor?', '0.8.'], ['A square wave has I₁ = 45 A. What is its 5th harmonic?', '9 A.'], ['Which harmonics are missing in a six-pulse bridge?', 'All even ones and all multiples of 3.']],
+},
+inverter: {
+  parts: [
+    { h: 'AC from a battery', p: ['Solar cells and batteries give DC. Motors and the grid need AC. An inverter makes AC by connecting the load in turn with both signs to the DC source. The switches are IGBTs or MOSFETs, because they can be turned off at any time.'] },
+    { h: 'Half bridge and full bridge', p: ['Two switches in series form a leg, and the load is connected to its middle. In a half bridge the other end of the load lies at the middle of the source, so the output is +V/2 or -V/2. A full bridge has two legs, and the output is +V or -V.', 'Both switches of one leg must never be closed together, because this would short the source. So there is a short pause between them, the dead time.', 'With a coil in the load the current cannot stop at once. Diodes across the switches let it flow on, back to the source.'], pic: r`   +V o----+-----------+
+           |           |
+          S1          S3      S1, S4 on: +V
+           |           |      S3, S2 on: -V
+           +---[load]--+
+           |           |
+          S2          S4      S1, S2 together:
+           |           |      short circuit!
+    0 o----+-----------+` },
+    { h: 'What is in a square wave?', p: ['The square wave ±V has the RMS value V. Its fundamental has the peak 4V/π and the RMS value 0.9V. The n-th harmonic is 1/n of it, for odd n. Example: 300 V DC give 270 V fundamental, and the third harmonic has 90 V.', 'A coil in the load helps. With R = 6 Ω and ωL = 8 Ω the fundamental current is 270/10 = 27 A. For the third harmonic ωL is 24 Ω, so its current is only 90/24.7 = 3.6 A. The current is more like a sine than the voltage.'] },
+    { h: 'Shorter pulses', p: ['If the output is 0 for a part of each half wave, the voltage can be controlled. Let the pulse be 2d wide and lie in the middle. Its RMS value is V√(2d/π), and the n-th harmonic has the peak (4V/(nπ)) sin nd in size.', 'With 2d = 120°, d = 60° and sin 3d = 0. So the third harmonic vanishes. In general choose sin nd = 0 to remove harmonic n.'], code: r`from math import sin, pi, radians
+def peak(n, width, V=300):
+    d = radians(width / 2)
+    return round(abs(4 * V / (n * pi) * sin(n * d)), 1)
+for width in [180, 120, 72]:
+    print(width, [peak(n, width) for n in (1, 3, 5, 7)])`, lang: 'py', out: '180 [382.0, 127.3, 76.4, 54.6]\n120 [330.8, 0.0, 66.2, 47.3]\n72 [224.5, 121.1, 0.0, 51.9]\n' },
+    { h: 'Three phases', p: ['Three legs work with a shift of 120°. In the 180° mode each switch is on for half a period, and always three are on. The line voltage is a block of 120°, with the RMS value 0.816V and the fundamental 0.78V. Multiples of 3 are missing. The phase voltage of a star load has the steps V/3 and 2V/3 and the RMS value 0.471V.', 'Example: 500 V and a star of 20 Ω. The phase voltage is 236 V, and the power 3 × 236²/20 = 8.3 kW.'] },
+    { h: 'The 120° mode', p: ['Each switch is on for only 120°, and always two are on. One phase is then open. The phase voltage has blocks of V/2, RMS 0.408V. The voltage is lower, but between the two switches of a leg there is always a pause of 60°. So a short circuit is impossible.'] },
+    { h: 'Voltage source or current source', p: ['The usual inverter has a large capacitor at its input. Its voltage is fixed, and the load decides the current. This is a voltage source inverter.', 'The other kind has a large coil at the input. Its current is fixed, and the load decides the voltage. It survives a short circuit at the output, but the circuit must never be opened.'] },
+  ],
+  words: [['leg', 'two switches in series with the output in the middle'], ['dead time', 'a pause in which both switches are open'], ['fundamental', 'the useful sine in the output'], ['180° mode', 'three switches on at any time'], ['120° mode', 'two switches on at any time'], ['VSI, CSI', 'voltage source and current source inverter'], ['feedback diode', 'lets the current of a coil flow back']],
+  ask: [['A full bridge has 100 V DC. What is the RMS value of the fundamental?', '90 V.'], ['Why is a dead time needed?', 'So that both switches of a leg are never on together.'], ['Which pulse width removes the fifth harmonic?', '5d = 180°, so 2d = 72°.']],
+},
+spwm: {
+  parts: [
+    { h: 'A sine made of pulses', p: ['A square wave contains large low harmonics, such as the 3rd and 5th. They are hard to filter. A better way is to switch many times in each period and to vary the width of the pulses. Where the sine should be high, the pulses are wide. A coil, such as the winding of a motor, takes the average, and the current is almost a sine.'] },
+    { h: 'How the pulses are found', p: ['Compare two signals: a sine, which is the wish, and a fast triangle. While the sine is above the triangle, the upper switch is on. Otherwise the lower one is on.', 'm_a = (peak of the sine)/(peak of the triangle) is the modulation index. m_f = (frequency of the triangle)/(frequency of the sine). Example: 10 kHz and 50 Hz give m_f = 200.'], pic: r`   wish low      wish middle     wish high
+
+    _    _        __   __        ____ ____
+   | |  | |      |  | |  |      |    |    |
+   | |__| |__    |  |_|  |_     |    |    |_
+
+   average low   half            average high` },
+    { h: 'Why it works', p: ['During one period of the fast triangle the sine s hardly changes. The sine lies above the triangle for the share ½(1 + s) of the time, if the triangle goes from -1 to 1. Against the middle of the source the output is +V/2 or -V/2. So its average is (V/2) × s. This is exactly the wish, enlarged by V/2.', 'So the fundamental has the peak m_aV/2 in a half bridge and m_aV in a full bridge, as long as m_a ≤ 1.'] },
+    { h: 'Where are the harmonics?', p: ['They have not vanished. They have moved to frequencies near m_f, 2m_f and so on. There even a small coil stops them. The program makes the pulses for m_a = 0.8 and m_f = 21 and calculates some harmonics, as a share of V/2.'], code: r`from cmath import exp
+from math import sin, pi
+N, ma, mf = 84000, 0.8, 21
+def tri(x): x %= 1; return 4*x - 1 if x < 0.5 else 3 - 4*x
+out = [1 if ma * sin(2*pi*(k+.5)/N) > tri(mf*(k+.5)/N) else -1
+       for k in range(N)]
+for n in [1, 3, 5, 19, 21, 23]:
+    c = sum(v * exp(-2j*pi*n*(k+.5)/N) for k, v in enumerate(out))
+    print(n, round(abs(c) * 2 / N, 2))`, lang: 'py', out: '1 0.8\n3 0.0\n5 0.0\n19 0.22\n21 0.82\n23 0.22\n' },
+    { h: 'Three phases', p: ['Three sines, shifted by 120°, are compared with one common triangle. The phase voltage has the peak m_aV/2, so the line voltage has the RMS value √3 m_aV/(2√2) = 0.612m_aV. Example: V = 560 V and m_a = 0.9 give 309 V.', 'If m_f is a multiple of 3, the harmonic at m_f is equal in all phases and vanishes from the line voltage. If more voltage is needed, a third harmonic can be added to the three sines. It lowers their peaks and also cancels between the lines. This gives 15% more.', 'With m_a > 1 the voltage still grows a little, but low harmonics come back.'] },
+    { h: 'Power in both directions', p: ['The same circuit can also work between the grid and a DC source in the other direction. The converter makes a voltage V_c with the angle δ to the grid voltage V_s, and a coil X lies between them. As on a line, P = V_sV_c sin δ/X per phase. If δ changes its sign, the power flows the other way. So an electric car or a lift can send its braking energy back.', 'Example: 230 V on both sides, X = 2 Ω and δ = 10° give 4.6 kW per phase. The DC voltage must be higher than the peak of the line voltage.'] },
+    { h: 'The price', p: ['Every switching costs energy, so the switching loss grows with the frequency of the triangle. Low frequencies can be heard as a whistle. So often some kHz up to about 20 kHz are chosen.'] },
+  ],
+  words: [['SPWM', 'pulse width modulation with a sine as the wish'], ['modulation index m_a', 'peak of the sine divided by peak of the triangle'], ['m_f', 'triangle frequency divided by sine frequency'], ['overmodulation', 'm_a > 1'], ['active front end', 'a converter with power in both directions'], ['switching frequency', 'the frequency of the triangle']],
+  ask: [['A half bridge has V = 300 V and m_a = 0.5. What is the peak of the fundamental?', '75 V.'], ['The triangle has 5 kHz, the sine 50 Hz. Near which frequency are the first harmonics of a half bridge?', 'Near 5 kHz, m_f = 100.'], ['How does the converter turn the direction of the power?', 'By changing the sign of δ.']],
+},
 };
