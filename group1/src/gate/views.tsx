@@ -13,6 +13,7 @@ import { istDate, longDate } from '@/lib/store';
 import './gate.css';
 import { ALL, CARDS, QUESTIONS } from './lessons';
 import { EXAM, blank, isRight, keyText, score } from './mark';
+import { EASY, type Easy } from './easy';
 import { Code, Fields, Question, Solution } from './Question';
 import { LABS } from './labs';
 import { accuracy, addTest, change, recall, saved, useGate, useSaving } from './store';
@@ -90,6 +91,14 @@ function Arrived({ from, code }: { from: string; code: string }) {
   const g = useGate(); const list = outlineOf(code); const n = list.filter((x) => g.done[x.slug]).length; const old = ALL.find((x) => x.slug === from)!; const [gone, setGone] = useState(false); if (gone) return null;
   return <section role="status" className="noprint panel p-4 mb-7"><p className="font-semibold text-ok">✓ Finished: {old.title}</p><div className="mt-3"><Far done={n} all={list.length} /></div><p className="mt-2 flex flex-wrap gap-x-6"><Link className="a inline-flex items-center min-h-11" href="/gate-preparation/learn/">See my path</Link><button type="button" className="a min-h-11" onClick={() => { change((x) => { const d = { ...x.done }; delete d[from]; return { done: d }; }); setGone(true); }}>Undo</button></p></section>;
 }
+/** The same topic in the easiest words, before the exam notes. */
+function EasyGuide({ e }: { e: Easy }) {
+  return <><section id="easy"><p className="text-soft">New to this? Start here.</p><h2>The easy guide</h2>
+    {e.parts.map((x, i) => <div key={x.h}><h3>{i + 1}. {x.h}</h3><div className="reading prose">{x.p.map((t) => <p key={t}>{t}</p>)}</div>{x.pic && <pre className="mt-4 leading-snug! text-[.8rem]! sm:text-base!" tabIndex={0} aria-label={`Picture: ${x.h}`}>{x.pic.replace(/^ {3}/gm, '')}</pre>}{x.code && <div className="mt-4"><Code>{x.code}</Code></div>}{x.out !== undefined && <div className="mt-3"><p className="text-soft">The screen shows</p><pre tabIndex={0} aria-label="What the screen shows">{x.out.trimEnd()}</pre></div>}</div>)}
+    <h3>New words</h3><dl className="reading prose">{e.words.map(([w, m]) => <div key={w}><dt className="inline font-semibold">{w}</dt><dd className="inline">: {m}</dd></div>)}</dl>
+    <h3>Did you understand?</h3><p className="reading prose">Say your answer first. Then open it.</p><div className="mt-3">{e.ask.map(([q, a]) => <details key={q} className="border-b border-line py-1"><summary className="cursor-pointer py-2.5 text-lg">{q}</summary><p className="reading prose pb-3">{a}</p></details>)}</div></section>
+    <section><h2>Now the GATE part</h2><p className="reading prose">You know the idea now. The next part says the same things in the words of the exam, and adds the details that GATE asks for. If something is hard, go back to <a className="a" href="#easy">the easy guide</a>.</p></section></>;
+}
 export const LessonView = ({ slug }: { slug: string }) => <LessonPage key={slug} slug={slug} />;
 /** One long page to read from top to bottom: explanation, rule, examples, notes, exercises. */
 function LessonPage({ slug }: { slug: string }) {
@@ -104,6 +113,7 @@ function LessonPage({ slug }: { slug: string }) {
   return <Frame>{from && <Arrived from={from} code={mine ? code : 'CS'} />}<div className="xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:gap-10"><article className="lesson min-w-0">
     <header><Link className="a" href="/gate-preparation/learn/">{l.subject}</Link><h1 className="mt-2">{l.title}</h1><p className="text-soft mt-2">About {l.minutes} minutes. {l.level}.</p><div className="noprint mt-4 flex flex-wrap items-center gap-3"><TextSize /><button type="button" className="btn" aria-pressed={kept} onClick={() => change((x) => ({ saved: kept ? x.saved.filter((s) => s !== l.slug) : [...x.saved, l.slug] }))}>{kept ? 'Saved' : 'Save'}</button></div></header>
     <div className="mt-5">{turn('Lessons')}</div>
+    {EASY[slug] && <EasyGuide e={EASY[slug]} />}
     <section><h2>Why we need this</h2><div className="reading prose"><p>{l.need}</p><p>{l.used}</p></div><h3>After this lesson you can</h3><ul className="reading prose list-disc pl-5">{l.goals.map((x) => <li key={x}>{x}</li>)}</ul><div className="note"><p><strong>Know first:</strong> {l.before}</p></div></section>
     <section><h2>{l.names[0]}</h2><div className="reading prose"><p>{l.likeness}</p>{l.explain.Beginner.map((p) => <p key={p}>{p}</p>)}</div><h3>More detail</h3><div className="reading prose">{l.explain.Standard.map((p) => <p key={p}>{p}</p>)}</div><h3>For the exam</h3><div className="reading prose">{l.explain.Advanced.map((p) => <p key={p}>{p}</p>)}</div></section>
     {lab && <section><h2>Try it yourself</h2><div className="mt-4"><Tracer lab={lab} /></div></section>}
