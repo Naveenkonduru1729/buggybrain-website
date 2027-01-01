@@ -1,7 +1,7 @@
 'use client';
 import { BranchLine, partsPicked } from './Branches';
 import { CheckHome, setWay, wayOf } from './Check';
-import { comingOf, fullMock, myBranch, nextOf, outlineOf, shortOf, subjectTest, subjectsOf } from './course';
+import { comingOf, mocksOf, myBranch, nextOf, outlineOf, shortOf, subjectTest, subjectsOf } from './course';
 import { Far, Path } from './Path';
 import { useCourse } from './useCourse';
 import Link from 'next/link';
@@ -58,7 +58,7 @@ export function Learn() {
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
     {!next && <p role="status" className="mt-6 text-lg font-semibold text-ok">{coming.length ? 'You have finished all lessons that are ready.' : 'You have finished the whole path.'} Take the mock tests again to stay sharp.</p>}
     {next && !subjects[0].topics.some((t) => t.lesson === next.slug) && <p className="mt-5"><a className="a inline-flex items-center min-h-11" href="#here">Go to where I am</a></p>}
-    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} testOf={(s) => subjectTest(b.code, s)} full={fullMock(b.code)} coming={coming} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
+    <Path subjects={subjects} done={g.done} next={next?.slug ?? null} testOf={(s) => subjectTest(b.code, s)} full={mocksOf(b.code)} coming={coming} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>
     <section className="mt-8 border-y border-line py-4"><h2 className="text-lg!">Already studied this?</h2><p className="mt-1 prose">Short checks show which topics you know. Then you can tick them all at once.</p><Link className="btn mt-3" href="/gate-preparation/check/">Check what I know</Link></section>
     <Saving /></Frame>;
 }
