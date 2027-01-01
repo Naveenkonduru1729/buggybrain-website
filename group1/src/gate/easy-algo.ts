@@ -118,13 +118,13 @@ greedy: {
 dp: {
   parts: [
     { h: 'Write it down once', p: ['Your friend asks: what is 23 + 45 + 12? You work it out: 80. Then she asks: and if I add 1 more? You say 81 at once. You do not add everything again, because you remember the 80.', 'Dynamic programming is this habit. Solve a small problem once, write the answer down, and use it again. The name sounds difficult, but the idea is easy.'] },
-    { h: 'Why forgetting is expensive', p: ['You climb stairs, with 1 or 2 steps in each move. You reach step 5 from step 4 or from step 3. So ways(5) = ways(4) + ways(3).', 'To find ways(4) you need ways(3) again. If you do not write it down, you work out ways(3) twice, ways(2) three times, and so on. For 50 steps you would repeat the same little sums billions of times.'], pic: r`                ways(5)
-               /       \
-          ways(4)      ways(3)
-          /    \        /    \
-     ways(3) ways(2) ways(2) ways(1)
-      /   \
-  ways(2) ways(1)` },
+    { h: 'Why forgetting is expensive', p: ['You climb stairs, with 1 or 2 steps in each move. You reach step 5 from step 4 or from step 3. So ways(5) = ways(4) + ways(3).', 'To find ways(4) you need ways(3) again. If you do not write it down, you work out ways(3) twice, ways(2) three times, and so on. For 50 steps you would repeat the same little sums billions of times.'], pic: r`                 ways(5)
+                /       \
+           ways(4)      ways(3)
+           /    \        /    \
+      ways(3) ways(2) ways(2) ways(1)
+       /   \
+   ways(2) ways(1)` },
     { h: 'Fill a table from the small end', p: ['Start with what you know. There is 1 way to reach step 1, and there are 2 ways to reach step 2. Now fill the table from left to right. Each box is the sum of the two boxes before it.', 'For 50 steps you need only 48 additions. That is the power of writing things down.'], code: r`long long w[51];
 w[1] = 1;
 w[2] = 2;
