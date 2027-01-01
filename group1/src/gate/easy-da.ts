@@ -440,4 +440,163 @@ print(round((loss(1.5 + e) - loss(1.5 - e)) / (2 * e), 4))`, lang: 'py', out: '2
   words: [['weight, bias', 'the numbers that are learned'], ['activation function', 'the curved function after the sum'], ['ReLU', 'max(0, z)'], ['hidden layer', 'a layer between input and output'], ['backpropagation', 'the chain rule from the output back to the input'], ['vanishing gradient', 'the derivatives become too small in the first layers'], ['epoch', 'one pass through all training examples'], ['batch', 'the examples that are used for one step']],
   ask: [['A network has 3 inputs, 4 hidden neurons and 1 output, all with biases. How many numbers are learned?', '(3 + 1) × 4 + (4 + 1) × 1 = 21.'], ['ReLU neuron with w = (1, -2) and b = 1. What is the output for (3, 1)?', '3 - 2 + 1 = 2.'], ['Why is a network with g(z) = z no better than one layer?', 'The product of the matrices is again one matrix.']],
 },
+clustering: {
+  parts: [
+    { h: 'Groups without given classes', p: ['Until now every training example had a known answer. Often there is none. A shop knows what its customers buy, but nobody has told it which kinds of customers exist. Clustering looks for groups whose members are similar to each other. It is called unsupervised, because no correct answers are given.', 'Similar means: a small distance. So scale the columns first, as for k-NN.'] },
+    { h: 'k-means', p: ['Choose the number of groups k and k starting centres. Then repeat two steps. First, each point goes to its nearest centre. Second, each centre moves to the mean of its points. Stop when nothing changes.', 'Example: 1, 2, 4, 9, 10, 15 with k = 2 and the starting centres 1 and 2. In the first round, only 1 goes to the first centre. All others go to the second, whose mean is 40/5 = 8.', 'In the second round 4 is nearer to 1 (distance 3) than to 8 (distance 4). The groups are 1, 2, 4 and 9, 10, 15, with the means 2.33 and 11.33. After that nothing changes.'], code: r`x = [1, 2, 4, 9, 10, 15]
+c = [1, 2]
+while True:
+    groups = [[], []]
+    for p in x:
+        near = 0 if abs(p - c[0]) <= abs(p - c[1]) else 1
+        groups[near].append(p)
+    new = [round(sum(g) / len(g), 2) for g in groups]
+    print(groups, new)
+    if new == c: break
+    c = new`, lang: 'py', out: '[[1], [2, 4, 9, 10, 15]] [1.0, 8.0]\n[[1, 2, 4], [9, 10, 15]] [2.33, 11.33]\n[[1, 2, 4], [9, 10, 15]] [2.33, 11.33]\n' },
+    { h: 'Why it always stops', p: ['Let S be the sum of the squared distances of all points to their centres. In the first step each point chooses the nearest centre, so S cannot grow. In the second step the centre moves to the mean, and the mean is the point with the smallest sum of squared distances. So again S cannot grow.', 'There are only finitely many ways to divide the points, so the method must stop.', 'But it can stop at a poor division. Take the corners (0, 0), (0, 1), (4, 0) and (4, 1) of a rectangle and the centres (2, 0) and (2, 1). Each centre keeps its two points, and S = 4 × 2² = 16. The better division left and right has S = 4 × 0.5² = 1. So start several times and keep the best result.'] },
+    { h: 'Choosing k, and the limits', p: ['S becomes smaller with every additional centre, and it is 0 if every point has its own. So the smallest S does not tell the right k. Draw S against k and look for the bend, after which S falls only slowly. This is called the elbow.', 'k-means divides space by straight borders between the centres. So it works for compact groups of similar size. It cannot find a ring around another group.'] },
+    { h: 'k-medoids', p: ['The mean is pulled strongly by an extreme value. k-medoids uses a data point as the centre: the one with the smallest sum of distances to the others in its group.', 'For 1, 2, 3, 50 the mean is 14, far from all points. The sums of the distances are 52, 50, 50 and 144. So 2 or 3 is the medoid. Since no mean is needed, any kind of distance can be used.'] },
+    { h: 'Hierarchical clustering', p: ['Here k is not needed at the beginning. Bottom-up: every point starts as its own group, and in each step the two nearest groups are joined. After n - 1 joins one group is left. The tree of the joins is called a dendrogram. Cut it at any height to get the groups. Top-down works the other way, by splitting.', 'What is the distance of two groups? Single linkage takes the nearest pair, complete linkage the farthest pair, and average linkage the mean over all pairs.', 'Example: 0, 3, 5, 10. Both methods first join 3 and 5 at the distance 2. Single: 0 joins at 3, then 10 at 5. Complete: 0 to {3, 5} is 5 and 10 to {3, 5} is 7, so 0 joins at 5. The last join is at 10 - 0 = 10.'], pic: r`   single                complete
+   5 |    +-------+      10 |   +------+
+   3 | +--+--+    |       5 | +-+--+   |
+   2 | |   +-+-+  |       2 | |  +-+-+ |
+     | 0   3   5  10        | 0  3   5 10` },
+    { h: 'Which linkage?', p: ['Single linkage needs only one near pair. So a thin chain of points can connect two groups that are really separate. Complete linkage looks at the farthest pair and prefers compact groups.', 'In the exam, write a table of distances. After each join, the row of the new group is the minimum of the two old rows for single linkage, and the maximum for complete linkage.'] },
+  ],
+  words: [['unsupervised', 'learning without given answers'], ['centre', 'the mean of a group in k-means'], ['medoid', 'the data point with the smallest sum of distances'], ['elbow', 'the bend in the curve of S against k'], ['dendrogram', 'the tree of the joins'], ['single linkage', 'the distance of the nearest pair'], ['complete linkage', 'the distance of the farthest pair']],
+  ask: [['A group has the points 2, 4 and 9. Where is its centre in k-means?', 'At 15/3 = 5.'], ['The groups are {1, 2} and {6, 9}. What are the single and the complete linkage distance?', '4 and 8.'], ['How many joins lead from 12 points to 3 groups?', '12 - 3 = 9.']],
+},
+pca: {
+  parts: [
+    { h: 'Too many columns', p: ['A table with 50 columns cannot be drawn, and many models become slow and unreliable with it. But columns often repeat each other. Height in cm and height in inches contain the same information.', 'Principal component analysis, PCA, builds new columns from mixtures of the old ones. A few of them often keep most of the information. Here "information" means variance: a column in which all values are nearly equal tells us little.'] },
+    { h: 'The direction with the largest variance', p: ['First subtract the mean from each column, so that the centre of the data is 0. Let w be a direction with |w| = 1. The coordinate of a point x along w is the dot product w·x.', 'If S is the covariance matrix, the variance of these coordinates is wᵀSw. We know from the quadratic forms that on |w| = 1 its largest value is the largest eigenvalue of S, and that it is reached at the eigenvector.', 'So the first principal component is the eigenvector for the largest eigenvalue, and this eigenvalue is the variance along it. The second component is the eigenvector for the next eigenvalue. S is symmetric, so the components are perpendicular to each other.'] },
+    { h: 'Example', p: ['Let S have the rows 5 2 and 2 2. Its trace is 7 and its determinant is 6, so the eigenvalues are 6 and 1. For 6: -x + 2y = 0, so the direction is (2, 1), and with the length 1 it is (2, 1)/√5 = (0.894, 0.447).', 'The program finds the same without solving an equation. It multiplies a vector by S again and again, and each time makes its length 1. The part along the largest eigenvalue wins. This is called power iteration.'], code: r`S = [[5, 2], [2, 2]]
+v = [1.0, 0.0]
+for step in range(50):
+    v = [S[0][0] * v[0] + S[0][1] * v[1],
+         S[1][0] * v[0] + S[1][1] * v[1]]
+    size = (v[0] ** 2 + v[1] ** 2) ** 0.5
+    v = [a / size for a in v]
+print([round(a, 3) for a in v], round(size, 3))`, lang: 'py', out: '[0.894, 0.447] 6.0\n' },
+    { h: 'How much is kept?', p: ['The total variance is the sum of the variances of all columns. This is the trace of S, and so also the sum of all eigenvalues. The first k components keep the share (λ₁ + ... + λₖ) / (λ₁ + ... + λ_d).', 'In the example the first component keeps 6/7 = 86%. To answer such a question you need only the eigenvalues, or the trace and the largest eigenvalue.'] },
+    { h: 'New coordinates and back', p: ['Let the mean be (4, 3) and take the point (9, 8). Centred it is (5, 5). Its new coordinate is (5, 5)·(2, 1)/√5 = 15/√5 = 6.71. We store one number instead of two.', 'To go back, multiply by the direction: 15/√5 × (2, 1)/√5 = 3 × (2, 1) = (6, 3). Add the mean: (10, 6). The point has moved by (1, -2). This is the error, and it is perpendicular to the component.', 'Of all directions, the first component has the smallest mean squared error. The total variance is fixed, so the largest variance kept means the smallest loss.'], pic: r`   (9, 8)                    original
+     |  subtract the mean
+   (5, 5)
+     |  dot product with w
+    6.71                     stored
+     |  times w, add the mean
+   (10, 6)                   nearly the original` },
+    { h: 'The connection with the SVD', p: ['Let X be the centred table with n rows. Then S = XᵀX / (n - 1). So the components are the columns of V in X = UΣVᵀ, and λᵢ = σᵢ² / (n - 1). In practice PCA is usually computed in this way.'] },
+    { h: 'What to be careful about', p: ['Variance depends on the unit. If one column is measured in grams instead of kilograms, its variance grows by a million, and it alone forms the first component. With different units, scale each column to the standard deviation 1 first.', 'PCA does not know the classes. The direction that separates two classes best may have a small variance and be dropped. If classes are given, LDA looks for the separating direction.', 'The new columns are uncorrelated, but each one is a mixture of all old columns. So it is often hard to say what it means.'] },
+  ],
+  words: [['covariance matrix S', 'variances on the diagonal, covariances beside it'], ['principal component', 'an eigenvector of S'], ['explained share', 'eigenvalues kept / all eigenvalues'], ['trace', 'the total variance'], ['centred', 'the mean has been subtracted'], ['uncorrelated', 'the covariance is 0']],
+  ask: [['The eigenvalues are 7, 2 and 1. Which share do the first two components keep?', '9 / 10 = 90%.'], ['S has the rows 6 2 and 2 6. What is the variance along the first component?', 'The eigenvalues are 8 and 4, so 8.'], ['Why must columns with different units be scaled first?', 'Otherwise the column with the largest numbers decides almost alone.']],
+},
+aisearch: {
+  parts: [
+    { h: 'A problem as a path', p: ['Many tasks have the same form. There is a start state, there are steps with costs that lead to other states, and there is a goal. Planning a journey, solving a puzzle and moving a robot arm are examples. The solution is a path from the start to the goal.', 'The states and steps form a graph, often much too large to store. A search method explores only a part of it. The methods differ in one point: which of the known, not yet opened nodes comes next?'] },
+    { h: 'Search without a hint', p: ['Breadth-first search opens the nodes level by level. It finds the path with the fewest steps. But it must store a whole level: with b branches and the goal at depth d, time and space are O(bᵈ).', 'Depth-first search follows one branch to its end. It needs only the nodes of one path and their neighbours, O(bm) for the largest depth m. But it can follow an endless branch, and its path need not be short.', 'Uniform cost search always opens the node with the smallest cost g(n) from the start. This is the method of Dijkstra, and it finds the cheapest path.'] },
+    { h: 'Iterative deepening', p: ['Run depth-first search with the limit 0, then 1, then 2, and so on, until the goal is found. This needs little space and still finds the fewest steps.', 'It seems wasteful to repeat the upper levels. But most nodes are in the last level. For b = 10 and d = 5, breadth-first search creates 111,111 nodes, and iterative deepening 123,456, only 11% more.'] },
+    { h: 'A hint: the heuristic', p: ['A heuristic h(n) is an estimate of the cost from n to the goal. For a journey, take the straight-line distance. Greedy search opens the node with the smallest h. It is often quick, but it ignores what has already been paid.', 'A* uses both: f(n) = g(n) + h(n). g is the real cost so far, and h is the estimate of the rest. So f estimates the cost of the whole path through n. A* always opens the node with the smallest f, and it stops when the goal is opened, not when it is first seen.'] },
+    { h: 'Example', p: ['In the graph below, the program prints each opened node with its g and f. A* opens S, A, B, C, G and finds the cost 8. Note that B is first seen with g = 4, and then a cheaper way through A gives g = 3.', 'Greedy search would go from S to B (h = 4) and directly to G, with the cost 4 + 7 = 11.'], code: r`import heapq
+graph = {'S': {'A': 1, 'B': 4}, 'A': {'B': 2, 'C': 6},
+         'B': {'C': 2, 'G': 7}, 'C': {'G': 3}, 'G': {}}
+h = {'S': 7, 'A': 6, 'B': 4, 'C': 2, 'G': 0}
+todo, closed = [(h['S'], 0, 'S')], set()
+while todo:
+    f, g, n = heapq.heappop(todo)
+    if n in closed: continue
+    closed.add(n)
+    print(n, g, f)
+    if n == 'G': break
+    for m, cost in graph[n].items():
+        heapq.heappush(todo, (g + cost + h[m], g + cost, m))`, lang: 'py', out: 'S 0 7\nA 1 7\nB 3 7\nC 5 7\nG 8 8\n' },
+    { h: 'When is A* right?', p: ['h is admissible if it is never larger than the true remaining cost. Then A* on a search tree finds the cheapest path. The reason: on the cheapest path, with the cost C, there is always an open node with f = g + h ≤ C. A more expensive goal has f > C. So it is not opened before.', 'h is consistent if h(n) ≤ c(n, m) + h(m) for every step from n to m. Then f never falls along a path, and no node has to be opened twice. Consistent with h(goal) = 0 implies admissible.', 'In the example the true remaining costs are 8, 7, 5, 3 and 0. All values of h are smaller or equal.'] },
+    { h: 'Good heuristics', p: ['h = 0 is admissible, but then A* is only uniform cost search. The larger an admissible h is, the fewer nodes are opened. If h₁ and h₂ are admissible, max(h₁, h₂) is admissible too and at least as good. The sum can be too large.', 'A heuristic is often found by making the problem easier. If streets are replaced by straight lines, the cost can only fall, so the result is admissible.'] },
+  ],
+  words: [['state', 'one situation of the problem'], ['g(n)', 'the cost from the start to n'], ['h(n)', 'the estimated cost from n to the goal'], ['A*', 'opens the node with the smallest g + h'], ['admissible', 'h is never too large'], ['consistent', 'h(n) ≤ c(n, m) + h(m) for every step'], ['iterative deepening', 'depth-first search with growing limits']],
+  ask: [['Which method is A* with h = 0?', 'Uniform cost search.'], ['The true remaining cost from n is 6. May h(n) be 6, and may it be 7?', '6 is admissible, 7 is not.'], ['A step from n to m costs 2, h(n) = 9 and h(m) = 5. Is h consistent?', 'No, because 9 > 2 + 5.']],
+},
+games: {
+  parts: [
+    { h: 'An opponent who thinks', p: ['In a normal search problem only we decide. In a game for two, every second move belongs to the opponent, who wants the opposite. A plan that works only if he makes a mistake is not a good plan.', 'So we look for the best result that we can get against the best play. We consider games in which both see everything and one wins what the other loses.'] },
+    { h: 'Minimax', p: ['Call the players MAX and MIN. MAX wants a large result, and MIN a small one. Draw the tree of all moves. Each leaf has a number, the result of the game.', 'Work from the leaves up to the root. At a node where MAX moves, take the largest value of the children. At a node where MIN moves, take the smallest. The value of the root is the result if both play perfectly.', 'In the tree below, the MIN nodes have the values 5, 4 and 6. So MAX chooses the third move, and the root has the value 6.'], pic: r`                     MAX 6
+              /        |        \
+        MIN 5        MIN 4        MIN 6
+       / | \        / | \        / | \
+      5  8  6      4  9  7      6  7  9` },
+    { h: 'The cost', p: ['With b moves at each node and m moves in all, the tree has bᵐ leaves. Depth-first search needs only the space O(bm), but it must visit all leaves.', 'In chess b is about 35. So the full tree is impossible. Programs stop at some depth and estimate the position with an evaluation function, for example from the pieces that are left.'] },
+    { h: 'What need not be seen', p: ['Go through the tree from left to right. After the first MIN node, MAX is sure of 5. Now the second MIN node shows a 4. MIN will take 4 or something smaller there. So MAX will never choose this move, whatever the other leaves are. We can skip 9 and 7.', 'This is alpha-beta pruning. Alpha is the value of which MAX is already sure on the way to this node, and beta the value of which MIN is already sure. As soon as alpha ≥ beta, the rest of the node is skipped.', 'The value of the root is always the same as without pruning.'] },
+    { h: 'A program', p: ['The program counts the leaves it looks at. With the order of the picture it needs 7 of 9. If the best move comes first, 5 are enough.'], code: r`def value(node, alpha, beta, is_max):
+    if isinstance(node, int):
+        seen.append(node)
+        return node
+    for child in node:
+        v = value(child, alpha, beta, not is_max)
+        if is_max: alpha = max(alpha, v)
+        else:      beta = min(beta, v)
+        if alpha >= beta: break
+    return alpha if is_max else beta
+
+a, b, c = [5, 8, 6], [4, 9, 7], [6, 7, 9]
+for tree in [[a, b, c], [c, a, b]]:
+    seen = []
+    print(value(tree, -99, 99, True), len(seen), seen)`, lang: 'py', out: '6 7 [5, 8, 6, 4, 6, 7, 9]\n6 5 [6, 7, 9, 5, 4]\n' },
+    { h: 'How much is saved?', p: ['It depends on the order. In the worst order nothing is skipped. In the best order, alpha-beta looks at b^⌈m/2⌉ + b^⌊m/2⌋ - 1 leaves. For b = 3 and m = 2 this is 3 + 3 - 1 = 5, as in the program.', 'This is about b^(m/2), the root of bᵐ. So in the same time a program can look about twice as deep. That is why good programs first try the moves that look best.'] },
+    { h: 'Dice in the game', p: ['If chance decides at some nodes, the value of such a node is the expected value: each child multiplied by its probability. MAX and MIN nodes stay as before.', 'Example: a move leads to 10 or 0 with the probability 1/2 each, so it is worth 5. Another leads to 4 with 0.75 and to 12 with 0.25. It is worth 3 + 3 = 6 and is better on average.'] },
+  ],
+  words: [['MAX, MIN', 'the players who want a large and a small result'], ['minimax value', 'the result if both play perfectly'], ['alpha', 'the value MAX is already sure of'], ['beta', 'the value MIN is already sure of'], ['pruning', 'skipping branches that cannot matter'], ['evaluation function', 'an estimate for a position that is not finished'], ['chance node', 'its value is the expected value']],
+  ask: [['A MIN node has the children 7, 3 and 5. What is its value?', '3.'], ['Alpha is 8, and the first child of a MIN node has the value 6. What happens?', 'The other children are skipped, because beta = 6 ≤ alpha.'], ['Can pruning change the value of the root?', 'No, never.']],
+},
+bayesnets: {
+  parts: [
+    { h: 'A table that is too large', p: ['20 yes/no variables have 2²⁰ combinations, more than a million. Nobody can measure a probability for each of them. But most variables influence each other only indirectly.', 'A Bayesian network draws these influences as a graph. Each variable is a node, and an arrow A → B says that B depends directly on A. A is then called a parent of B. There are no cycles.'] },
+    { h: 'The joint probability as a product', p: ['Each node has a table with its probabilities for every combination of values of its parents. Then P(x₁, ..., xₙ) is the product of P(xᵢ | parents of xᵢ) over all nodes.', 'This follows from the general chain rule P(x₁) P(x₂ | x₁) P(x₃ | x₁, x₂) ... In an order with parents first, the other earlier variables do not matter once the parents are known.', 'A yes/no node with k parents needs 2ᵏ numbers. Example: rain R and sprinkler S have no parents, and wet grass W has both. This needs 1 + 1 + 4 = 6 numbers instead of 7 for the full table. With many variables the difference becomes enormous.'], pic: r`   R (rain)      S (sprinkler)
+   P(r) = 0.2    P(s) = 0.1
+         \        /
+          v      v
+          W (wet)
+   P(w | r, s) = 0.99    P(w | r, no s) = 0.9
+   P(w | no r, s) = 0.8  P(w | no r, no s) = 0` },
+    { h: 'Exact inference: summing out', p: ['We see that the grass is wet and ask for P(r | w) = P(r, w) / P(w). The sprinkler was not observed, so it is a hidden variable. Add up over both of its values.', 'P(r, w) = 0.2 × 0.1 × 0.99 + 0.2 × 0.9 × 0.9 = 0.0198 + 0.162 = 0.1818. P(no r, w) = 0.8 × 0.1 × 0.8 + 0 = 0.064. So P(w) = 0.2458 and P(r | w) = 0.74.'], code: r`pr, ps = 0.2, 0.1
+pw = {(1, 1): 0.99, (1, 0): 0.9, (0, 1): 0.8, (0, 0): 0.0}
+def joint(r, s):                    # with w = true
+    return ((pr if r else 1 - pr) *
+            (ps if s else 1 - ps) * pw[r, s])
+wet = sum(joint(r, s) for r in (0, 1) for s in (0, 1))
+print(round((joint(1, 0) + joint(1, 1)) / wet, 3))
+print(round(joint(1, 1) / (joint(0, 1) + joint(1, 1)), 3))`, lang: 'py', out: '0.74\n0.236\n' },
+    { h: 'Explaining away', p: ['Now we also learn that the sprinkler was on. P(r | w, s) = 0.0198 / (0.0198 + 0.064) = 0.236. The probability of rain falls from 0.74 to 0.236. The sprinkler already explains the wet grass.', 'Before we knew anything about the grass, rain and sprinkler were independent. Knowing their common effect makes them dependent.'] },
+    { h: 'Reading independence from the arrows', p: ['There are three patterns with a middle node B. Chain A → B → C: A and C are dependent, but if B is known, they are independent. Fork A ← B → C: the same. B is a common cause.', 'Collider A → B ← C: it is the other way round. A and C are independent, but become dependent if B, or something below B, is known.', 'In a larger network check every path between two nodes. They are surely independent if each path is blocked by at least one of its middle nodes. This is called d-separation.'], pic: r`                     B unknown    B known
+   A -> B -> C       dependent    independent
+   A <- B -> C       dependent    independent
+   A -> B <- C       independent  dependent` },
+    { h: 'Variable elimination', p: ['In a large network, do not write out the whole joint table. Remove the hidden variables one after the other. Multiply only the tables that contain the variable, sum over its values, and continue with the new, smaller table.', 'Example: A → B → C with P(a) = 0.5, P(b | a) = 0.6, P(b | no a) = 0.2, P(c | b) = 0.9 and P(c | no b) = 0.1. Remove A: P(b) = 0.3 + 0.1 = 0.4. Remove B: P(c) = 0.4 × 0.9 + 0.6 × 0.1 = 0.42.', 'The order changes the amount of work but not the result. In general exact inference is NP-hard, but in tree-shaped networks it is fast.'] },
+    { h: 'The Markov blanket', p: ['The Markov blanket of a node contains its parents, its children, and the other parents of its children. If all these are known, the node is independent of all other variables in the network.', 'The other parents belong to it because of explaining away. For R in our network the blanket is W and S.'] },
+  ],
+  words: [['parent', 'a node from which an arrow leads to this one'], ['evidence', 'the variables whose values we have seen'], ['hidden variable', 'neither asked for nor observed, it is summed out'], ['collider', 'two arrows meet at the node'], ['explaining away', 'one known cause makes the other less likely'], ['d-separation', 'every path between two nodes is blocked'], ['Markov blanket', 'parents, children and the other parents of the children']],
+  ask: [['How many numbers does a yes/no node with 4 yes/no parents need?', '2⁴ = 16.'], ['A → B → C, and B is known. Does A still tell something about C?', 'No.'], ['A → B ← C, and nothing is known. Are A and C independent?', 'Yes.']],
+},
+sampleinfer: {
+  parts: [
+    { h: 'Estimating instead of calculating', p: ['In a large Bayesian network the exact sums can take far too long. But we can use the network to invent cases, and then count. If we invent 10,000 cases and it rains in 2030 of them, P(rain) is about 0.203.', 'Such an invented case is called a sample. We lose exactness but gain speed.'] },
+    { h: 'Prior sampling', p: ['Go through the nodes in an order with parents before children. At each node, take the line of its table that fits the values of its parents, and draw a value with this probability. One pass gives one complete sample.', 'In the exam, random numbers between 0 and 1 are given. Usually a variable is true if the random number is smaller than its probability.', 'Example: R → W with P(r) = 0.2, P(w | r) = 0.9 and P(w | no r) = 0.1. The numbers 0.35 and 0.07 give: 0.35 > 0.2, so no rain. Then the line for no rain: 0.07 < 0.1, so wet.'] },
+    { h: 'Rejection sampling', p: ['We want P(r | w). Draw many samples, throw away those in which w is false, and count r among the rest.', 'This is correct but wasteful. Only the share P(w) is kept. Here it is 0.2 × 0.9 + 0.8 × 0.1 = 0.26. With rare evidence, such as P = 0.001, only about 10 of 10,000 samples can be used.'] },
+    { h: 'Likelihood weighting', p: ['Do not draw the evidence. Fix it at its observed value, and draw only the other variables. But then we have ignored how well each sample fits the evidence. We correct this with a weight: the product of P(evidence | its parents) in this sample.', 'The reason: the true probability of the sample is the product of all tables. The sample was drawn with the product of all tables except those of the evidence. The weight is exactly the missing factor.', 'Estimate = sum of the weights with r true / sum of all weights. If 10 samples contain r twice, this gives 2 × 0.9 / (2 × 0.9 + 8 × 0.1) = 1.8/2.6 = 0.69. The exact value is 0.18/0.26, also 0.69.'], code: r`import random
+random.seed(1)
+with_r = all_w = 0.0
+for i in range(100000):
+    r = random.random() < 0.2
+    weight = 0.9 if r else 0.1    # P(w | r), w is fixed
+    all_w += weight
+    if r: with_r += weight
+print(round(with_r / all_w, 2))`, lang: 'py', out: '0.69\n' },
+    { h: 'A weakness of the weights', p: ['The nodes above the evidence are drawn without knowing it. If the evidence is very unlikely for most samples, nearly all weights are tiny, and a few large ones decide everything. Then many samples give only a poor estimate.'] },
+    { h: 'Gibbs sampling', p: ['Gibbs sampling does not start anew each time. Begin with any values for the hidden variables and keep the evidence fixed. Then repeat: choose one hidden variable and draw it again, given the present values of all the others. For this only its Markov blanket is needed.', 'After many steps, the states appear with the correct probabilities given the evidence, if every state can be reached. The first rounds are dropped, because they still depend on the start.', 'This is one of the methods called Markov chain Monte Carlo.'] },
+    { h: 'How exact is the estimate?', p: ['As in statistics, the typical error falls with 1/√N, where N is the number of independent samples. For half the error you need four times as many samples.', 'In rejection sampling only the kept samples count. In Gibbs sampling neighbouring samples are similar, so more of them are needed.'] },
+  ],
+  words: [['sample', 'one invented case with a value for every variable'], ['evidence', 'the observed values'], ['rejection', 'throwing away samples that do not fit'], ['weight', 'the product of P(evidence | parents)'], ['Gibbs sampling', 'draws one variable at a time again'], ['Markov chain', 'each state depends only on the one before']],
+  ask: [['300 samples fit the evidence, and in 120 of them the query is true. What is the estimate?', '120 / 300 = 0.4.'], ['What happens to the evidence in likelihood weighting?', 'It is fixed and not drawn.'], ['N is multiplied by 9. What happens to the typical error?', 'It becomes 3 times smaller.']],
+},
 };
