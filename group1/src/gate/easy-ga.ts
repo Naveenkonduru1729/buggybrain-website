@@ -75,4 +75,53 @@ print((sum(new) - sum(old)) * 100 / sum(old))`, lang: 'py', out: '[20.0, 50.0, 0
   words: [['absolute change', 'new - old'], ['relative change', '(new - old) / old'], ['share', 'part / whole'], ['percentage point', 'the difference between two percentages'], ['weighted average', 'each value counts with its size or frequency'], ['axis', 'the line with the scale of a chart']],
   ask: [['A value rises from 80 to 100. What is the relative change?', '20 / 80 = 25%.'], ['A slice of a pie chart has 54°. Which share is this?', '54 / 360 = 15%.'], ['10 students have 6 marks, and 30 have 8 marks. What is the mean?', '(60 + 240) / 40 = 7.5.']],
 },
+reasoning: {
+  parts: [
+    { h: 'One certain answer', p: ['A puzzle gives some conditions. Usually several situations satisfy them. A statement is a correct conclusion only if it is true in all of these situations. If it is false in one of them, it does not follow.', 'So the work has two halves: find all situations, and then test each option against them. A drawing or a small table does this more safely than your memory.'] },
+    { h: 'All, some, no', p: ['Each word such as "pen" or "tool" stands for a set. "All A are B" means that A is a subset of B. "No A is B" means that the two sets have no common element. "Some A are B" means that at least one element lies in both.', 'Example: all pens are tools, and some tools are red. Are some pens red? The picture shows a case in which both sentences are true and no pen is red. So it does not follow.', '"Only A are B" means: every B is an A. It is the same as "all B are A".'], pic: r`   +-- tools ----------------------+
+   |                               |
+   |   ( pens )        ( red )     |
+   |                               |
+   +-------------------------------+` },
+    { h: 'If ... then', p: ['"If P then Q" is false only when P is true and Q is false. From it you get the contrapositive: "if not Q then not P". Both say the same.', 'The converse "if Q then P" does not follow. "If it rains, the road is wet." The road can also be wet because somebody washed a car.', 'To test a rule on cards, look only for cases that could break it: those with P, and those without Q. The others can never make it false.', 'The negation of "all lamps are on" is "at least one lamp is not on". The negation of "some lamps are on" is "no lamp is on".'] },
+    { h: 'Places in a row', p: ['A, B, C, D and E sit in a row. C sits in the middle. B sits directly to the right of A. D does not sit at an end. Draw five places and enter the certain facts first: C is in place 3.', 'The pair A B needs two places next to each other. Only 1 and 2, or 4 and 5, are free. This gives two cases, and D must take the free place beside C.', 'In both cases E sits at an end. This is certain. But "A sits at the left end" is true in only one of them, so it does not follow.'], pic: r`   place    1   2   3   4   5
+   case 1   A   B   C   D   E
+   case 2   E   D   C   A   B` },
+    { h: 'Who tells the truth?', p: ['Some people always tell the truth, and the others always lie. A says: "B is a liar." B says: "We are of the same kind."', 'Take one case after the other. If A tells the truth, B is a liar. Then the sentence of B must be false, and it is, because they are of different kinds. This case fits. If A lies, B tells the truth. Then they should be of the same kind, but they are not. So this case is impossible. A tells the truth, and B lies.', 'The program tries all four combinations. A sentence must be true exactly if its speaker tells the truth.'], code: r`for A in [True, False]:          # True: tells the truth
+    for B in [True, False]:
+        says_A = not B
+        says_B = (A == B)
+        if says_A == A and says_B == B:
+            print(A, B)`, lang: 'py', out: 'True False\n' },
+    { h: 'Families, codes and days', p: ['In a family puzzle, replace the description step by step, and begin at its end. A woman says: "the only daughter of my father". This is she herself.', 'In a code, write the letters with their numbers, A = 1 to Z = 26, and compare. CAT to DBU is a step of +1 for each letter.', 'For days of the week only the remainder by 7 matters. 1 January 2027 is a Friday. 100 days later, 100 = 14 × 7 + 2, so it is a Sunday.'] },
+  ],
+  words: [['conclusion', 'a statement that is true in all possible cases'], ['subset', 'every element of A is also in B'], ['contrapositive', 'if not Q then not P, always equal to the rule'], ['converse', 'if Q then P, which does not follow'], ['negation', 'the exact opposite of a statement'], ['case', 'one of the possible situations']],
+  ask: [['"If a number ends in 0, it is divisible by 5." 35 is divisible by 5. What follows?', 'Nothing about its last digit. This would be the converse.'], ['What is the negation of "every student passed"?', 'At least one student did not pass.'], ['Today is Tuesday. Which day is it in 50 days?', '50 = 7 × 7 + 1, so Wednesday.']],
+},
+shapes: {
+  parts: [
+    { h: 'Thinking in space', p: ['These questions show a figure and ask how it looks after it has been turned, folded or cut. They can be solved without drawing talent. You need to know what each operation keeps and what it changes, and then follow one special point.', 'While you learn, use real paper and scissors.'] },
+    { h: 'Turning and mirroring', p: ['A rotation moves a figure around a point. A reflection exchanges the two sides of a line. Both keep all lengths and angles. But a reflection also reverses the orientation: if you read the corners in the same order, left turns become right turns. So a mirrored F can never be turned into a normal F.', 'With coordinates: a rotation by 90° to the left sends (x, y) to (-y, x). A reflection in the y axis sends it to (-x, y).', 'In the exam, choose one corner that is easy to recognise, and follow it. This usually removes most of the options.'] },
+    { h: 'Folding paper', p: ['Each fold doubles the number of layers, if the whole sheet is folded in the middle. After 3 folds there are 2³ = 8 layers, and one hole through all of them gives 8 holes.', 'To find the places of the holes, unfold in the opposite order. At each step, reflect all holes in the fold line.'], pic: r`   folded twice     open once      open fully
+
+                    +---+---+      +---+---+
+                    |  o|o  |      |  o|o  |
+      +---+         +---+---+      +---+---+
+      |  o|                        |  o|o  |
+      +---+                        +---+---+` },
+    { h: 'The painted cube', p: ['A cube is painted outside and cut into n × n × n small cubes. Count by position. The 8 corners have three painted faces. On each of the 12 edges, n - 2 small cubes lie between the corners, with two painted faces. On each of the 6 faces, (n - 2)² lie inside, with one. In the interior there are (n - 2)³ without paint. This holds for n ≥ 2.', 'For n = 5 this gives 8, 36, 54 and 27. The sum must be 5³ = 125. The program counts the same without a formula.'], code: r`n = 5
+count = [0, 0, 0, 0]
+for x in range(n):
+    for y in range(n):
+        for z in range(n):
+            painted = sum(c in (0, n - 1) for c in (x, y, z))
+            count[painted] += 1
+print(count, sum(count))      # 0, 1, 2, 3 painted faces`, lang: 'py', out: '[27, 54, 36, 8] 125\n' },
+    { h: 'Lengths, areas, volumes', p: ['If every length is multiplied by k, every area is multiplied by k² and every volume by k³. Twice as large in each direction means 8 times the volume.', 'If only some lengths change, go back to the formula. The volume of a cylinder is πr²h. With twice the radius and half the height, it is multiplied by 4 × 1/2 = 2.', 'If solids are glued together, the faces that touch disappear on both sides. Two cubes with the edge 3 have 12 faces, and 10 of them remain: 10 × 9 = 90.'] },
+    { h: 'The clock', p: ['The minute hand moves 360° in 60 minutes, so 6° per minute. The hour hand moves 360° in 12 hours, so 30° per hour or 0.5° per minute. At h hours and m minutes the angle between them is |30h - 5.5m|. If it is larger than 180°, subtract it from 360°.', 'At 7:20 this is |210 - 110| = 100°. When do the hands meet between 4 and 5 o\u2019clock? 120 = 5.5m gives m = 21.8 minutes past 4.', 'A mirror turns the time t into 12:00 - t. So 2:20 looks like 9:40.'] },
+    { h: 'Nets and dice', p: ['A net is the flat shape that can be folded into a solid. In the net of a cube, two faces in a straight row with exactly one face between them are opposite each other. Opposite faces never touch, so they can never be seen at the same time.', 'With this rule you can often reject three of the four options without folding anything in your head.'] },
+  ],
+  words: [['rotation', 'turning around a point'], ['reflection', 'exchanging the two sides of a line'], ['orientation', 'the sense of turning, which a mirror reverses'], ['net', 'the flat shape that folds into a solid'], ['layer', 'one sheet of the folded paper'], ['interior', 'the part without contact to the outside']],
+  ask: [['A painted cube is cut into 4 × 4 × 4. How many small cubes have no paint?', '(4 - 2)³ = 8.'], ['What is the angle between the hands at 6:00?', '180°.'], ['All edges of a box become 3 times as long. By which factor does its surface grow?', '3² = 9.']],
+},
 };
