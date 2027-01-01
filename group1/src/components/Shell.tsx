@@ -10,6 +10,7 @@ import { LanguageSelect, LanguageTabs } from './Language';
 import { startGate } from '@/gate/store';
 import { startAnswers } from '@/lib/answers';
 import { Group1Nav, inGroup1 } from './Group1Nav';
+import { StreakButton } from './Streak';
 import { Ticker } from './Ticker';
 import { Icon } from './icons';
 
@@ -25,7 +26,7 @@ function flipTheme() {
   const el = document.documentElement; const next = el.dataset.theme === 'dark' ? 'light' : 'dark';
   el.dataset.theme = next; tint(); try { localStorage.setItem('bb.theme', next); } catch { /* ignore */ }
 }
-const Brand = () => <Link href="/" className="flex items-center gap-2.5 font-bold text-xl leading-none"><img src="/icon.svg" alt="" width={34} height={34} /><span className="max-[21.5rem]:sr-only">BuggyBrain</span></Link>;
+const Brand = () => <Link href="/" className="flex items-center gap-2.5 max-[26rem]:gap-1.5 min-w-0 font-bold text-xl max-[26rem]:text-base leading-tight"><img src="/icon.svg" alt="" width={34} height={34} className="shrink-0" /><span className="truncate max-[24rem]:sr-only">BuggyBrain</span></Link>;
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname() ?? '/';
@@ -50,18 +51,18 @@ export function Shell({ children }: { children: ReactNode }) {
   return (<>{path === '/' && <Welcome setOpen={setGreet} />}
     <div inert={greet} className="min-h-dvh lg:grid lg:grid-cols-[17rem_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 btn">{t('Skip to content')}</a>
-      <aside className="noprint hidden lg:flex flex-col gap-5 sticky top-0 h-dvh overflow-y-auto border-r border-line p-4">
-        <div className="pt-1 px-1"><Brand /></div>{list}
+      <aside className="noprint hidden lg:flex flex-col gap-5 sticky top-0 z-30 h-dvh overflow-y-auto border-r border-line p-4">
+        <div className="pt-1 px-1 flex items-center justify-between gap-2"><Brand />{!exam && <StreakButton side />}</div>{list}
         <div className="mt-auto"><LanguageTabs /></div>
         <button type="button" onClick={flipTheme} className="-mt-3 flex items-center gap-3 px-3 min-h-11 text-soft hover:text-ink"><Icon n="sun" />{t('Light or dark')}</button>
       </aside>
       <div className="@container min-w-0 flex flex-col">
         <header className="noprint lg:hidden sticky top-0 z-20 flex items-center justify-between border-b border-line bg-panel px-4 h-14">
           <Brand />
-          <div className="flex items-center">
-            {!exam && <LanguageSelect />}
-            <button type="button" onClick={flipTheme} aria-label={t('Switch between light and dark')} className="grid place-items-center size-11"><Icon n="sun" /></button>
-            <Link href="/account/" aria-label={user ? t('My Account') : t('Sign in')} className="grid place-items-center size-11"><Icon n="user" /></Link>
+          <div className="flex items-center shrink-0">
+            {!exam && <StreakButton />}{!exam && <LanguageSelect />}
+            <button type="button" onClick={flipTheme} aria-label={t('Switch between light and dark')} className="grid place-items-center h-11 w-11 max-[26rem]:w-10"><Icon n="sun" /></button>
+            <Link href="/account/" aria-label={user ? t('My Account') : t('Sign in')} className="grid place-items-center h-11 w-11 max-[26rem]:w-10"><Icon n="user" /></Link>
           </div>
         </header>
         {!exam && !gate && !path.startsWith('/learn') && <Ticker key={`dates-${lang}`} />}

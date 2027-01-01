@@ -7,7 +7,6 @@ import { useCourse } from './useCourse';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
-import { StreakCard } from '@/components/Streak';
 import { Chips, TextSize } from '@/components/ui';
 import { isTe } from '@/lib/lang';
 import { istDate, longDate } from '@/lib/store';
@@ -57,7 +56,6 @@ export function Learn() {
   const g = useGate(); const { b, lessons, subjects } = useCourse(); const coming = comingOf(b, partsPicked(g, b)); const done = lessons.filter((l) => g.done[l.slug]).length; const next = lessons.find((l) => !g.done[l.slug]);
   return <Frame><BranchLine /><header><h1>{shortOf(b.code)} course</h1></header>
     <div className="mt-5"><Far done={done} all={lessons.length} /></div>
-    <StreakCard className="mt-6 max-w-xl" />
     {!next && <p role="status" className="mt-6 text-lg font-semibold text-ok">{coming.length ? 'You have finished all lessons that are ready.' : 'You have finished the whole path.'} Take the mock tests again to stay sharp.</p>}
     {next && !subjects[0].topics.some((t) => t.lesson === next.slug) && <p className="mt-5"><a className="a inline-flex items-center min-h-11" href="#here">Go to where I am</a></p>}
     <Path subjects={subjects} done={g.done} next={next?.slug ?? null} testOf={(s) => subjectTest(b.code, s)} full={mocksOf(b.code)} coming={coming} /><p className="text-soft mt-5 prose">You can open any stop at any time.</p>

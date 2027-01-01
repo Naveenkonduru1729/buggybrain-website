@@ -290,7 +290,7 @@ export const TE: Record<string, string> = {
   'Streak: {n} day': 'స్ట్రీక్: {n} రోజు',
   'Streak: {n} days': 'స్ట్రీక్: {n} రోజులు',
   'Start your streak today': 'ఈ రోజే మీ స్ట్రీక్ మొదలుపెట్టండి',
-  '{n} of {m} lives': '{m} లైఫ్\u200cలలో {n} ఉన్నాయి',
+  '{n} of {m} lives left': '{m} లైఫ్\u200cలలో {n} ఉన్నాయి',
   'Today is counted. Well done.': 'ఈ రోజు లెక్కలోకి వచ్చింది. బాగా చేశారు.',
   'You missed yesterday, and a life kept your streak. Study something today to go on.': 'నిన్న మీరు చదవలేదు, కానీ ఒక లైఫ్ మీ స్ట్రీక్\u200cను కాపాడింది. కొనసాగించడానికి ఈ రోజు ఏదైనా చదవండి.',
   'Study something today to go on.': 'కొనసాగించడానికి ఈ రోజు ఏదైనా చదవండి.',
